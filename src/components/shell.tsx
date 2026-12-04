@@ -153,7 +153,7 @@ export function Shell({
           <div className="desktop-header-search">
             <span>
               {view === "decks"
-                ? t("자료실 / 사내 IR 덱", "Library / Internal IR decks")
+                ? t("IR 덱", "IR decks")
                 : t(current.ko, current.en)}
             </span>
             <label>
@@ -288,15 +288,7 @@ export function Shell({
           <div className="breadcrumb">
             <Link href="/">TRUST RADAR</Link>
             <span>/</span>
-            {view === "decks" ? (
-              <>
-                <Link href="/documents">{t("자료실", "Library")}</Link>
-                <span>/</span>
-                <strong>{t("사내 IR 덱", "Internal IR decks")}</strong>
-              </>
-            ) : (
-              <strong>{t(current.ko, current.en)}</strong>
-            )}
+            <strong>{t(current.ko, current.en)}</strong>
           </div>
           <div className="global-search">
             <Search size={15} />

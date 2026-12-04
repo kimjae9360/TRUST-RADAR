@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import {
@@ -12,7 +11,6 @@ import {
   ChevronDown,
   Copy,
   Trash2,
-  LockKeyhole,
   FileSliders,
   BookOpen,
   GitCompareArrows,
@@ -91,6 +89,7 @@ export function IRDeckWorkspace({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("active");
+  const [creation, setCreation] = useState<'none'|'blank'|'ai'>(params.get('opportunity')?'blank':'none');
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [evidenceQuery, setEvidenceQuery] = useState("");
   const [diffVersion, setDiffVersion] = useState<number | null>(null);
@@ -339,12 +338,6 @@ export function IRDeckWorkspace({
     );
   return (
     <div className="ir-workspace">
-      <div className="library-hub-nav">
-        <Link href="/documents">{t("공개·사내 자료", "Document library")}</Link>
-        <Link href="/decks" aria-current="page">
-          {t("사내 IR 덱", "Internal IR decks")}
-        </Link>
-      </div>
       {message && (
         <div className="notice" role="status">
           {message}
@@ -356,21 +349,24 @@ export function IRDeckWorkspace({
             <div>
               <h2>
                 {t(
-                  "작성한 자료부터 제출한 버전까지",
-                  "Drafts and submitted versions",
+                  "사내 IR 덱",
+                  "Our IR decks",
                 )}
               </h2>
               <p>
                 {t(
-                  "원본 PPTX, 수정 이력과 제출처를 프로젝트별로 관리합니다.",
-                  "Keep original PPTX files, revisions and submissions together.",
+                  "우리 자료와 제출한 버전을 관리합니다.",
+                  "Manage our decks and submitted versions.",
                 )}
               </p>
             </div>
-            <LockKeyhole size={22} />
+            <div className="ir-list-actions">
+              <Button disabled={!canWrite} onClick={()=>setCreation(creation==='ai'?'none':'ai')}>{t('AI로 생성','Generate with AI')}</Button>
+              <Button disabled={!canWrite} variant="default" onClick={()=>setCreation(creation==='blank'?'none':'blank')}><Plus size={15}/>{t('새 IR 덱','New IR deck')}</Button>
+            </div>
           </div>
-          <IRDeckGenerator providers={query.data?.generationProviders ?? []} enabled={!!query.data?.generationEnabled} canWrite={canWrite} onGenerated={async generated => {await queryClient.invalidateQueries({queryKey:['ir-decks']});pick(generated);}} />
-          <form
+          {creation==='ai' && <IRDeckGenerator providers={query.data?.generationProviders ?? []} enabled={!!query.data?.generationEnabled} canWrite={canWrite} onGenerated={async generated => {await queryClient.invalidateQueries({queryKey:['ir-decks']});pick(generated);setCreation('none');}} />}
+          {creation==='blank' && <form
             className="ir-create-form"
             onSubmit={(e) => {
               e.preventDefault();
@@ -434,7 +430,7 @@ export function IRDeckWorkspace({
               <Plus size={15} />
               {t("IR 프로젝트 추가", "New IR project")}
             </Button>
-          </form>
+          </form>}
           <div className="ir-list-toolbar">
             <select
               aria-label={t("IR 상태 필터", "IR status filter")}

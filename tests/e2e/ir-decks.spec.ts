@@ -6,6 +6,9 @@ test("internal decks retain versions, original PPTX files and exact submission v
   request,
 }) => {
   await page.goto("/decks");
+  await expect(page.getByRole('link',{name:'공개·사내 자료',exact:true})).toHaveCount(0);
+  await expect(page.getByLabel('프로젝트 이름',{exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'새 IR 덱',exact:true}).click();
   await page
     .getByLabel("프로젝트 이름", { exact: true })
     .fill("TEST ONLY 사내 IR 프로젝트");
@@ -152,6 +155,7 @@ test("IR deck templates, local evidence picker and version diff work", async ({
   page,
 }) => {
   await page.goto("/decks");
+  await page.getByRole('button',{name:'새 IR 덱',exact:true}).click();
   await page
     .getByLabel("프로젝트 이름", { exact: true })
     .fill("TEST ONLY 10장 템플릿 덱");

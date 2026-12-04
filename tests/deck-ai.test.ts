@@ -16,7 +16,7 @@ it("only sends explicitly entered facts and does not expose server keys in confi
     source: "",
   }));
   const fetcher = vi.fn(
-    async (_url: RequestInfo | URL) =>
+    async () =>
       new Response(
         JSON.stringify({
           choices: [{ message: { content: JSON.stringify({ slides }) } }],
@@ -36,9 +36,7 @@ it("only sends explicitly entered facts and does not expose server keys in confi
   expect(JSON.stringify(deckProviders())).not.toContain(
     "test-secret-never-return",
   );
-  expect(String(fetcher.mock.calls[0]?.[0])).toBe(
-    "https://api.openai.com/v1/chat/completions",
-  );
+  expect(fetcher).toHaveBeenCalledWith("https://api.openai.com/v1/chat/completions",expect.objectContaining({method:'POST'}));
 });
 it("rejects missing consent and disables paid calls by default", () => {
   expect(deckBriefSchema.safeParse({ consent: false }).success).toBe(false);
