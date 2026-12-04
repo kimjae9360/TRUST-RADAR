@@ -13,7 +13,7 @@ def chunks(rows, limit=2_400_000):
     for row in rows:
         n=len(json.dumps(row,ensure_ascii=False).encode('utf-8'))
         if n>limit: raise ValueError('A sync record exceeds the request limit')
-        if batch and size+n>limit:
+        if batch and (size+n>limit or len(batch)>=400):
             yield batch;batch=[];size=0
         batch.append(row);size+=n
     if batch: yield batch
