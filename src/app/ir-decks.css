@@ -770,3 +770,7 @@
 }
 
 .ir-list-actions{display:flex;gap:10px;align-items:center}@media(max-width:700px){.ir-list-actions{flex-wrap:wrap}}
+
+.ir-deck-list-item{display:flex;align-items:center;gap:12px}.ir-deck-list-item .ir-project-card{flex:1;min-width:0}.ir-deck-list-controls{flex-shrink:0}.ir-company-form{display:flex;gap:12px;align-items:end;margin:16px 0 22px}.ir-company-form label{display:grid;gap:8px;flex:1}.ir-company-form input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:10px 12px;border-radius:8px}.ir-list-toolbar{flex-wrap:wrap}.ir-source-file{margin:16px 0}@media(max-width:700px){.ir-company-form{display:grid}.ir-deck-list-item{align-items:stretch;flex-direction:column}.ir-deck-list-controls{align-self:end}}
+
+.ir-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}.ir-create-form>.library-note{grid-column:1/-1}.ir-create-form>button{justify-self:start}.ir-company-form input{min-width:0}@media(max-width:700px){.ir-create-form{grid-template-columns:1fr}.ir-list-actions{width:100%}}

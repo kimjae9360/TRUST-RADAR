@@ -70,10 +70,12 @@ export function OpportunityWorkspace({
     state.records.filter(relevantOpportunity),
   );
   const pipelineRows = allRelevant
-    .filter((r) => r.stage !== "inbox")
-    .sort((a, b) =>
-      (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"),
-    );
+    .filter((r) => r.stage !== "inbox" && r.stage !== "closed")
+    .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
+  const closedRows = allRelevant
+    .filter((r) => r.stage === "closed")
+    .sort((a, b) => b.collectedAt.localeCompare(a.collectedAt));
+  const applicationRows = tab === "closed" ? closedRows : pipelineRows;
   const rows = allRelevant
     .filter(
       (r) =>
@@ -118,6 +120,7 @@ export function OpportunityWorkspace({
         {[
           ["opportunities", "국내 사업 공고", "Korean opportunities"],
           ["pipeline", "진행 중인 지원", "Active applications"],
+          ["closed", "종료된 지원", "Closed applications"],
           ["directory", "지원기관·프로그램", "Institutions & programs"],
           ["upcoming", "다음 모집·결과 추적", "Upcoming & results"],
         ].map(([id, ko, en]) => (
@@ -130,6 +133,9 @@ export function OpportunityWorkspace({
             {t(ko, en)}
             {id === "pipeline" && pipelineRows.length > 0 && (
               <span>{pipelineRows.length}</span>
+            )}
+            {id === "closed" && closedRows.length > 0 && (
+              <span>{closedRows.length}</span>
             )}
           </button>
         ))}
@@ -188,10 +194,10 @@ export function OpportunityWorkspace({
           </Button>
         </form>
       )}
-      {tab === "pipeline" ? (
+      {tab === "pipeline" || tab === "closed" ? (
         <div className="opportunity-pipeline">
-          {pipelineRows.length ? (
-            pipelineRows.map((r) => {
+          {applicationRows.length ? (
+            applicationRows.map((r) => {
               const checklistDone =
                 r.checklist?.filter((c) => c.done).length ?? 0;
               const checklistTotal = r.checklist?.length ?? 0;
@@ -221,14 +227,18 @@ export function OpportunityWorkspace({
                   </button>
                   <p className="program-agency">{r.agency}</p>
                   {r.notes && (
-                    <p className="pipeline-note">{r.notes.split("\n").at(-1)}</p>
+                    <p className="pipeline-note">
+                      {r.notes.split("\n").at(-1)}
+                    </p>
                   )}
                   <div className="pipeline-row-actions">
-                    <Link
-                      href={`/decks?opportunity=${encodeURIComponent(r.id)}`}
-                    >
-                      {t("제출자료 준비", "Prepare pitch materials")}
-                    </Link>
+                    {r.stage !== "closed" && (
+                      <Link
+                        href={`/decks?opportunity=${encodeURIComponent(r.id)}`}
+                      >
+                        {t("제출자료 준비", "Prepare pitch materials")}
+                      </Link>
+                    )}
                     <button onClick={() => onSelect(r.id)}>
                       {t("상세·체크리스트", "Details & checklist")}
                       <ArrowUpRight size={13} />
@@ -242,8 +252,12 @@ export function OpportunityWorkspace({
               <BriefcaseBusiness size={24} />
               <h3>
                 {t(
-                  "검토 중이거나 지원 준비 중인 공고가 없습니다",
-                  "No applications in review or preparation",
+                  tab === "closed"
+                    ? "종료된 지원 이력이 없습니다"
+                    : "검토 중이거나 지원 준비 중인 공고가 없습니다",
+                  tab === "closed"
+                    ? "No closed applications"
+                    : "No applications in review or preparation",
                 )}
               </h3>
               <p>
@@ -508,7 +522,9 @@ export function OpportunityWorkspace({
                           <span
                             className={`program-dday ${daysLeft <= 3 ? "urgent" : ""}`}
                           >
-                            {daysLeft === 0 ? t("오늘", "Today") : `D−${daysLeft}`}
+                            {daysLeft === 0
+                              ? t("오늘", "Today")
+                              : `D−${daysLeft}`}
                           </span>
                         )}
                         <span className={`program-period ${stateLabel}`}>

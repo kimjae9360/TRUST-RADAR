@@ -134,7 +134,7 @@ export function Shell({
           <span>
             <ShieldCheck size={13} />
             {publicMode
-              ? t("공개 열람", "Public reading")
+              ? t("공개 접속", "Public access")
               : t("승인된 사용자 전용", "Approved members only")}
           </span>
           <Link href="/settings" className="account-link">
@@ -264,7 +264,7 @@ export function Shell({
               <span className="private-note">
                 <ShieldCheck size={14} />
                 {publicMode
-                  ? t("공개 열람", "Public reading")
+                  ? t("공개 접속", "Public access")
                   : t("승인된 사용자 전용", "Approved members only")}
               </span>
               <Link

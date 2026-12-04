@@ -11,6 +11,13 @@ export const deckBriefSchema = z.object({
   consent: z.literal(true),
 });
 export type DeckBrief = z.infer<typeof deckBriefSchema>;
+export function deckGenerationEnabled() {
+  return (
+    process.env.IR_DECK_AI_ENABLED === "true" ||
+    (process.env.IR_DECK_AI_ENABLED !== "false" &&
+      Boolean(process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY))
+  );
+}
 export function deckProviders() {
   return [
     {
@@ -34,7 +41,7 @@ export async function generateDeck(
   const provider = deckProviders().find((p) => p.id === input.provider)!;
   if (!provider.configured)
     throw new ApiError(503, "선택한 AI의 서버 API 키가 연결되지 않았습니다.");
-  if (process.env.IR_DECK_AI_ENABLED !== "true")
+  if (!deckGenerationEnabled())
     throw new ApiError(
       403,
       "유료 AI 생성은 서버에서 아직 허용하지 않았습니다.",

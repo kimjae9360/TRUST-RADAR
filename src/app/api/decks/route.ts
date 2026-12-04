@@ -16,7 +16,8 @@ import {
 } from "@/lib/decks";
 import { isCalendarDay } from "@/lib/opportunity-calendar";
 import { relevantOpportunity } from "@/lib/intelligence-index";
-import {deckProviders} from '@/lib/server/deck-ai';
+import { deckProviders, deckGenerationEnabled } from "@/lib/server/deck-ai";
+import { authorizeIr, publicIrEditingEnabled } from "@/lib/server/ir-access";
 export const runtime = "nodejs";
 const base = z.object({
   id: z.string().uuid(),
@@ -29,7 +30,16 @@ const inputSchema = z.discriminatedUnion("action", [
     visibility: z.enum(["team", "private"]).default("team"),
     template: z.enum(["blank", "accelerator-10", "ir-18"]).default("blank"),
     opportunityId: z.string().uuid().optional(),
+    organization: z.string().trim().max(120).default(""),
+    purpose: z.string().trim().max(200).default(""),
+    documentId: z.string().uuid().optional(),
   }),
+  base.extend({
+    action: z.literal("metadata"),
+    organization: z.string().trim().max(120),
+    purpose: z.string().trim().max(200),
+  }),
+  base.extend({ action: z.enum(["trash", "restore"]) }),
   base.extend({
     action: z.literal("save"),
     title: z.string().trim().min(1).max(180),
@@ -66,15 +76,16 @@ export async function GET(request: Request) {
     const model = process.env.IR_AI_MODEL ?? "";
     return Response.json(
       {
-        readOnly: Boolean(actor.public),
-        generationProviders:deckProviders(),
-        generationEnabled:process.env.IR_DECK_AI_ENABLED==='true',
-        photosConfigured:Boolean(process.env.PEXELS_API_KEY),
+        readOnly: Boolean(actor.public) && !publicIrEditingEnabled(),
+        publicMode:Boolean(actor.public),
+        generationProviders: deckProviders(),
+        generationEnabled: deckGenerationEnabled(),
+        photosConfigured: Boolean(process.env.PEXELS_API_KEY),
         decks: (state.irDecks ?? []).filter((d) => deckVisible(d, actor)),
         documents: state.documents
           .filter(
             (d) =>
-              d.kind === "pptx" &&
+              ["pptx", "pdf"].includes(d.kind) &&
               !d.originUrl &&
               (actor.public ||
                 d.visibility === "team" ||
@@ -84,6 +95,7 @@ export async function GET(request: Request) {
           .map((d) => ({
             id: d.id,
             name: d.name,
+            kind: d.kind,
             createdAt: d.createdAt,
             extractionStatus: d.extractionStatus,
             slides: d.slides,
@@ -111,7 +123,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const actor = await authorize(request, true);
+    const actor = await authorizeIr(request, true);
     if (Number(request.headers.get("content-length") ?? 0) > 800000)
       throw new ApiError(413, "본문 크기 초과");
     const input = inputSchema.parse(await request.json());
@@ -129,9 +141,31 @@ export async function POST(request: Request) {
         if (state.irDecks.length >= 50)
           throw new ApiError(422, "프로젝트 보관 한도 50개입니다.");
         const initialSlides = buildTemplateSlides(input.template, input.title);
+        const original = input.documentId
+          ? state.documents.find(
+              (d) =>
+                d.id === input.documentId &&
+                ["pptx", "pdf"].includes(d.kind) &&
+                !d.originUrl &&
+                deckVisible(d, actor),
+            )
+          : undefined;
+        if (input.documentId && !original)
+          throw new ApiError(
+            422,
+            "접근 가능한 PPTX 또는 PDF 원본을 선택하세요.",
+          );
+        if (
+          original &&
+          input.visibility === "team" &&
+          original.visibility === "private"
+        )
+          throw new ApiError(422, "공유 덱에는 공유 범위의 원본을 연결하세요.");
         const created: IRDeck = {
           id: crypto.randomUUID(),
           title: input.title,
+          organization: input.organization,
+          purpose: input.purpose,
           status: "draft",
           visibility: input.visibility,
           ownerId: actor.id,
@@ -146,6 +180,7 @@ export async function POST(request: Request) {
               title: input.title,
               theme: "ink",
               slides: initialSlides,
+              sourceDocumentId: original?.id,
               reason:
                 input.template === "blank"
                   ? "프로젝트 생성"
@@ -168,6 +203,14 @@ export async function POST(request: Request) {
           "다른 변경이 저장됐습니다. 새로고침 후 다시 확인하세요.",
         );
       const latest = deckVersion(current)!;
+      if (current.deletedAt && input.action !== "restore")
+        throw new ApiError(409, "휴지통에서 복원한 후 수정하세요.");
+      if (input.action === "trash") current.deletedAt = now;
+      if (input.action === "restore") delete current.deletedAt;
+      if (input.action === "metadata") {
+        current.organization = input.organization;
+        current.purpose = input.purpose;
+      }
       if (input.action === "save" || input.action === "import") {
         if (current.versions.length >= 50)
           throw new ApiError(422, "버전 보관 한도 50개입니다.");
@@ -191,7 +234,7 @@ export async function POST(request: Request) {
           const doc = state.documents.find(
             (d) =>
               d.id === input.documentId &&
-              d.kind === "pptx" &&
+              (d.kind === "pptx" || (!input.extractText && d.kind === "pdf")) &&
               !d.originUrl &&
               (actor.public ||
                 d.visibility === "team" ||
@@ -199,7 +242,10 @@ export async function POST(request: Request) {
                 actor.role === "admin"),
           );
           if (!doc)
-            throw new ApiError(404, "접근 가능한 사내 PPTX를 선택하세요.");
+            throw new ApiError(
+              404,
+              "접근 가능한 사내 PPTX 또는 PDF를 선택하세요.",
+            );
           if (current.visibility === "team" && doc.visibility === "private")
             throw new ApiError(
               422,
@@ -234,7 +280,7 @@ export async function POST(request: Request) {
           !state.documents.some(
             (d) =>
               d.id === input.fileDocumentId &&
-              d.kind === "pptx" &&
+              ["pptx", "pdf"].includes(d.kind) &&
               (actor.public ||
                 d.visibility === "team" ||
                 d.ownerId === actor.id ||

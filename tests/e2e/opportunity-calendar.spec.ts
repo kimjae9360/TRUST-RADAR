@@ -172,11 +172,41 @@ test("opportunity detail stage chips, checklist and pipeline tab persist", async
   await dialog
     .getByRole("button", { name: "기본 서류 불러오기", exact: true })
     .click();
-  await dialog.locator(".detail-checklist input[type=checkbox]").first().check();
+  await dialog
+    .locator(".detail-checklist input[type=checkbox]")
+    .first()
+    .check();
   await dialog.getByRole("button", { name: "닫기", exact: true }).click();
   await page.reload();
   await page.getByRole("tab", { name: /진행 중인 지원/ }).click();
   await expect(page.locator(".pipeline-row-card").first()).toContainText(
     "서류 1/4",
   );
+  const title = await page
+    .locator(".pipeline-row-card .record-title")
+    .first()
+    .innerText();
+  await page.locator(".pipeline-row-card .record-title").first().click();
+  await page
+    .getByRole("dialog")
+    .getByRole("group", { name: "빠른 상태 변경" })
+    .getByRole("button", { name: "종료", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "닫기", exact: true })
+    .click();
+  await expect(
+    page.locator(".pipeline-row-card").filter({ hasText: title }),
+  ).toHaveCount(0);
+  await page.getByRole("tab", { name: /종료된 지원/ }).click();
+  await expect(
+    page.locator(".pipeline-row-card").filter({ hasText: title }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".pipeline-row-card")
+      .filter({ hasText: title })
+      .getByRole("link", { name: "제출자료 준비" }),
+  ).toHaveCount(0);
 });

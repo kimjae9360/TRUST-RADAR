@@ -184,6 +184,11 @@ test("company CRUD, report snapshots and notifications persist", async ({
 });
 test("theme, English and narrow viewport remain usable", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole('button',{name:'라이트 모드',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await page.getByRole("button", { name: "다크 모드", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "영어로 전환" }).click();

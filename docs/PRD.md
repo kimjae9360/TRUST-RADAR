@@ -9,6 +9,8 @@ Help an approved business analyst discover a source-backed security opportunity,
 Administrator: manage sources, companies and collection. Analyst: manage records, documents, saved items, pipeline and reports. Viewer: read permitted records. Membership is provisioned by an administrator, never public signup. Confidential documents are restricted to owner and administrators. Future Trust Gateway identity integration uses the authorization boundary without changing data policies.
 
 ## Functional scope
+- IR workspace: upload existing PPTX/PDF decks from the list, preserve originals, classify by recipient company and purpose, and edit company metadata. Public IR editing is explicitly owner-authorized; other management remains protected. Paid generation keeps per-request consent and shared daily limits.
+- Application pipeline: active workflow excludes stage=closed; completed applications have their own tab, retained notes and outcomes. Expired recruitment alone does not close an application awaiting results.
 - All 14 navigation entries route to working views. Global search, category/country/source filters, sorting, pagination and detail evidence.
 - Empty installation has no artificial intelligence records. Official source registry and the requested 22-company watchlist are reference configuration, not collected evidence.
 - Collection on demand and authenticated scheduled jobs; normalize, canonicalize, hash, deduplicate, retain changed versions and collection logs. Failed jobs retain previous records.

@@ -43,6 +43,7 @@ import {
 } from "./management";
 import { Button } from "./ui/button";
 type Payload = {
+  permissions?: { irWrite: boolean };
   state: Workspace;
   actor: { id: string; role: string; email: string };
   mode: string;
@@ -431,7 +432,11 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
         />
       ) : view === "decks" ? (
         <Suspense fallback={null}>
-          <IRDeckWorkspace state={state} search={search} canWrite={canWrite} />
+          <IRDeckWorkspace
+            state={state}
+            search={search}
+            canWrite={canWrite || !!query.data.permissions?.irWrite}
+          />
         </Suspense>
       ) : view === "documents" ? (
         <Suspense fallback={null}>
@@ -652,8 +657,12 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
               )
             : mode === "public"
               ? t(
-                  "공개 열람 · 수정은 관리 PC에서",
-                  "Public reading · editing on management PC",
+                  view === "decks" && query.data.permissions?.irWrite
+                    ? "IR 덱 작업 가능 · 공개 접속"
+                    : "공개 열람 · 수정은 관리 PC에서",
+                  view === "decks" && query.data.permissions?.irWrite
+                    ? "IR editing enabled · public access"
+                    : "Public reading · editing on management PC",
                 )
               : t(
                   "비공개 · 승인된 사용자 전용",

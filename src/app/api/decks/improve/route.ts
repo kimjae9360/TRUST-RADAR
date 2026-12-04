@@ -1,14 +1,10 @@
 import { z } from "zod";
-import {
-  authorize,
-  sameOrigin,
-  ApiError,
-  errorResponse,
-} from "@/lib/server/auth";
+import { sameOrigin, ApiError, errorResponse } from "@/lib/server/auth";
 import { readState, mutateState, audit } from "@/lib/server/store";
 import { deckVisible, deckVersion } from "@/lib/decks";
 import { improveSlide } from "@/lib/server/slide-ai";
 import { safePublicUrl } from "@/lib/domain";
+import { authorizeIr } from "@/lib/server/ir-access";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(request: Request) {
@@ -16,7 +12,7 @@ export async function POST(request: Request) {
   let local = false;
   try {
     sameOrigin(request);
-    const actor = await authorize(request, true);
+    const actor = await authorizeIr(request, true);
     local = actor.local;
     if (Number(request.headers.get("content-length") ?? 0) > 10000)
       throw new ApiError(413, "본문 크기 초과");

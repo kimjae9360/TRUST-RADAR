@@ -49,6 +49,9 @@ export type IRDeck = {
   versions: DeckVersion[];
   submissions: DeckSubmission[];
   opportunityId?: string;
+  organization?: string;
+  purpose?: string;
+  deletedAt?: string;
 };
 export function deckVisible(
   deck: Pick<IRDeck, "visibility" | "ownerId">,

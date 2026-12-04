@@ -74,7 +74,7 @@
   background: var(--bg);
   overflow: hidden;
 }
-.briefing-stats > a {
+.briefing-stats > button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -83,10 +83,10 @@
   min-width: 0;
   transition: background 0.12s;
 }
-.briefing-stats > a:last-child {
+.briefing-stats > button:last-child {
   border: 0;
 }
-.briefing-stats > a:hover {
+.briefing-stats > button:hover {
   background: var(--hover);
 }
 .briefing-stats span {
@@ -570,7 +570,7 @@
   .briefing-aside {
     padding-left: 22px;
   }
-  .briefing-stats > a {
+  .briefing-stats > button {
     padding: 19px 17px;
   }
   .company-dossier-layout .dossier-overview {
@@ -592,7 +592,7 @@
     grid-template-columns: 1.2fr 1fr;
     gap: 28px;
   }
-  .briefing-stats > a {
+  .briefing-stats > button {
     padding: 17px 14px;
   }
   .briefing-stats span {
@@ -613,14 +613,14 @@
     grid-template-columns: 1fr 1fr;
     margin-bottom: 28px;
   }
-  .briefing-stats > a {
+  .briefing-stats > button {
     padding: 16px 18px;
     border-bottom: 1px solid var(--border);
   }
-  .briefing-stats > a:nth-child(2) {
+  .briefing-stats > button:nth-child(2) {
     border-right: 0;
   }
-  .briefing-stats > a:nth-child(3) {
+  .briefing-stats > button:nth-child(3) {
     border-bottom: 0;
   }
   .briefing-aside {
@@ -673,7 +673,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .briefing-stats > a {
+  .briefing-stats > button {
     transition: none;
   }
 }
@@ -706,3 +706,5 @@
     padding-right: 12px;
   }
 }
+
+.briefing-stats > button{text-align:left;cursor:pointer;color:var(--text)}.briefing-stats > button[aria-expanded=true]{outline:2px solid var(--accent);outline-offset:-2px}.briefing-stats > button small:last-child{display:flex;align-items:center;gap:5px}.dashboard-stat-detail{margin:20px 0 28px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}.dashboard-stat-detail>header{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:16px}.dashboard-stat-detail h2{font-size:20px}.dashboard-stat-detail header p{color:var(--muted);margin-top:7px}.dashboard-stat-detail>header>button{color:var(--muted);padding:6px 10px}.dashboard-company-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}.dashboard-company-links>a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}.dashboard-company-links small{margin-left:auto;color:var(--muted)}@media(max-width:700px){.dashboard-company-links{grid-template-columns:1fr}}

@@ -76,7 +76,7 @@ test("internal decks retain versions, original PPTX files and exact submission v
   expect(deck.submissions[0].version).toBe(2);
   await page.getByRole("tab", { name: "파일·버전", exact: true }).click();
   await page
-    .getByLabel("PPTX 원본·수정본 추가", { exact: true })
+    .getByLabel("PPTX·PDF 원본·수정본 추가", { exact: true })
     .setInputFiles({
       name: "TEST ONLY original.pptx",
       mimeType:

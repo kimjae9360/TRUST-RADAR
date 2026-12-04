@@ -18,11 +18,12 @@ import { dailyReportDraft } from "@/lib/server/daily-report";
 import { isCalendarDay } from "@/lib/opportunity-calendar";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-import {renewManagement} from '@/lib/server/management-access';
+import { renewManagement } from "@/lib/server/management-access";
+import { publicIrEditingEnabled } from "@/lib/server/ir-access";
 export async function GET(request: Request) {
   try {
     const actor = await authorize(request);
-    if(!actor.local)await renewManagement(request);
+    if (!actor.local) await renewManagement(request);
     const incoming = request.headers.get("if-none-match");
     if (incoming) {
       const revision = await readRevision(actor.local);
@@ -52,13 +53,21 @@ export async function GET(request: Request) {
           d.ownerId === actor.id ||
           actor.role === "admin",
       )
-      .map((d) => ({ ...d, text: d.text.slice(0, actor.local ? 20000 : 500), storagePath: "" }));
-    if(!actor.local) state.logs=state.logs.slice(0,100);
+      .map((d) => ({
+        ...d,
+        text: d.text.slice(0, actor.local ? 20000 : 500),
+        storagePath: "",
+        slides: actor.local ? d.slides : undefined,
+      }));
+    if (!actor.local) state.logs = state.logs.slice(0, 100);
     if (actor.role !== "admin") state.audit = [];
     return Response.json(
       {
         state,
         actor,
+        permissions: {
+          irWrite: actor.role !== "viewer" || publicIrEditingEnabled(),
+        },
         mode: actor.local ? "local" : actor.public ? "public" : "supabase",
       },
       {

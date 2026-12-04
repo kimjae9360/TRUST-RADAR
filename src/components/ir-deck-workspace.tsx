@@ -36,12 +36,18 @@ import { Button } from "./ui/button";
 import { IRDeckGenerator } from "./ir-deck-generator";
 
 type Payload = {
-  generationProviders?: {id:string;label:string;model:string;configured:boolean}[];
+  publicMode?:boolean;
+  generationProviders?: {
+    id: string;
+    label: string;
+    model: string;
+    configured: boolean;
+  }[];
   generationEnabled?: boolean;
   decks: IRDeck[];
   documents: Pick<
     Document,
-    "id" | "name" | "createdAt" | "slides" | "extractionStatus"
+    "id" | "name" | "kind" | "createdAt" | "slides" | "extractionStatus"
   >[];
   ai: {
     provider: string;
@@ -89,7 +95,10 @@ export function IRDeckWorkspace({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("active");
-  const [creation, setCreation] = useState<'none'|'blank'|'ai'>(params.get('opportunity')?'blank':'none');
+  const [creation, setCreation] = useState<"none" | "blank" | "ai" | "upload">(
+    params.get("opportunity") ? "blank" : "none",
+  );
+  const [organizationFilter, setOrganizationFilter] = useState("all");
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [evidenceQuery, setEvidenceQuery] = useState("");
   const [diffVersion, setDiffVersion] = useState<number | null>(null);
@@ -127,13 +136,23 @@ export function IRDeckWorkspace({
       draft.status !== deck?.status);
   const rows = (query.data?.decks ?? []).filter(
     (d) =>
-      (filter === "all" || filter === "archived"
-        ? filter === "all" || d.status === "archived"
-        : d.status !== "archived") &&
-      `${d.title} ${d.submissions.map((s) => s.program).join(" ")}`
+      (filter === "trash" ? !!d.deletedAt : !d.deletedAt) &&
+      (filter === "trash" ||
+        filter === "all" ||
+        (filter === "archived"
+          ? d.status === "archived"
+          : d.status !== "archived")) &&
+      (organizationFilter === "all" ||
+        (d.organization || "미분류") === organizationFilter) &&
+      `${d.title} ${d.organization ?? ""} ${d.purpose ?? ""} ${d.submissions.map((s) => s.program).join(" ")}`
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  const organizations = [
+    ...new Set(
+      (query.data?.decks ?? []).map((d) => d.organization || "미분류"),
+    ),
+  ].sort();
   const records = state.records
     .filter((r) => r.url.startsWith("https://") && r.summary)
     .slice(0, 200);
@@ -258,7 +277,10 @@ export function IRDeckWorkspace({
       body.set("companyId", "syinnovation");
       body.set("classification", "IR Deck");
       body.set("visibility", deck.visibility);
-      const r = await fetch("/api/documents", { method: "POST", body });
+      const r = await fetch("/api/documents?scope=ir", {
+        method: "POST",
+        body,
+      });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error ?? "업로드 실패");
       await queryClient.invalidateQueries({ queryKey: ["workspace"] });
@@ -272,14 +294,73 @@ export function IRDeckWorkspace({
       form.reset();
       setMessage(
         t(
-          "PPTX 원본을 보관했습니다. 텍스트 분석은 수집 워커가 처리합니다.",
-          "Original PPTX stored. The worker will extract its text.",
+          "원본을 보관했습니다. PPTX 텍스트는 편집 초안으로 가져올 수 있습니다.",
+          "Original stored. PPTX text can be imported into an editable draft.",
         ),
       );
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "업로드 실패");
     } finally {
       setBusy(false);
+    }
+  };
+  const uploadExisting = async (form: HTMLFormElement) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const values = new FormData(form);
+      const body = new FormData();
+      body.set("file", values.get("file")!);
+      body.set("companyId", "syinnovation");
+      body.set("classification", "IR Deck");
+      body.set("visibility", "team");
+      const response = await fetch("/api/documents?scope=ir", {
+        method: "POST",
+        body,
+      });
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error ?? "업로드 실패");
+      const created = await call({
+        action: "create",
+        title: values.get("title"),
+        organization: values.get("organization"),
+        purpose: values.get("purpose"),
+        visibility: "team",
+        documentId: value.id,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["workspace"] });
+      if (created) {
+        setCreation("none");
+        setTab("files");
+        setMessage(
+          "원본 파일을 보관했습니다. PPTX 텍스트는 편집 초안으로 가져올 수 있습니다.",
+        );
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "업로드 실패");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const changeTrash = async (current: IRDeck, restore = false) => {
+    if (
+      !restore &&
+      !window.confirm(
+        "이 IR 덱을 휴지통으로 이동할까요? 원본과 수정 이력은 보관됩니다.",
+      )
+    )
+      return;
+    const changed = await call(
+      {
+        action: restore ? "restore" : "trash",
+        id: current.id,
+        revision: current.revision,
+      },
+      false,
+    );
+    if (changed && id === current.id) {
+      setId("");
+      setDraft(null);
     }
   };
   const improve = async () => {
@@ -347,12 +428,7 @@ export function IRDeckWorkspace({
         <>
           <div className="ir-intro">
             <div>
-              <h2>
-                {t(
-                  "사내 IR 덱",
-                  "Our IR decks",
-                )}
-              </h2>
+              <h2>{t("사내 IR 덱", "Our IR decks")}</h2>
               <p>
                 {t(
                   "우리 자료와 제출한 버전을 관리합니다.",
@@ -361,76 +437,167 @@ export function IRDeckWorkspace({
               </p>
             </div>
             <div className="ir-list-actions">
-              <Button disabled={!canWrite} onClick={()=>setCreation(creation==='ai'?'none':'ai')}>{t('AI로 생성','Generate with AI')}</Button>
-              <Button disabled={!canWrite} variant="default" onClick={()=>setCreation(creation==='blank'?'none':'blank')}><Plus size={15}/>{t('새 IR 덱','New IR deck')}</Button>
+              <Button
+                disabled={!canWrite}
+                onClick={() =>
+                  setCreation(creation === "upload" ? "none" : "upload")
+                }
+              >
+                <Upload size={15} />
+                {t("기존 덱 업로드", "Upload deck")}
+              </Button>
+              <Button
+                disabled={!canWrite}
+                onClick={() => setCreation(creation === "ai" ? "none" : "ai")}
+              >
+                {t("AI로 생성", "Generate with AI")}
+              </Button>
+              <Button
+                disabled={!canWrite}
+                variant="default"
+                onClick={() =>
+                  setCreation(creation === "blank" ? "none" : "blank")
+                }
+              >
+                <Plus size={15} />
+                {t("새 IR 덱", "New IR deck")}
+              </Button>
             </div>
           </div>
-          {creation==='ai' && <IRDeckGenerator providers={query.data?.generationProviders ?? []} enabled={!!query.data?.generationEnabled} canWrite={canWrite} onGenerated={async generated => {await queryClient.invalidateQueries({queryKey:['ir-decks']});pick(generated);setCreation('none');}} />}
-          {creation==='blank' && <form
-            className="ir-create-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              void call({
-                action: "create",
-                title: f.get("title"),
-                visibility: f.get("visibility"),
-                template: f.get("template") ?? "blank",
-                opportunityId: params.get("opportunity") ?? undefined,
-              });
-            }}
-          >
-            <label>
-              {t("프로젝트 이름", "Project name")}
-              <input
-                name="title"
-                maxLength={180}
-                required
-                defaultValue={
-                  opportunity
-                    ? `SYINNOVATION ${opportunity.agency} 제출자료`
-                    : ""
-                }
-                placeholder={t(
-                  "예: 금융권 입주 지원 IR",
-                  "e.g. Financial accelerator pitch",
-                )}
-              />
-            </label>
-            <label>
-              {t("구성 템플릿", "Outline template")}
-              <select
-                name="template"
-                aria-label={t("구성 템플릿", "Outline template")}
-                defaultValue="blank"
-              >
-                {Object.entries(deckTemplateNames).map(([key, names]) => (
-                  <option key={key} value={key}>
-                    {t(names[0], names[1])}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t("접근 범위", "Access")}
-              <select name="visibility">
-                <option value="team">
-                  {t("승인된 팀원", "Approved team")}
-                </option>
-                <option value="private">
-                  {t("나와 관리자", "Me and admins")}
-                </option>
-              </select>
-            </label>
-            <Button
-              type="submit"
-              variant="default"
-              disabled={!canWrite || busy}
+          {creation === "upload" && (
+            <form
+              className="ir-create-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void uploadExisting(e.currentTarget);
+              }}
             >
-              <Plus size={15} />
-              {t("IR 프로젝트 추가", "New IR project")}
-            </Button>
-          </form>}
+              <label>
+                {t("덱 이름", "Deck name")}
+                <input name="title" required maxLength={180} />
+              </label>
+              <label>
+                {t("업체·기관명", "Company / institution")}
+                <input
+                  name="organization"
+                  maxLength={120}
+                  placeholder="예: IBK기업은행"
+                />
+              </label>
+              <label>
+                {t("용도", "Purpose")}
+                <input
+                  name="purpose"
+                  maxLength={200}
+                  placeholder="예: 창공 지원 · 투자 미팅"
+                />
+              </label>
+              <label>
+                {t("기존 덱 파일", "Existing deck file")}
+                <input type="file" name="file" accept=".pptx,.pdf" required />
+              </label>
+              <p className="library-note">
+                {t(
+                  "PPTX·PDF 원본 보관 · 사이트 업로드 4MB 이하. 원본 디자인은 자동 편집 화면으로 변환되지 않습니다.",
+                  "PPTX/PDF originals · up to 4MB online. Original design is preserved in the file.",
+                )}
+              </p>
+              <Button type="submit" disabled={!canWrite || busy}>
+                {busy
+                  ? t("업로드 중…", "Uploading…")
+                  : t("업로드하고 보관", "Upload and store")}
+              </Button>
+            </form>
+          )}
+          {creation === "ai" && (
+            <IRDeckGenerator
+              providers={query.data?.generationProviders ?? []}
+              enabled={!!query.data?.generationEnabled}
+              canWrite={canWrite}
+              onGenerated={async (generated) => {
+                await queryClient.invalidateQueries({ queryKey: ["ir-decks"] });
+                pick(generated);
+                setCreation("none");
+              }}
+            />
+          )}
+          {creation === "blank" && (
+            <form
+              className="ir-create-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void call({
+                  action: "create",
+                  title: f.get("title"),
+                  visibility: f.get("visibility"),
+                  template: f.get("template") ?? "blank",
+                  opportunityId: params.get("opportunity") ?? undefined,
+                  organization: f.get("organization"),
+                  purpose: f.get("purpose"),
+                });
+              }}
+            >
+              <label>
+                {t("프로젝트 이름", "Project name")}
+                <input
+                  name="title"
+                  maxLength={180}
+                  required
+                  defaultValue={
+                    opportunity
+                      ? `SYINNOVATION ${opportunity.agency} 제출자료`
+                      : ""
+                  }
+                  placeholder={t(
+                    "예: 금융권 입주 지원 IR",
+                    "e.g. Financial accelerator pitch",
+                  )}
+                />
+              </label>
+              <label>
+                {t("구성 템플릿", "Outline template")}
+                <select
+                  name="template"
+                  aria-label={t("구성 템플릿", "Outline template")}
+                  defaultValue="blank"
+                >
+                  {Object.entries(deckTemplateNames).map(([key, names]) => (
+                    <option key={key} value={key}>
+                      {t(names[0], names[1])}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("업체·기관명", "Company / institution")}
+                <input name="organization" maxLength={120} />
+              </label>
+              <label>
+                {t("용도", "Purpose")}
+                <input name="purpose" maxLength={200} />
+              </label>
+              <label>
+                {t("접근 범위", "Access")}
+                <select name="visibility">
+                  <option value="team">
+                  {t("워크스페이스 공유", "Workspace shared")}
+                  </option>
+                {!query.data?.publicMode&&<option value="private">
+                    {t("나와 관리자", "Me and admins")}
+                </option>}
+                </select>
+              </label>
+              <Button
+                type="submit"
+                variant="default"
+                disabled={!canWrite || busy}
+              >
+                <Plus size={15} />
+                {t("IR 프로젝트 추가", "New IR project")}
+              </Button>
+            </form>
+          )}
           <div className="ir-list-toolbar">
             <select
               aria-label={t("IR 상태 필터", "IR status filter")}
@@ -440,6 +607,19 @@ export function IRDeckWorkspace({
               <option value="active">{t("진행 중", "Active")}</option>
               <option value="archived">{t("보관함", "Archived")}</option>
               <option value="all">{t("전체", "All")}</option>
+              <option value="trash">{t("휴지통", "Trash")}</option>
+            </select>
+            <select
+              aria-label={t("업체별 덱 필터", "Deck company filter")}
+              value={organizationFilter}
+              onChange={(e) => setOrganizationFilter(e.target.value)}
+            >
+              <option value="all">
+                {t("모든 업체·기관", "All companies")}
+              </option>
+              {organizations.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
             <span>
               {rows.length}
@@ -450,31 +630,46 @@ export function IRDeckWorkspace({
             {rows.map((d) => {
               const v = deckVersion(d)!;
               return (
-                <button
-                  key={d.id}
-                  className="ir-project-card"
-                  onClick={() => {
-                    pick(d);
-                    setTab("editor");
-                  }}
-                >
-                  <span className="ir-project-icon">
-                    <FileSliders size={24} />
-                  </span>
-                  <span>
-                    <strong>{d.title}</strong>
-                    <small>
-                      {t(
-                        deckStatusNames[d.status][0],
-                        deckStatusNames[d.status][1],
-                      )}{" "}
-                      · v{v.number} · {v.slides.length}
-                      {t("장", " slides")} · {t("제출", "Submissions")}{" "}
-                      {d.submissions.length}
-                    </small>
-                  </span>
-                  <time>{formatDate(d.updatedAt, lang)}</time>
-                </button>
+                <article className="ir-deck-list-item" key={d.id}>
+                  <button
+                    key={d.id}
+                    className="ir-project-card"
+                    disabled={!!d.deletedAt}
+                    onClick={() => {
+                      pick(d);
+                      setTab("editor");
+                    }}
+                  >
+                    <span className="ir-project-icon">
+                      <FileSliders size={24} />
+                    </span>
+                    <span>
+                      <strong>{d.title}</strong>
+                      <small>
+                        {t(
+                          deckStatusNames[d.status][0],
+                          deckStatusNames[d.status][1],
+                        )}{" "}
+                        · v{v.number} · {v.slides.length}
+                        {t("장", " slides")} · {t("제출", "Submissions")}{" "}
+                        {d.submissions.length}
+                      </small>
+                      <small>
+                        {d.organization || t("미분류", "Unassigned")}
+                        {d.purpose ? " · " + d.purpose : ""}
+                      </small>
+                    </span>
+                    <time>{formatDate(d.updatedAt, lang)}</time>
+                  </button>
+                  <div className="ir-deck-list-controls">
+                    <Button
+                      disabled={!canWrite || busy}
+                      onClick={() => void changeTrash(d, !!d.deletedAt)}
+                    >
+                      {d.deletedAt ? t("복원", "Restore") : t("삭제", "Delete")}
+                    </Button>
+                  </div>
+                </article>
               );
             })}
           </div>
@@ -508,7 +703,7 @@ export function IRDeckWorkspace({
                 {t("장", " slides")} ·{" "}
                 {deck.visibility === "private"
                   ? t("나와 관리자", "Me and admins")
-                  : t("승인된 팀원", "Approved team")}
+                  : t("워크스페이스 공유", "Workspace shared")}
                 {dirty
                   ? t(" · 저장하지 않은 변경 있음", " · Unsaved changes")
                   : ""}
@@ -522,6 +717,41 @@ export function IRDeckWorkspace({
               {t("저장본 PPTX", "Download saved PPTX")}
             </a>
           </header>
+          <form
+            className="ir-company-form"
+            key={deck.id + ":" + deck.revision}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const values = new FormData(e.currentTarget);
+              void call({
+                action: "metadata",
+                id: deck.id,
+                revision: baseRevision,
+                organization: values.get("organization"),
+                purpose: values.get("purpose"),
+              });
+            }}
+          >
+            <label>
+              {t("업체·기관명", "Company / institution")}
+              <input
+                name="organization"
+                defaultValue={deck.organization ?? ""}
+                maxLength={120}
+              />
+            </label>
+            <label>
+              {t("용도", "Purpose")}
+              <input
+                name="purpose"
+                defaultValue={deck.purpose ?? ""}
+                maxLength={200}
+              />
+            </label>
+            <Button disabled={!canWrite || busy || dirty} type="submit">
+              {t("업체 정보 저장", "Save company")}
+            </Button>
+          </form>
           <div
             className="workspace-section-nav"
             role="tablist"
@@ -1012,11 +1242,14 @@ export function IRDeckWorkspace({
                 }}
               >
                 <label>
-                  {t("PPTX 원본·수정본 추가", "Add original or revised PPTX")}
+                  {t(
+                    "PPTX·PDF 원본·수정본 추가",
+                    "Add original or revised PPTX/PDF",
+                  )}
                   <input
                     name="file"
                     type="file"
-                    accept=".pptx"
+                    accept=".pptx,.pdf"
                     required
                     disabled={!canWrite || busy}
                   />
@@ -1030,6 +1263,31 @@ export function IRDeckWorkspace({
                   {t("원본 보관", "Store original")}
                 </Button>
               </form>
+              {saved?.sourceDocumentId && (
+                <div className="ir-source-file">
+                  <a
+                    href={`/api/documents?id=${saved.sourceDocumentId}`}
+                    className="btn btn-outline"
+                  >
+                    <Download size={14} />
+                    {t("연결된 원본 다운로드", "Download attached original")}
+                  </a>
+                  {query.data?.documents.find(
+                    (d) => d.id === saved.sourceDocumentId,
+                  )?.kind === "pdf" && (
+                    <iframe
+                      title={t("업로드한 IR PDF", "Uploaded IR PDF")}
+                      src={`/api/documents?id=${saved.sourceDocumentId}&inline=1`}
+                      style={{
+                        width: "100%",
+                        height: "70vh",
+                        border: 0,
+                        marginTop: 16,
+                      }}
+                    />
+                  )}
+                </div>
+              )}
               <p className="library-note">
                 {t(
                   "원본은 그대로 보관합니다. 텍스트 가져오기는 새 템플릿의 편집 초안을 만들며 원본 디자인·이미지를 복원하지 않습니다.",
@@ -1114,7 +1372,9 @@ export function IRDeckWorkspace({
                             {t("연결된 원본", "Attached original")}
                           </a>
                         )}
-                        <a href={`/api/decks/export?id=${id}&version=${v.number}`}>
+                        <a
+                          href={`/api/decks/export?id=${id}&version=${v.number}`}
+                        >
                           PPTX
                         </a>
                         {prevVersion && (
@@ -1128,7 +1388,10 @@ export function IRDeckWorkspace({
                             <GitCompareArrows size={13} />
                             {diffOpen
                               ? t("비교 닫기", "Close diff")
-                              : t(`v${v.number - 1} 대비 비교`, `Diff vs v${v.number - 1}`)}
+                              : t(
+                                  `v${v.number - 1} 대비 비교`,
+                                  `Diff vs v${v.number - 1}`,
+                                )}
                           </Button>
                         )}
                         <Button
@@ -1158,7 +1421,8 @@ export function IRDeckWorkspace({
                                       : t("수정", "Modified")}
                                 </span>
                                 <strong>
-                                  #{d.index} {d.title || t("제목 없음", "Untitled")}
+                                  #{d.index}{" "}
+                                  {d.title || t("제목 없음", "Untitled")}
                                 </strong>
                                 {d.prevTitle && (
                                   <small>
@@ -1168,11 +1432,16 @@ export function IRDeckWorkspace({
                                 <small>
                                   {[
                                     d.bodyChanged ? t("본문 변경", "Body") : "",
-                                    d.notesChanged ? t("노트 변경", "Notes") : "",
-                                    d.sourceChanged ? t("출처 변경", "Source") : "",
+                                    d.notesChanged
+                                      ? t("노트 변경", "Notes")
+                                      : "",
+                                    d.sourceChanged
+                                      ? t("출처 변경", "Source")
+                                      : "",
                                   ]
                                     .filter(Boolean)
-                                    .join(" · ") || t("제목·레이아웃 변경", "Title or layout")}
+                                    .join(" · ") ||
+                                    t("제목·레이아웃 변경", "Title or layout")}
                                 </small>
                               </div>
                             ))}

@@ -1,11 +1,7 @@
-import {
-  authorize,
-  sameOrigin,
-  ApiError,
-  errorResponse,
-} from "@/lib/server/auth";
+import { sameOrigin, ApiError, errorResponse } from "@/lib/server/auth";
 import { deckBriefSchema, generateDeck } from "@/lib/server/deck-ai";
 import { mutateState, audit } from "@/lib/server/store";
+import { authorizeIr } from "@/lib/server/ir-access";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 export async function POST(request: Request) {
@@ -13,7 +9,7 @@ export async function POST(request: Request) {
   let local = false;
   try {
     sameOrigin(request);
-    const actor = await authorize(request, true);
+    const actor = await authorizeIr(request, true);
     local = actor.local;
     if (Number(request.headers.get("content-length") ?? 0) > 30000)
       throw new ApiError(413, "작성 요청 크기 초과");

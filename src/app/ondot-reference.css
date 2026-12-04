@@ -196,16 +196,16 @@ body .app-shell {
   border-radius: 0;
   margin-bottom: 38px;
 }
-.app-shell .briefing-stats > a {
+.app-shell .briefing-stats > button {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px 24px;
   min-height: 130px;
 }
-.app-shell .briefing-stats > a:last-child {
+.app-shell .briefing-stats > button:last-child {
   border: 1px solid var(--border);
 }
-.app-shell .briefing-stats > a:nth-child(3) {
+.app-shell .briefing-stats > button[aria-expanded="true"] {
   background: var(--selected);
   border-color: color-mix(in srgb, var(--accent) 15%, var(--border));
 }
@@ -663,7 +663,7 @@ body .app-shell {
     grid-template-columns: 1.2fr 1fr;
     gap: 24px;
   }
-  .app-shell .briefing-stats > a {
+  .app-shell .briefing-stats > button {
     padding: 18px;
   }
   .app-shell .company-directory table {
@@ -740,7 +740,7 @@ body .app-shell {
     gap: 10px;
     margin-bottom: 30px;
   }
-  .app-shell .briefing-stats > a {
+  .app-shell .briefing-stats > button {
     padding: 17px;
     min-height: 124px;
     border: 1px solid var(--border);

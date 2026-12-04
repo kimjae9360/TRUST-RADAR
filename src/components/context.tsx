@@ -13,13 +13,13 @@ export const useLocale = () => useContext(Context);
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient());
   const [lang, setLang] = useState<"ko" | "en">("ko");
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => {
       const storedLang = localStorage.getItem("radar-lang");
       if (storedLang === "en") setLang("en");
-      setDark(localStorage.getItem("radar-theme") === "dark");
+      setDark(localStorage.getItem("radar-theme") !== "light");
       setReady(true);
     }, 0);
     return () => clearTimeout(timer);

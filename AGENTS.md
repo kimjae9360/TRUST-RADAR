@@ -1,5 +1,8 @@
 # TRUST RADAR development rules
 
+- Latest owner-authorized IR exception: public visitors may upload shared PPTX/PDF, create/edit IR decks, classify recipient companies/purposes, and move decks to/from trash. Use the narrowly scoped IR authorization helper; do not grant public access to general administration or collector credentials. Shared AI limits and explicit transmission consent remain mandatory. Connected AI is enabled unless IR_DECK_AI_ENABLED=false.
+- Dark is the default theme; preserve an explicit light selection. Closed application workflow stages belong in the completed tab and are excluded from active dashboard counts. Dashboard metrics expand the exact contributing records.
+
 - Latest access override: the owner requested direct access from the normal Vercel URL, without an invitation/login gate. Hosted reading is public by default unless RADAR_PUBLIC_ACCESS=false. Changes, paid AI and administration remain authenticated; keys never enter public responses.
 
 - Latest user override (2026-12-04): sidebar labels are 경쟁사, 뉴스; IR 덱 has an independent entry. Invitation links replace email/password login. Redeem once within 30 minutes, then an HttpOnly admin session lasts one year and renews during use; deleting browser cookies requires a new invitation. Server authorization and database RLS remain required.

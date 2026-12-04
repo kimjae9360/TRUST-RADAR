@@ -9,11 +9,16 @@ import {
 import { readState, mutateState, adminClient, audit } from "@/lib/server/store";
 import { validateFile, safePublicUrl } from "@/lib/domain";
 import { hashText } from "@/lib/server/pipeline";
+import { authorizeIr } from "@/lib/server/ir-access";
+import { extractPptxSlides } from "@/lib/server/pptx-text";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    const actor = await authorize(request, true);
+    const irScope = new URL(request.url).searchParams.get("scope") === "ir";
+    const actor = irScope
+      ? await authorizeIr(request, true)
+      : await authorize(request, true);
     if (
       Number(request.headers.get("content-length") ?? 0) >
       (actor.local ? 51 : 5) * 1024 * 1024
@@ -35,9 +40,33 @@ export async function POST(request: Request) {
       bytes,
       (actor.local ? 50 : 4) * 1024 * 1024,
     );
+    if (
+      irScope &&
+      (!["pptx", "pdf"].includes(kind) ||
+        form.get("classification") !== "IR Deck" ||
+        form.get("companyId") !== "syinnovation" ||
+        form.get("originUrl") ||
+        (actor.public && form.get("visibility") === "private"))
+    )
+      throw new ApiError(
+        422,
+        "IR 업로드는 공유 범위의 사내 PPTX·PDF만 지원합니다.",
+      );
     const hash = hashText(bytes.toString("base64"));
+    const slides =
+      irScope && kind === "pptx" ? await extractPptxSlides(bytes) : undefined;
     const companyId = String(form.get("companyId") ?? "") || undefined;
     const existing = await readState(actor.local);
+    if (
+      actor.public &&
+      (existing.documents.filter((d) => d.ownerId === actor.id).length >= 200 ||
+        existing.documents.filter(
+          (d) =>
+            d.ownerId === actor.id &&
+            Date.now() - Date.parse(d.createdAt) < 60000,
+        ).length >= 3)
+    )
+      throw new ApiError(429, "업로드는 1분에 3개, 최대 200개까지 가능합니다.");
     if (
       companyId &&
       companyId !== "syinnovation" &&
@@ -88,7 +117,15 @@ export async function POST(request: Request) {
         visibility: form.get("visibility") === "private" ? "private" : "team",
         ownerId: actor.id,
         createdAt: new Date().toISOString(),
-        text: kind === "text" ? bytes.toString("utf8").slice(0, 200000) : "",
+        text: slides
+          ? slides
+              .map((s) => s.title + "\n" + s.body)
+              .join("\n\n")
+              .slice(0, 200000)
+          : kind === "text"
+            ? bytes.toString("utf8").slice(0, 200000)
+            : "",
+        slides,
         storagePath,
         companyId,
         originUrl: originUrl || undefined,
@@ -106,7 +143,7 @@ export async function POST(request: Request) {
           ? String(form.get("originObservedAt"))
           : undefined,
         extractionStatus:
-          kind === "text"
+          kind === "text" || slides
             ? "complete"
             : kind === "hwp"
               ? "unsupported"
@@ -125,7 +162,7 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       id,
-      extraction: kind === "text" ? "complete" : "pending-worker",
+      extraction: kind === "text" || slides ? "complete" : "pending-worker",
     });
   } catch (e) {
     return errorResponse(e);
@@ -181,8 +218,16 @@ export async function GET(request: Request) {
         .storage.from("documents")
         .download(doc.storagePath);
       if (error) {
-        if (doc.originUrl && doc.visibility === 'team' && /^https:\/\//.test(doc.originUrl)) return Response.redirect(doc.originUrl, 302);
-        throw new ApiError(404, '파일이 아직 클라우드에 동기화되지 않았습니다.');
+        if (
+          doc.originUrl &&
+          doc.visibility === "team" &&
+          /^https:\/\//.test(doc.originUrl)
+        )
+          return Response.redirect(doc.originUrl, 302);
+        throw new ApiError(
+          404,
+          "파일이 아직 클라우드에 동기화되지 않았습니다.",
+        );
       }
       bytes = new Uint8Array(await data.arrayBuffer());
     }

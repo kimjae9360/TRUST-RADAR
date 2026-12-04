@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowUpRight, CalendarDays, Search } from "lucide-react";
 import type { Workspace } from "@/lib/domain";
 import { formatDate } from "@/lib/domain";
@@ -27,6 +28,7 @@ export function HomeWorkspace({
   onShowAll: () => void;
 }) {
   const { t, lang } = useLocale();
+  const [statDetail, setStatDetail] = useState<number | null>(null);
   const today = koreanDayKey(now);
   const programs = uniqueOpportunityRecords(
     state.records.filter(relevantOpportunity),
@@ -44,7 +46,7 @@ export function HomeWorkspace({
   const due = open.filter((r) => daysUntil(r.deadline!.slice(0, 10)) <= 7);
   const finance = open.filter((r) => financialProgramPattern.test(r.title));
   const work = programs
-    .filter((r) => r.stage !== "inbox")
+    .filter((r) => r.stage !== "inbox" && r.stage !== "closed")
     .sort((a, b) => b.collectedAt.localeCompare(a.collectedAt));
   const events = opportunityEvents(programs)
     .filter(
@@ -109,14 +111,105 @@ export function HomeWorkspace({
         </button>
       </div>
       <div className="briefing-stats">
-        {stats.map((s) => (
-          <Link key={s.label} href={s.href}>
+        {stats.map((s, index) => (
+          <button
+            key={s.label}
+            aria-expanded={statDetail === index}
+            aria-controls="dashboard-stat-detail"
+            onClick={() => setStatDetail(statDetail === index ? null : index)}
+          >
             <span>{s.label}</span>
             <strong>{s.value}</strong>
             <small>{s.note}</small>
-          </Link>
+            <small>
+              {t("목록 보기", "View items")} <ArrowUpRight size={12} />
+            </small>
+          </button>
         ))}
       </div>
+      {statDetail !== null && (
+        <section
+          id="dashboard-stat-detail"
+          className="dashboard-stat-detail"
+          aria-label={stats[statDetail].label}
+        >
+          <header>
+            <div>
+              <h2>
+                {stats[statDetail].label} <span>{stats[statDetail].value}</span>
+              </h2>
+              <p>
+                {statDetail === 0
+                  ? t(
+                      "국내·해외 추적 기업",
+                      "Tracked companies in Korea and abroad",
+                    )
+                  : t(
+                      "지원 자격과 제출 요건은 원문에서 확인하세요.",
+                      "Confirm eligibility and requirements in the source.",
+                    )}
+              </p>
+            </div>
+            <button onClick={() => setStatDetail(null)}>
+              {t("닫기", "Close")}
+            </button>
+          </header>
+          {statDetail === 0 ? (
+            <div className="dashboard-company-links">
+              {state.companies.map((company) => (
+                <Link
+                  href={`/competitors?company=${encodeURIComponent(company.id)}`}
+                  key={company.id}
+                >
+                  <span>{company.name}</span>
+                  <small>
+                    {company.country === "KR"
+                      ? t("국내", "Korea")
+                      : t("해외", "Global")}
+                  </small>
+                  <ArrowUpRight size={14} />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="briefing-programs">
+              {(statDetail === 1 ? open : statDetail === 2 ? due : finance).map(
+                (record) => (
+                  <button
+                    key={record.id}
+                    className="briefing-program-row"
+                    onClick={() => onSelect(record.id)}
+                  >
+                    <span className="briefing-due">
+                      <strong>
+                        {daysUntil(record.deadline!.slice(0, 10)) === 0
+                          ? t("오늘", "Today")
+                          : `D−${daysUntil(record.deadline!.slice(0, 10))}`}
+                      </strong>
+                      <time>{formatDate(record.deadline, lang)}</time>
+                    </span>
+                    <span className="briefing-program-name">
+                      <strong>{record.title}</strong>
+                      <small>{record.agency}</small>
+                    </span>
+                    <ArrowUpRight size={16} />
+                  </button>
+                ),
+              )}
+              {!(statDetail === 1 ? open : statDetail === 2 ? due : finance)
+                .length && (
+                <p className="inline-empty">
+                  {t("해당하는 공고가 없습니다.", "No matching opportunities.")}
+                </p>
+              )}
+            </div>
+          )}
+          <Link className="briefing-more" href={stats[statDetail].href}>
+            {t("전체 화면에서 보기", "Open full view")}
+            <ArrowUpRight size={13} />
+          </Link>
+        </section>
+      )}
       <div className="briefing-columns">
         <div className="briefing-main">
           <section
