@@ -1,5 +1,7 @@
 # TRUST RADAR development rules
 
+- Latest access override: the owner requested direct access from the normal Vercel URL, without an invitation/login gate. Hosted reading is public by default unless RADAR_PUBLIC_ACCESS=false. Changes, paid AI and administration remain authenticated; keys never enter public responses.
+
 - Latest user override (2026-12-04): sidebar labels are 경쟁사, 뉴스; IR 덱 has an independent entry. Invitation links replace email/password login. Redeem once within 30 minutes, then an HttpOnly admin session lasts one year and renews during use; deleting browser cookies requires a new invitation. Server authorization and database RLS remain required.
 - Explicitly entered IR generation briefs may be sent to the selected AI only with the user's consent and server enablement. Uploaded internal documents are never automatically transmitted. API keys remain server-side.
 - Collection runs on the owner's PC and syncs through an authenticated endpoint to Supabase; Vercel does not execute scrapers. PC sleep stops collection.

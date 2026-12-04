@@ -52,7 +52,8 @@ export async function GET(request: Request) {
           d.ownerId === actor.id ||
           actor.role === "admin",
       )
-      .map((d) => ({ ...d, text: d.text.slice(0, 20000), storagePath: "" }));
+      .map((d) => ({ ...d, text: d.text.slice(0, actor.local ? 20000 : 500), storagePath: "" }));
+    if(!actor.local) state.logs=state.logs.slice(0,100);
     if (actor.role !== "admin") state.audit = [];
     return Response.json(
       {
