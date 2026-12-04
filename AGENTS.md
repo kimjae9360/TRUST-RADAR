@@ -1,5 +1,7 @@
 # TRUST RADAR development rules
 
+- Refresh reloads the latest stored collection data and is enabled for public readers. It must not claim that clicking it ran a source collection on Vercel. Show actual data synchronization time; source collection remains on the PC worker.
+
 - Latest owner-authorized IR exception: public visitors may upload shared PPTX/PDF, create/edit IR decks, classify recipient companies/purposes, and move decks to/from trash. Use the narrowly scoped IR authorization helper; do not grant public access to general administration or collector credentials. Shared AI limits and explicit transmission consent remain mandatory. Connected AI is enabled unless IR_DECK_AI_ENABLED=false.
 - Dark is the default theme; preserve an explicit light selection. Closed application workflow stages belong in the completed tab and are excluded from active dashboard counts. Dashboard metrics expand the exact contributing records.
 

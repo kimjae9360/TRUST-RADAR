@@ -177,7 +177,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
         <p>{t("워크스페이스 여는 중…", "Opening workspace…")}</p>
       </div>
     );
-  if (query.error)
+  if (query.error && !query.data)
     return (
       <AccessGate
         message={notice || query.error.message}
@@ -259,6 +259,24 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
         Date.parse(r.deadline) - now < 7 * 86400000,
     )
     .sort((a, b) => Date.parse(a.deadline!) - Date.parse(b.deadline!));
+  const lastDataUpdate = state.publishedAt ?? state.lastSchedulerAt;
+  async function refreshView() {
+    try {
+      await query.refetch({ throwOnError: true });
+      setNotice(
+        t(
+          "최신 수집 자료를 불러왔습니다. 자동 수집은 PC 수집기에서 실행됩니다.",
+          "Latest collected data loaded. Automatic collection runs on the PC worker.",
+        ),
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : t("자료를 새로 불러오지 못했습니다.", "Could not refresh data."),
+      );
+    }
+  }
   function exportCsv() {
     const fields = [
       "title",
@@ -325,19 +343,42 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             "competitors",
             "news",
           ].includes(view) && (
-            <Button
-              variant="default"
-              disabled={pending || !canAdmin}
-              onClick={() => collect.mutate(undefined)}
-            >
-              <RefreshCw
-                size={14}
-                className={collect.isPending ? "spin" : ""}
-              />
-              {collect.isPending
-                ? t("수집 중…", "Collecting…")
-                : t("지금 수집", "Collect now")}
-            </Button>
+            <>
+              {lastDataUpdate && (
+                <span
+                  className="refresh-observed"
+                  data-testid="last-data-refresh"
+                  title={new Date(lastDataUpdate).toLocaleString(
+                    lang === "ko" ? "ko-KR" : "en-US",
+                    { timeZone: "Asia/Seoul" },
+                  )}
+                >
+                  {t("자료 갱신", "Data updated")}{" "}
+                  {new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-US", {
+                    month: "numeric",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Asia/Seoul",
+                  }).format(new Date(lastDataUpdate))}
+                </span>
+              )}
+              <Button
+                variant="default"
+                disabled={pending || query.isFetching}
+                title={t(
+                  "자동 수집한 최신 자료를 다시 불러옵니다. 실제 수집은 PC 수집기에서 실행됩니다.",
+                  "Reload the latest collected data. Collection runs on the PC worker.",
+                )}
+                onClick={() => void refreshView()}
+              >
+                <RefreshCw
+                  size={14}
+                  className={query.isFetching ? "spin" : ""}
+                />
+                {query.isFetching ? "Refreshing…" : "Refresh"}
+              </Button>
+            </>
           )}
         </div>
       </div>
