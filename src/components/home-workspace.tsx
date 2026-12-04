@@ -326,10 +326,10 @@ export function HomeWorkspace({
           <section className="briefing-section">
             <header>
               <div>
-                <h2>{t("지원 기록", "Application history")}</h2>
+                <h2>{t("진행 중인 지원", "Active applications")}</h2>
                 <p>
                   {t(
-                    "검토부터 제출·결과까지",
+                    "검토·준비·제출 중인 사업",
                     "Reviews, submissions and outcomes",
                   )}
                 </p>
@@ -358,7 +358,7 @@ export function HomeWorkspace({
             {!work.length && (
               <p className="inline-empty">
                 {t(
-                  "검토하거나 지원한 사업이 아직 없습니다.",
+                  "현재 진행 중인 지원이 없습니다. 종료된 이력은 사업 기회에서 확인하세요.",
                   "No application activity yet.",
                 )}
               </p>
