@@ -1,5 +1,9 @@
 # TRUST RADAR development rules
 
+- Latest user override (2026-12-04): sidebar labels are 경쟁사, 뉴스; IR 덱 has an independent entry. Invitation links replace email/password login. Redeem once within 30 minutes, then an HttpOnly admin session lasts one year and renews during use; deleting browser cookies requires a new invitation. Server authorization and database RLS remain required.
+- Explicitly entered IR generation briefs may be sent to the selected AI only with the user's consent and server enablement. Uploaded internal documents are never automatically transmitted. API keys remain server-side.
+- Collection runs on the owner's PC and syncs through an authenticated endpoint to Supabase; Vercel does not execute scrapers. PC sleep stops collection.
+
 - Follow `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ROADMAP.md`.
 - Korean default; English interface and light/dark themes. Compact, accessible tables and evidence-first details.
 - Latest user direction: six primary sidebar entries (dashboard, opportunities, companies, Korean security news, library, reports), with management at the bottom. Secondary policies/institutions belong inside hubs. Rounded readable cards, white/ink/neutral palette, meaningful business metrics and named deadline agendas. Domestic opportunities are limited to zero-trust/fintech and explicitly relevant accelerators such as IBK창공. Do not count unrelated grants.

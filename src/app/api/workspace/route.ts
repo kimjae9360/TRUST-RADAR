@@ -18,9 +18,11 @@ import { dailyReportDraft } from "@/lib/server/daily-report";
 import { isCalendarDay } from "@/lib/opportunity-calendar";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+import {renewManagement} from '@/lib/server/management-access';
 export async function GET(request: Request) {
   try {
     const actor = await authorize(request);
+    if(!actor.local)await renewManagement(request);
     const incoming = request.headers.get("if-none-match");
     if (incoming) {
       const revision = await readRevision(actor.local);
@@ -34,6 +36,8 @@ export async function GET(request: Request) {
     // IR bodies use their own access-controlled endpoint, never the general feed.
     state.irDecks = [];
     state.irAiRuns = [];
+    state.managementInvites = [];
+    delete state.syncKeyHash;
     state.sources = state.sources.map((s) => ({
       ...s,
       configured:
@@ -43,6 +47,7 @@ export async function GET(request: Request) {
     state.documents = state.documents
       .filter(
         (d) =>
+          actor.public ||
           d.visibility === "team" ||
           d.ownerId === actor.id ||
           actor.role === "admin",
@@ -50,7 +55,11 @@ export async function GET(request: Request) {
       .map((d) => ({ ...d, text: d.text.slice(0, 20000), storagePath: "" }));
     if (actor.role !== "admin") state.audit = [];
     return Response.json(
-      { state, actor, mode: actor.local ? "local" : "supabase" },
+      {
+        state,
+        actor,
+        mode: actor.local ? "local" : actor.public ? "public" : "supabase",
+      },
       {
         headers: {
           "Cache-Control": "private, no-cache",
@@ -63,6 +72,11 @@ export async function GET(request: Request) {
   }
 }
 const action = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("document-preview"),
+    id: z.string().uuid(),
+    previewDocumentId: z.string().uuid(),
+  }),
   z.object({
     action: z.literal("research-register"),
     title: z.string().min(5).max(300),
@@ -260,6 +274,23 @@ export async function POST(request: Request) {
               topic: "verified-research",
             },
           ]);
+          break;
+        }
+        case "document-preview": {
+          const source = state.documents.find((d) => d.id === input.id),
+            preview = state.documents.find(
+              (d) => d.id === input.previewDocumentId,
+            );
+          if (
+            !source ||
+            !preview ||
+            preview.kind !== "pdf" ||
+            (actor.role !== "admin" &&
+              (source.ownerId !== actor.id || preview.ownerId !== actor.id))
+          )
+            throw new ApiError(403, "미리보기 문서와 접근 범위를 확인하세요.");
+          source.previewDocumentId = preview.id;
+          preview.classification = "PDF Preview";
           break;
         }
         case "daily-report": {

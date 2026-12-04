@@ -113,7 +113,7 @@ test("IR endpoints reject cross-origin writes, unavailable production access and
   request,
 }) => {
   expect((await request.get("http://127.0.0.1:3101/api/decks")).status()).toBe(
-    503,
+    401,
   );
   expect(
     (

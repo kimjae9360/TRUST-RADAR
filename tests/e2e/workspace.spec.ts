@@ -55,11 +55,11 @@ test("all navigation routes render without browser exceptions", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   const pages = [
     ["", "대시보드"],
-    ["news", "보안 뉴스"],
+    ["news", "뉴스"],
     ["research", "정책·기관"],
     ["manage", "업무 관리"],
     ["opportunities", "사업 기회"],
-    ["competitors", "기업 분석"],
+    ["competitors", "경쟁사"],
     ["investment", "투자 · IR"],
     ["policy", "정책 · 규제"],
     ["technology", "기술 · 특허"],
@@ -287,7 +287,7 @@ test("hosted mode, cron and cross-origin requests fail closed", async ({
 }) => {
   expect(
     (await request.get("http://127.0.0.1:3101/api/workspace")).status(),
-  ).toBe(503);
+  ).toBe(401);
   expect((await request.get("/api/cron")).status()).toBe(401);
   expect((await request.get("/api/worker/documents")).status()).toBe(401);
   expect(
@@ -304,7 +304,7 @@ test("hosted mode, cron and cross-origin requests fail closed", async ({
         headers: { Host: "public.example" },
       })
     ).status(),
-  ).toBe(503);
+  ).toBe(401);
 });
 test("daily analysis is versioned, drafts preserve it, and unsafe links remain inert", async ({
   page,

@@ -9,15 +9,14 @@ import {
   Clock3,
   Database,
   ChevronRight,
-  AlertCircle,
   ShieldCheck,
   Loader2,
-  ArrowLeft,
 } from "lucide-react";
 import type { Workspace } from "@/lib/domain";
 import { formatDate, relevantRecord } from "@/lib/domain";
 import { navigation } from "@/lib/navigation";
 import { useLocale } from "./context";
+import { AccessGate } from "./access-gate";
 import { Shell } from "./shell";
 import { InstitutionsView } from "./institutions-view";
 import { HomeWorkspace as OverviewDashboard } from "./home-workspace";
@@ -102,6 +101,28 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
     refetchInterval: 30000,
     retry: false,
   });
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.hash.slice(1)).get(
+      "manage",
+    );
+    if (!token) return;
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
+    fetch("/api/access", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    })
+      .then(async (r) => {
+        if (!r.ok) throw new Error((await r.json()).error);
+        await client.invalidateQueries({ queryKey: ["workspace"] });
+        setNotice("초대가 확인되었습니다. 관리자 권한으로 접속했습니다.");
+      })
+      .catch((e) => setNotice(e.message));
+  }, [client]);
   const mutate = useMutation({
     mutationFn: ({ url, body }: { url: string; body: unknown }) =>
       api(url, body),
@@ -157,8 +178,8 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
     );
   if (query.error)
     return (
-      <Login
-        message={query.error.message}
+      <AccessGate
+        message={notice || query.error.message}
         onSuccess={() => client.invalidateQueries({ queryKey: ["workspace"] })}
       />
     );
@@ -271,6 +292,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   }
   return (
     <Shell
+      publicMode={mode === "public"}
       view={view}
       search={search}
       setSearch={(value) => {
@@ -628,7 +650,15 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
                 "로컬 환경 · 기기 내 저장",
                 "Local environment · stored on this device",
               )
-            : t("비공개 · 승인된 사용자 전용", "Private · approved users only")}
+            : mode === "public"
+              ? t(
+                  "공개 열람 · 수정은 관리 PC에서",
+                  "Public reading · editing on management PC",
+                )
+              : t(
+                  "비공개 · 승인된 사용자 전용",
+                  "Private · approved users only",
+                )}
         </span>
         <span>
           {t("화면 자동 갱신 30초", "UI refresh every 30 seconds")}
@@ -640,82 +670,4 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
 }
 function LockIcon() {
   return <ShieldCheck size={12} />;
-}
-function Login({
-  message,
-  onSuccess,
-}: {
-  message: string;
-  onSuccess: () => void;
-}) {
-  const { t } = useLocale();
-  const [error, setError] = useState(message);
-  const [busy, setBusy] = useState(false);
-  return (
-    <main className="login-page">
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          const form = new FormData(e.currentTarget);
-          try {
-            await api("/api/auth", {
-              email: form.get("email"),
-              password: form.get("password"),
-            });
-            onSuccess();
-          } catch (e) {
-            setError(e instanceof Error ? e.message : "Login failed");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <div className="login-brand">
-          TRUST RADAR <span>SYINNOVATION</span>
-        </div>
-        <h1>{t("워크스페이스 로그인", "Sign in to your workspace")}</h1>
-        <p>
-          {t(
-            "초대된 두 계정만 이용할 수 있습니다.",
-            "Access is limited to two invited accounts.",
-          )}
-        </p>
-        <label>
-          {t("이메일", "Email")}
-          <input type="email" name="email" autoComplete="username" required />
-        </label>
-        <label>
-          {t("비밀번호", "Password")}
-          <input
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            minLength={8}
-            required
-          />
-        </label>
-        {error && (
-          <p className="error-text" role="alert">
-            <AlertCircle size={14} />
-            {error}
-          </p>
-        )}
-        <Button variant="default" type="submit" disabled={busy}>
-          {busy ? t("로그인 중…", "Signing in…") : t("로그인", "Sign in")}
-        </Button>
-        <small>
-          <ShieldCheck size={13} />
-          {t(
-            "공개 회원가입을 제공하지 않습니다.",
-            "Public signup is disabled.",
-          )}
-        </small>
-        <Link className="text-link" href="/">
-          <ArrowLeft size={12} />
-          {t("다시 확인", "Retry")}
-        </Link>
-      </form>
-    </main>
-  );
 }

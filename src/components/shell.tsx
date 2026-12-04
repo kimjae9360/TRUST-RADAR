@@ -21,12 +21,14 @@ export function Shell({
   search,
   setSearch,
   local,
+  publicMode = false,
   children,
 }: {
   view: string;
   search: string;
   setSearch: (s: string) => void;
   local: boolean;
+  publicMode?: boolean;
   unread: number;
   children: React.ReactNode;
 }) {
@@ -68,14 +70,16 @@ export function Shell({
     "opportunities",
     "competitors",
     "news",
+    "decks",
     "documents",
     "reports",
   ];
   const shortEnglish: Record<string, string> = {
     overview: "Dashboard",
     opportunities: "Opportunities",
-    competitors: "Companies",
-    news: "Security news",
+    competitors: "Competitors",
+    news: "News",
+    decks: "IR decks",
     documents: "Library",
     reports: "Reports",
   };
@@ -86,12 +90,12 @@ export function Shell({
         href={id === "overview" ? "/" : `/${id}`}
         key={id}
         onClick={() => setOpen(false)}
-        className={`nav-link ${id === view || (id === "documents" && view === "decks") ? "active" : ""}`}
+        className={`nav-link ${id === view ? "active" : ""}`}
         aria-current={id === view ? "page" : undefined}
       >
         <n.icon size={17} />
         <span>
-          {t(id === "competitors" ? "기업 분석" : n.ko, shortEnglish[id])}
+          {t(id === "competitors" ? "경쟁사" : n.ko, shortEnglish[id])}
         </span>
       </Link>
     );
@@ -129,7 +133,9 @@ export function Shell({
           </Link>
           <span>
             <ShieldCheck size={13} />
-            {t("승인된 사용자 전용", "Approved members only")}
+            {publicMode
+              ? t("공개 열람", "Public reading")
+              : t("승인된 사용자 전용", "Approved members only")}
           </span>
           <Link href="/settings" className="account-link">
             SYINNOVATION
@@ -257,7 +263,9 @@ export function Shell({
               </Link>
               <span className="private-note">
                 <ShieldCheck size={14} />
-                {t("승인된 사용자 전용", "Approved members only")}
+                {publicMode
+                  ? t("공개 열람", "Public reading")
+                  : t("승인된 사용자 전용", "Approved members only")}
               </span>
               <Link
                 href="/settings"
@@ -321,32 +329,35 @@ export function Shell({
         className="mobile-bottom-nav"
         aria-label={t("모바일 빠른 이동", "Mobile quick navigation")}
       >
-        {["overview", "opportunities", "competitors", "documents", "reports"].map(
-          (id) => {
-            const n = navigation.find((item) => item.id === id)!;
-            const active =
-              id === view || (id === "documents" && view === "decks");
-            const mobileLabel: Record<string, string> = {
-              overview: t("홈", "Home"),
-              opportunities: t("사업기회", "Grants"),
-              competitors: t("기업분석", "Peers"),
-              documents: t("자료실", "Library"),
-              reports: t("보고서", "Reports"),
-            };
-            return (
-              <Link
-                key={id}
-                href={id === "overview" ? "/" : `/${id}`}
-                className={active ? "active" : ""}
-                aria-label={`${t("빠른 이동:", "Quick:")} ${mobileLabel[id]}`}
-                aria-current={active ? "page" : undefined}
-              >
-                <n.icon size={17} />
-                <span>{mobileLabel[id]}</span>
-              </Link>
-            );
-          },
-        )}
+        {[
+          "overview",
+          "opportunities",
+          "competitors",
+          "documents",
+          "reports",
+        ].map((id) => {
+          const n = navigation.find((item) => item.id === id)!;
+          const active = id === view;
+          const mobileLabel: Record<string, string> = {
+            overview: t("홈", "Home"),
+            opportunities: t("사업기회", "Grants"),
+            competitors: t("기업분석", "Peers"),
+            documents: t("자료실", "Library"),
+            reports: t("보고서", "Reports"),
+          };
+          return (
+            <Link
+              key={id}
+              href={id === "overview" ? "/" : `/${id}`}
+              className={active ? "active" : ""}
+              aria-label={`${t("빠른 이동:", "Quick:")} ${mobileLabel[id]}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <n.icon size={17} />
+              <span>{mobileLabel[id]}</span>
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

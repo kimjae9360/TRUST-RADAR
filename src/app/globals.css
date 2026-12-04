@@ -1841,3 +1841,5 @@ input[type="checkbox"] {
   white-space: normal;
   margin-bottom: 8px;
 }
+
+.ir-generator{border:1px solid var(--border);border-radius:18px;padding:24px;margin:24px 0}.ir-generator h2{font-size:20px}.ir-generator form,.ir-generator label{display:grid;gap:8px}.ir-generator form{gap:16px}.ir-generator-grid{display:grid;grid-template-columns:1fr 180px;gap:16px}.ir-generator textarea,.ir-generator input,.ir-generator select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:inherit}.ir-generator .ai-consent{display:flex;align-items:center}.ir-generator .ai-consent input{width:auto}.ir-generator-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}@media(max-width:700px){.ir-generator-grid{grid-template-columns:1fr}.ir-generator-footer{align-items:stretch;flex-direction:column}}

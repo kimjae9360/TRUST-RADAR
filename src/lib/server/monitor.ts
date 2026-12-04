@@ -5,6 +5,7 @@ import { ingest } from "./pipeline";
 import { safePublicUrl, type Incoming } from "../domain";
 import { ApiError, type Actor } from "./auth";
 export async function monitorCompany(id: string, actor: Actor) {
+  if (process.env.VERCEL) throw new ApiError(409, "기업 수집은 로컬 수집기에서 실행합니다.");
   const state = await readState(actor.local);
   const company = state.companies.find((c) => c.id === id);
   if (!company || !company.verified || !company.watching)

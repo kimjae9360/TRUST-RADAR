@@ -16,6 +16,7 @@ import {
 } from "@/lib/decks";
 import { isCalendarDay } from "@/lib/opportunity-calendar";
 import { relevantOpportunity } from "@/lib/intelligence-index";
+import {deckProviders} from '@/lib/server/deck-ai';
 export const runtime = "nodejs";
 const base = z.object({
   id: z.string().uuid(),
@@ -65,13 +66,18 @@ export async function GET(request: Request) {
     const model = process.env.IR_AI_MODEL ?? "";
     return Response.json(
       {
+        readOnly: Boolean(actor.public),
+        generationProviders:deckProviders(),
+        generationEnabled:process.env.IR_DECK_AI_ENABLED==='true',
+        photosConfigured:Boolean(process.env.PEXELS_API_KEY),
         decks: (state.irDecks ?? []).filter((d) => deckVisible(d, actor)),
         documents: state.documents
           .filter(
             (d) =>
               d.kind === "pptx" &&
               !d.originUrl &&
-              (d.visibility === "team" ||
+              (actor.public ||
+                d.visibility === "team" ||
                 d.ownerId === actor.id ||
                 actor.role === "admin"),
           )
@@ -187,7 +193,8 @@ export async function POST(request: Request) {
               d.id === input.documentId &&
               d.kind === "pptx" &&
               !d.originUrl &&
-              (d.visibility === "team" ||
+              (actor.public ||
+                d.visibility === "team" ||
                 d.ownerId === actor.id ||
                 actor.role === "admin"),
           );
@@ -228,7 +235,8 @@ export async function POST(request: Request) {
             (d) =>
               d.id === input.fileDocumentId &&
               d.kind === "pptx" &&
-              (d.visibility === "team" ||
+              (actor.public ||
+                d.visibility === "team" ||
                 d.ownerId === actor.id ||
                 actor.role === "admin") &&
               (current.visibility === "private" || d.visibility === "team"),

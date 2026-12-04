@@ -155,8 +155,12 @@ export type Document = {
   extractionAttempts?: number;
   retryAt?: string;
   slides?: { number: number; title: string; body: string }[];
+  previewDocumentId?: string;
 };
 export type Workspace = {
+  syncKeyHash?: string;
+  managementInvites?: { nonce: string; expires: number; kind: string }[];
+  publishedAt?: string;
   irDecks?: import("./decks").IRDeck[];
   irAiRuns?: {
     id: string;

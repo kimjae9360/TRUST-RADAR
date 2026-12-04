@@ -35,8 +35,11 @@ import {
 } from "@/lib/decks";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
+import { IRDeckGenerator } from "./ir-deck-generator";
 
 type Payload = {
+  generationProviders?: {id:string;label:string;model:string;configured:boolean}[];
+  generationEnabled?: boolean;
   decks: IRDeck[];
   documents: Pick<
     Document,
@@ -366,6 +369,7 @@ export function IRDeckWorkspace({
             </div>
             <LockKeyhole size={22} />
           </div>
+          <IRDeckGenerator providers={query.data?.generationProviders ?? []} enabled={!!query.data?.generationEnabled} canWrite={canWrite} onGenerated={async generated => {await queryClient.invalidateQueries({queryKey:['ir-decks']});pick(generated);}} />
           <form
             className="ir-create-form"
             onSubmit={(e) => {

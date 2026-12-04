@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Role } from "../domain";
+import { publicReadingEnabled } from "./public-reading";
+import { MANAGEMENT_COOKIE, verifyManagement } from "./management-access";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -9,7 +11,13 @@ export class ApiError extends Error {
     super(message);
   }
 }
-export type Actor = { id: string; email: string; role: Role; local: boolean };
+export type Actor = {
+  id: string;
+  email: string;
+  role: Role;
+  local: boolean;
+  public?: boolean;
+};
 export function localAllowed(request: Request) {
   const u = new URL(request.url);
   const loopback = (host: string) =>
@@ -67,6 +75,29 @@ export async function authorize(
       role: "admin",
       local: true,
     };
+  const token = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((v) => v.trim())
+    .find((v) => v.startsWith(MANAGEMENT_COOKIE + "="))
+    ?.slice(MANAGEMENT_COOKIE.length + 1);
+  if (token && verifyManagement(token, "session"))
+    return {
+      id: "workspace-manager",
+      email: "admin",
+      role: "admin",
+      local: false,
+    };
+  if (publicReadingEnabled() && !write && !admin)
+    return {
+      id: "public-reader",
+      email: "",
+      role: "viewer",
+      local: false,
+      public: true,
+    };
+  if (process.env.RADAR_LOGIN_PROVIDER !== "supabase")
+    throw new ApiError(401, "초대 링크로 접속하세요.");
   const client = await supabaseSession();
   const {
     data: { user },

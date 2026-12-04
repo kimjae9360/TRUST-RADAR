@@ -393,6 +393,7 @@ export async function fetchSource(source: Source): Promise<Incoming[]> {
   return items;
 }
 export async function collectSource(id: string, actor: Actor) {
+  if (process.env.VERCEL) throw new ApiError(409, "자료 수집은 로컬 수집기에서 실행하고 클라우드로 동기화합니다.");
   const startedAt = new Date().toISOString();
   const source = await mutateState(actor.local, (state) => {
     const s = state.sources.find((s) => s.id === id);

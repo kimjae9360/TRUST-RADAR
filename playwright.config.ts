@@ -34,6 +34,7 @@ export default defineConfig({
       env: {
         RADAR_LOCAL_PREVIEW: "false",
         VERCEL: "1",
+        RADAR_PUBLIC_ACCESS: "false",
         NEXT_PUBLIC_SUPABASE_URL: "",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",
         RADAR_DB_PATH: "./data/e2e-denied.sqlite",

@@ -17,7 +17,7 @@ import {
   BookOpen,
 } from "lucide-react";
 export const navigation = [
-  { id: "decks", ko: "사내 IR 덱", en: "Internal IR decks", icon: Files, group: 0 },
+  { id: "decks", ko: "IR 덱", en: "IR decks", icon: Files, group: 0 },
   { id: "research", ko: "정책·기관", en: "Research", icon: BookOpen, group: 0 },
   {
     id: "manage",
@@ -27,7 +27,7 @@ export const navigation = [
     group: 1,
   },
   { id: "overview", ko: "대시보드", en: "Dashboard", icon: Inbox, group: 0 },
-  { id: "news", ko: "보안 뉴스", en: "Security news", icon: Newspaper, group: 0 },
+  { id: "news", ko: "뉴스", en: "News", icon: Newspaper, group: 0 },
   {
     id: "opportunities",
     ko: "사업 기회",
@@ -37,7 +37,7 @@ export const navigation = [
   },
   {
     id: "competitors",
-    ko: "기업 분석",
+    ko: "경쟁사",
     en: "Competitor intelligence",
     icon: Building2,
     group: 0,

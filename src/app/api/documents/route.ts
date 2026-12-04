@@ -14,7 +14,10 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const actor = await authorize(request, true);
-    if (Number(request.headers.get("content-length") ?? 0) > (actor.local?51:5) * 1024 * 1024)
+    if (
+      Number(request.headers.get("content-length") ?? 0) >
+      (actor.local ? 51 : 5) * 1024 * 1024
+    )
       throw new ApiError(413, "업로드 크기 초과");
     const form = await request.formData();
     const file = form.get("file");
@@ -27,7 +30,11 @@ export async function POST(request: Request) {
         "파일을 확인하세요. 운영 업로드 한도는 4MB입니다.",
       );
     const bytes = Buffer.from(await file.arrayBuffer());
-    const kind = validateFile(file.name, bytes,(actor.local?50:4)*1024*1024);
+    const kind = validateFile(
+      file.name,
+      bytes,
+      (actor.local ? 50 : 4) * 1024 * 1024,
+    );
     const hash = hashText(bytes.toString("base64"));
     const companyId = String(form.get("companyId") ?? "") || undefined;
     const existing = await readState(actor.local);
@@ -135,7 +142,8 @@ export async function GET(request: Request) {
       const documents = state.documents
         .filter(
           (d) =>
-            (d.visibility === "team" ||
+            (actor.public ||
+              d.visibility === "team" ||
               d.ownerId === actor.id ||
               actor.role === "admin") &&
             `${d.name} ${d.classification} ${d.text}`.toLowerCase().includes(q),
@@ -159,6 +167,7 @@ export async function GET(request: Request) {
     const doc = state.documents.find((d) => d.id === id);
     if (!doc) throw new ApiError(404, "문서를 찾을 수 없습니다.");
     if (
+      !actor.public &&
       doc.visibility === "private" &&
       doc.ownerId !== actor.id &&
       actor.role !== "admin"
@@ -171,7 +180,10 @@ export async function GET(request: Request) {
       const { data, error } = await adminClient()
         .storage.from("documents")
         .download(doc.storagePath);
-      if (error) throw error;
+      if (error) {
+        if (doc.originUrl && doc.visibility === 'team' && /^https:\/\//.test(doc.originUrl)) return Response.redirect(doc.originUrl, 302);
+        throw new ApiError(404, '파일이 아직 클라우드에 동기화되지 않았습니다.');
+      }
       bytes = new Uint8Array(await data.arrayBuffer());
     }
     const inline =

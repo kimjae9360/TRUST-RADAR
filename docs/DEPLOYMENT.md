@@ -55,3 +55,10 @@ $env:RADAR_URL='https://YOUR_APPROVED_DEPLOYMENT_HOST'
 SQLite DB의 실행 중 백업은 SQLite backup API 또는 종료 후 `data/radar.sqlite`와 `data/uploads`를 함께 복사합니다. Supabase는 운영자가 비공개 DB export 및 Storage 백업을 별도로 관리합니다. JSONB 상태는 소규모 초기 버전용이며 오래된 버전·본문 누적으로 무료 할당량을 넘지 않도록 관찰해야 합니다. 자동 결제 기능은 구현하지 않았습니다.
 
 2026-12-01: 기업마당의 별도 공개 검색 커넥터는 키 없이 연결되어 있으며 API 키 경로와 구분합니다. 한국핀테크지원센터·서울핀테크랩 공개 게시판도 연결했습니다. 기관 전체 범위나 과거 전체 자료 수집은 보장하지 않습니다.
+
+## 2026-12-04 현재 운영 방식
+이메일·비밀번호 대신 관리자 초대 링크를 사용합니다. 초대는 30분 내 한 번 교환하고, 브라우저의 HttpOnly/Secure 쿠키로 1년 접속을 유지하며 사용 중 자동 연장합니다. 쿠키 삭제·만료 시 새 링크를 발급합니다. 설정에서 초대 링크를 복사할 수 있습니다.
+수집은 PC에서 진행하며 RADAR_SYNC_URL로 Supabase에 전달합니다. PC 종료·절전 시 중단됩니다. 데이터 수집마다 GitHub 푸시나 Vercel 재배포를 하지 않습니다. 클라우드의 관심 표시·담당자·메모·제출 상태와 IR 수정은 수집 동기화가 덮어쓰지 않습니다.
+서버 키는 Vercel 환경변수에만 설정합니다. OPENAI_API_KEY, ANTHROPIC_API_KEY, PEXELS_API_KEY 값을 사이트나 Git에 넣지 않습니다. AI 전체 덱 생성은 IR_DECK_AI_ENABLED=true 설정과 화면의 개별 동의가 모두 필요하며 제공자 요금이 적용됩니다. 실제 유료 API 호출 검증은 별도입니다. Pexels 키 존재 여부만 확인하며 사진 검색/삽입은 아직 연결하지 않았습니다.
+현재 초대 방식에는 앞 절의 Supabase Auth 사용자 생성 단계가 필요하지 않습니다. workspace_state 및 documents 버킷은 공개하지 않고 서비스 역할로만 서버가 접근합니다. 수집기 연결키 변경 시 RADAR_SYNC_KEY_HASH에 로컬 CRON_SECRET의 SHA256을 설정합니다. 저장소의 초기 연결 지문은 키 원문이 아닙니다.
+

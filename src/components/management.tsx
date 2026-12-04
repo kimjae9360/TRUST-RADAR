@@ -526,7 +526,8 @@ export function DocumentsView({
     search && lookup.data ? lookup.data.documents : documents
   ).filter(
     (d) =>
-        documents.some(item=>item.id===d.id) &&
+      documents.some((item) => item.id === d.id) &&
+      d.classification !== "PDF Preview" &&
       (kind === "all" || d.classification === kind) &&
       (company === "all" || d.companyId === company) &&
       `${d.name} ${d.text} ${d.classification}`
@@ -798,13 +799,27 @@ export function DocumentsView({
               {t("닫기", "Close")}
             </Button>
           </div>
-          <p>
-            {selected.text ||
-              t(
-                "본문 추출 대기 중입니다. 원본 파일을 다운로드할 수 있습니다.",
-                "Text extraction is pending. The original file is available for download.",
-              )}
-          </p>
+          {selected.kind === "pdf" || selected.previewDocumentId ? (
+            <iframe
+              title={`${selected.name} PDF 미리보기`}
+              src={`/api/documents?id=${encodeURIComponent(selected.previewDocumentId ?? selected.id)}&inline=1#view=FitH`}
+              style={{
+                width: "100%",
+                height: "78vh",
+                minHeight: 480,
+                border: 0,
+                borderRadius: 8,
+              }}
+            />
+          ) : (
+            <p>
+              {selected.text ||
+                t(
+                  "본문 추출 대기 중입니다. 원본 파일을 다운로드할 수 있습니다.",
+                  "Text extraction is pending. The original file is available for download.",
+                )}
+            </p>
+          )}
         </section>
       )}
       <div className="info-line">
@@ -996,8 +1011,8 @@ export function SettingsView({
           <dt>{t("접근", "Access")}</dt>
           <dd>
             {t(
-              "초대된 계정 2개 · 공개 가입 없음",
-              "Two invited accounts · no public signup",
+              "초대 링크 · 이 브라우저에서 계속 접속",
+              "Invitation link · stay connected in this browser",
             )}
           </dd>
           <dt>{t("저장소", "Storage")}</dt>
@@ -1009,6 +1024,7 @@ export function SettingsView({
           <dt>{t("현재 사용자", "Signed in")}</dt>
           <dd>{email}</dd>
         </dl>
+        {canAdmin && <Button onClick={async()=>{try{const response=await fetch('/api/access',{cache:'no-store'});const value=await response.json();if(!response.ok)throw new Error(value.error);await navigator.clipboard.writeText(value.url);alert('초대 링크를 복사했습니다. 30분 이내 한 번 사용할 수 있습니다.');}catch(error){alert(error instanceof Error?error.message:'초대 링크 생성 실패');}}}>초대 링크 복사</Button>}
       </section>
       <section>
         <h2>{t("자동 수집", "Scheduled collection")}</h2>

@@ -1,0 +1,8 @@
+.git
+.venv
+.npm-cache
+data
+test-results
+playwright-report
+.env*
+!.env.example

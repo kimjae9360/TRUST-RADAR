@@ -8,6 +8,7 @@ import sys
 from urllib.parse import urlparse
 import httpx
 from extract import extract_bounded
+from cloud_sync import sync_cloud
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 sys.stdout.reconfigure(encoding='utf-8')
@@ -57,6 +58,7 @@ if __name__ == '__main__':
     while True:
         try:
             run_cycle(base, secret)
+            sync_cloud()
         except Exception as error:
             logging.error('Scheduler failed: %s', error)
             if args.once:

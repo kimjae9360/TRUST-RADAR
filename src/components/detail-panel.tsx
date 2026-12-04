@@ -42,12 +42,12 @@ export function DetailPanel({
   const [stage, setStage] = useState(record.stage);
   const [checklist, setChecklist] = useState(record.checklist ?? []);
   const [newCheckItem, setNewCheckItem] = useState("");
-  useEffect(() => {
-    setStage(record.stage);
-  }, [record.stage]);
-  useEffect(() => {
-    setChecklist(record.checklist ?? []);
-  }, [record.checklist]);
+  const [previousRecord, setPreviousRecord] = useState(record);
+  if (previousRecord !== record) {
+    setPreviousRecord(record);
+    if (previousRecord.stage !== record.stage) setStage(record.stage);
+    if (previousRecord.checklist !== record.checklist) setChecklist(record.checklist ?? []);
+  }
   const updateChecklist = (next: NonNullable<Intelligence["checklist"]>) => {
     setChecklist(next);
     onUpdate({ checklist: next });

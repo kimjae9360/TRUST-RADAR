@@ -13,6 +13,7 @@ export const runtime = "nodejs";
 export const maxDuration = 180;
 export async function GET(request: Request) {
   try {
+    if (process.env.VERCEL) throw new ApiError(409, "Vercel에서는 수집기를 실행하지 않습니다.");
     if (!workerAuthorized(request))
       throw new ApiError(401, "스케줄러 인증 실패");
     const actor: Actor = {
