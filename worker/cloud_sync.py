@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sqlite3
 import logging
+import hashlib
 import httpx
 
 def chunks(rows, limit=2_400_000):
@@ -19,7 +20,13 @@ def chunks(rows, limit=2_400_000):
     if batch: yield batch
 
 def cloud_snapshot(state):
-    state=copy.deepcopy(state)
+    # PostgreSQL jsonb rejects NUL characters sometimes returned by PDF parsers.
+    def clean(value):
+        if isinstance(value,str):return value.replace('\x00','').encode('utf-8',errors='replace').decode('utf-8')
+        if isinstance(value,list):return [clean(item) for item in value]
+        if isinstance(value,dict):return {key:clean(item) for key,item in value.items()}
+        return value
+    state=clean(copy.deepcopy(state))
     state['audit']=[];state['irAiRuns']=[]
     state['logs']=state.get('logs',[])[:300]
     state['notifications']=state.get('notifications',[])[:200]
@@ -38,7 +45,14 @@ def sync_cloud():
     root=Path(__file__).resolve().parent.parent
     with sqlite3.connect(root/'data/radar.sqlite') as db:
         payload,revision=db.execute('select payload,revision from workspace where id=1').fetchone()
-    original=json.loads(payload);state=cloud_snapshot(original)
+    original=json.loads(payload)
+    # Older local uploads hashed base64 text. Cloud file verification uses raw bytes.
+    for doc in original['documents']:
+        if doc.get('originUrl'):continue
+        file=(root/'data/uploads'/doc['storagePath']).resolve()
+        if file.is_relative_to((root/'data/uploads').resolve()) and file.is_file():
+            doc['hash']=hashlib.sha256(file.read_bytes()).hexdigest()
+    state=cloud_snapshot(original)
     tracker=root/'data/cloud-sync.json'
     previous=json.loads(tracker.read_text(encoding='utf-8')) if tracker.exists() else {}
     with httpx.Client(base_url=remote,headers={'Authorization':'Bearer '+os.environ['CRON_SECRET']},timeout=120,follow_redirects=False) as client:
