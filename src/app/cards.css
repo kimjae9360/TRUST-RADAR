@@ -1,0 +1,298 @@
+.card-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 0;
+}
+.card-toolbar select {
+  min-height: 33px;
+  font-size: 14px;
+}
+.card-result-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  padding-right: 8px;
+}
+.intelligence-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.intelligence-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  min-width: 0;
+}
+.intelligence-card:hover {
+  border-color: var(--muted);
+}
+.intelligence-card-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 15px;
+  min-width: 0;
+}
+.intelligence-card-meta > span:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.intelligence-card-meta .save-button {
+  margin-left: auto;
+}
+.card-country {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.intelligence-card .record-title {
+  display: block;
+  text-align: left;
+  padding: 0;
+  width: 100%;
+  margin: 0 0 13px;
+}
+.intelligence-card .record-title strong {
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  -webkit-line-clamp: 3;
+  min-height: 49px;
+}
+.card-excerpt {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin-bottom: 18px;
+}
+.intelligence-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.intelligence-card-footer > span {
+  flex: 1;
+}
+.intelligence-card-footer button {
+  font-size: 13px;
+  color: var(--accent);
+  padding: 0;
+}
+.intelligence-card-footer > a {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+.candidate-label {
+  font-size: 12px;
+  color: var(--amber);
+  margin: -3px 0 12px;
+  display: block;
+}
+.incident-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--amber);
+  margin: -2px 0 17px;
+}
+.opportunity-card-fields {
+  display: grid;
+  grid-template-columns: 65px 1fr;
+  gap: 7px;
+  font-size: 13px;
+  margin: 0 0 17px;
+}
+.opportunity-card-fields dt {
+  color: var(--muted);
+}
+.opportunity-card-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 5px;
+}
+.hub-card {
+  position: relative;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.hub-card > svg:first-child {
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.hub-card h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.hub-card p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 280px;
+}
+.hub-card > svg:last-child {
+  position: absolute;
+  right: 20px;
+  top: 24px;
+  color: var(--muted);
+}
+.hub-card:hover {
+  border-color: var(--muted);
+}
+.sidebar .nav-link {
+  min-height: 41px;
+  font-size: 15px;
+}
+.incident-review {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.incident-review > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 11px;
+}
+.incident-review strong {
+  font-size: 14px;
+}
+.incident-review small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.drawer-content .source-text,
+.detail-section p {
+  font-size: 15px;
+}
+.detail-section h3 {
+  font-size: 15px;
+}
+.detail-dialog .metadata {
+  font-size: 14px;
+}
+.headline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.headline-grid > button {
+  text-align: left;
+  padding-right: 18px;
+  border-right: 1px solid var(--border);
+}
+.headline-grid > button:last-child {
+  border: 0;
+  padding: 0;
+}
+.headline-grid strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.75;
+  font-weight: 550;
+}
+.headline-grid small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+.dashboard-news-block {
+  margin-bottom: 13px;
+}
+@media (max-width: 1350px) {
+  .intelligence-cards,
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .headline-grid {
+    gap: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .intelligence-cards,
+  .hub-grid,
+  .headline-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intelligence-card {
+    padding: 20px;
+  }
+  .intelligence-card .record-title strong {
+    font-size: 17px;
+    min-height: 0;
+  }
+  .card-excerpt {
+    font-size: 16px;
+    -webkit-line-clamp: 4;
+  }
+  .card-toolbar {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .card-toolbar select {
+    max-width: 155px;
+    font-size: 13px;
+  }
+  .card-result-count {
+    font-size: 13px;
+  }
+  .card-toolbar select:last-child {
+    margin-left: auto;
+  }
+  .intelligence-card-footer {
+    font-size: 13px;
+  }
+  .card-view-tabs {
+    gap: 23px;
+  }
+  .hub-card h2 {
+    font-size: 16px;
+  }
+  .headline-grid > button {
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .headline-grid > button:last-child {
+    padding: 0;
+  }
+  .headline-grid strong {
+    font-size: 16px;
+  }
+  .sidebar .nav-link {
+    min-height: 42px;
+  }
+}

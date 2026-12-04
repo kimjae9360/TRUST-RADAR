@@ -1,0 +1,282 @@
+{
+  "checkedAt": "2026-12-01T02:06:18.597Z",
+  "mode": "local",
+  "recordCount": 661,
+  "companies": {
+    "total": 22,
+    "korea": 9,
+    "global": 13
+  },
+  "documents": {
+    "saved": 93,
+    "publicSaved": 91,
+    "extracted": 81,
+    "needsReview": 12,
+    "publicIndex": 213,
+    "koreanCompanies": [
+      {
+        "company": "Genians",
+        "publicDocuments": 19
+      },
+      {
+        "company": "PRIBIT",
+        "publicDocuments": 2
+      },
+      {
+        "company": "SGA솔루션즈",
+        "publicDocuments": 1
+      },
+      {
+        "company": "안랩",
+        "publicDocuments": 4
+      },
+      {
+        "company": "엠엘소프트",
+        "publicDocuments": 8
+      },
+      {
+        "company": "소프트캠프",
+        "publicDocuments": 1
+      },
+      {
+        "company": "모니터랩",
+        "publicDocuments": 1
+      },
+      {
+        "company": "피앤피시큐어",
+        "publicDocuments": 1
+      },
+      {
+        "company": "휴네시온",
+        "publicDocuments": 1
+      }
+    ]
+  },
+  "opportunities": {
+    "relevant": 26,
+    "beforeDeadlineOrUnknown": 13,
+    "verifiedDeadline": 1,
+    "periodUnknown": 12
+  },
+  "domesticSecurityArticles": 199,
+  "reports": [
+    {
+      "date": "2026-12-01",
+      "status": "reviewed",
+      "version": 2
+    }
+  ],
+  "schedulerLastAt": "2026-12-01T02:06:14.399Z",
+  "connectedSources": [
+    {
+      "id": "nist",
+      "lastSuccess": "2026-12-01T02:06:16.215Z",
+      "error": null
+    },
+    {
+      "id": "cisa",
+      "lastSuccess": "2026-12-01T02:06:17.390Z",
+      "error": null
+    },
+    {
+      "id": "bizinfo",
+      "lastSuccess": null,
+      "error": "기업마당 API 인증키가 필요합니다."
+    },
+    {
+      "id": "ibk",
+      "lastSuccess": "2026-12-01T01:39:00.978Z",
+      "error": null
+    },
+    {
+      "id": "genians-ir",
+      "lastSuccess": "2026-12-01T01:59:25.757Z",
+      "error": null
+    },
+    {
+      "id": "netskope-product",
+      "lastSuccess": "2026-12-01T01:59:26.932Z",
+      "error": null
+    },
+    {
+      "id": "startup-korea",
+      "lastSuccess": "2026-12-01T01:54:15.618Z",
+      "error": null
+    },
+    {
+      "id": "news-korea",
+      "lastSuccess": "2026-12-01T01:54:16.917Z",
+      "error": null
+    },
+    {
+      "id": "incident-korea",
+      "lastSuccess": "2026-12-01T01:54:18.213Z",
+      "error": null
+    },
+    {
+      "id": "zscaler-ir",
+      "lastSuccess": "2026-12-01T01:19:38.461Z",
+      "error": null
+    },
+    {
+      "id": "cloudflare-ir",
+      "lastSuccess": null,
+      "error": "HTTP 403"
+    },
+    {
+      "id": "okta-ir",
+      "lastSuccess": null,
+      "error": "HTTP 403"
+    },
+    {
+      "id": "fortinet-ir",
+      "lastSuccess": "2026-12-01T01:19:39.944Z",
+      "error": null
+    },
+    {
+      "id": "fintech-programs",
+      "lastSuccess": "2026-12-01T01:39:51.559Z",
+      "error": null
+    },
+    {
+      "id": "bizinfo-public",
+      "lastSuccess": "2026-12-01T01:59:29.986Z",
+      "error": null
+    },
+    {
+      "id": "genians-products",
+      "lastSuccess": "2026-12-01T00:58:25.331Z",
+      "error": null
+    },
+    {
+      "id": "genians-company",
+      "lastSuccess": "2026-12-01T00:58:25.685Z",
+      "error": null
+    },
+    {
+      "id": "profile-genians",
+      "lastSuccess": "2026-12-01T00:58:26.505Z",
+      "error": null
+    },
+    {
+      "id": "profile-pribit",
+      "lastSuccess": null,
+      "error": "robots 확인 실패 · 자동 수집 보류"
+    },
+    {
+      "id": "profile-sga솔루션즈",
+      "lastSuccess": null,
+      "error": "robots 확인 실패 · 자동 수집 보류"
+    },
+    {
+      "id": "profile-안랩",
+      "lastSuccess": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": "profile-엠엘소프트",
+      "lastSuccess": "2026-12-01T01:19:40.370Z",
+      "error": null
+    },
+    {
+      "id": "profile-소프트캠프",
+      "lastSuccess": null,
+      "error": "robots 확인 실패 · 자동 수집 보류"
+    },
+    {
+      "id": "profile-모니터랩",
+      "lastSuccess": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": "profile-피앤피시큐어",
+      "lastSuccess": null,
+      "error": "robots 확인 실패 · 자동 수집 보류"
+    },
+    {
+      "id": "profile-휴네시온",
+      "lastSuccess": null,
+      "error": "robots 정책에서 홈페이지 수집 제한"
+    },
+    {
+      "id": "profile-zscaler",
+      "lastSuccess": "2026-12-01T01:39:05.699Z",
+      "error": null
+    },
+    {
+      "id": "profile-cloudflare",
+      "lastSuccess": "2026-12-01T01:39:09.128Z",
+      "error": null
+    },
+    {
+      "id": "profile-netskope",
+      "lastSuccess": "2026-12-01T01:39:13.532Z",
+      "error": null
+    },
+    {
+      "id": "profile-okta",
+      "lastSuccess": "2026-12-01T01:44:20.943Z",
+      "error": null
+    },
+    {
+      "id": "profile-beyond-identity",
+      "lastSuccess": "2026-12-01T01:44:22.204Z",
+      "error": null
+    },
+    {
+      "id": "profile-microsoft-entra",
+      "lastSuccess": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": "profile-palo-alto-networks",
+      "lastSuccess": "2026-12-01T01:44:27.414Z",
+      "error": null
+    },
+    {
+      "id": "profile-cisco",
+      "lastSuccess": "2026-12-01T01:49:01.877Z",
+      "error": null
+    },
+    {
+      "id": "profile-appgate",
+      "lastSuccess": null,
+      "error": "robots 확인 실패 · 자동 수집 보류"
+    },
+    {
+      "id": "profile-twingate",
+      "lastSuccess": "2026-12-01T01:49:04.423Z",
+      "error": null
+    },
+    {
+      "id": "profile-check-point",
+      "lastSuccess": "2026-12-01T01:49:08.705Z",
+      "error": null
+    },
+    {
+      "id": "profile-akamai",
+      "lastSuccess": null,
+      "error": "fetch failed"
+    },
+    {
+      "id": "profile-fortinet",
+      "lastSuccess": null,
+      "error": "robots 정책에서 홈페이지 수집 제한"
+    },
+    {
+      "id": "seoul-fintech",
+      "lastSuccess": "2026-12-01T01:49:10.730Z",
+      "error": null
+    }
+  ],
+  "gates": {
+    "typecheck": true,
+    "lint": true,
+    "unit": 29,
+    "python": 7,
+    "e2e": 12,
+    "productionBuild": true
+  },
+  "hostedAuthRlsVerified": false,
+  "deployed": false
+}

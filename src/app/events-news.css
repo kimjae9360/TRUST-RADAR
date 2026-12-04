@@ -1,0 +1,117 @@
+.exhibition-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  text-align: left;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.exhibition-row > time {
+  width: 56px;
+  min-height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--inset);
+}
+.exhibition-row > time strong {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.exhibition-row > time span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.exhibition-row > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.exhibition-row > span strong {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.exhibition-row small,
+.exhibition-caution {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.exhibition-caution {
+  margin-top: 16px;
+}
+.exhibition-card-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 0;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.exhibition-card-dates small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.company-news-tools {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 0 24px;
+}
+.company-news-tools h3 {
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+.company-news-tools p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 660px;
+}
+.company-news-tools small {
+  display: block;
+  font-size: 13px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.company-news-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.company-news-actions a {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.company-news-actions a:hover {
+  background: var(--inset);
+}
+@media (max-width: 760px) {
+  .company-news-tools {
+    flex-direction: column;
+  }
+  .exhibition-row {
+    gap: 12px;
+  }
+  .exhibition-row > span strong {
+    font-size: 15px;
+  }
+}
+.application-review p {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

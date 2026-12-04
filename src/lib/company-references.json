@@ -1,0 +1,324 @@
+[
+  {
+    "companyId": "pribit",
+    "url": "https://www.pribit.com",
+    "checkedAt": "2026-12-01T00:35:33.552Z",
+    "description": "",
+    "products": [],
+    "error": "fetch failed"
+  },
+  {
+    "companyId": "genians",
+    "url": "https://www.genians.co.kr/",
+    "checkedAt": "2026-12-01T00:35:33.631Z",
+    "description": "NAC/EDR 기술 기반 통합 보안 플랫폼 기업, 지니언스. NAC 및 EDR 점유율 1위. 지니언스는 기업 내부 정보보호 강화를 위한 사용자, 단말, 네트워크 보안 기술을 바탕으로 소프트웨어를 개발하고 공급하는 전문 기업 입니다.",
+    "products": [
+      {
+        "title": "Genian NAC(On-Prem/Cloud)",
+        "url": "https://www.genians.co.kr/products/genian-nac/"
+      },
+      {
+        "title": "Genian ZTNA(On-Prem/Cloud)",
+        "url": "https://www.genians.co.kr/products/genian-ztna/"
+      },
+      {
+        "title": "Genian Insights E(On-Prem/Cloud)",
+        "url": "https://www.genians.co.kr/products/genian-insights-e"
+      },
+      {
+        "title": "ZTNA/N2SF",
+        "url": "https://www.genians.co.kr/solutions/ztna-n2sf"
+      },
+      {
+        "title": "흩어진 방어를 하나로, Genian Insights E로 완성한 글로벌 철강 그룹의 통합 보안",
+        "url": "https://www.genians.co.kr/success-story/insights-e-enterprise-global-steel?hsLang=ko"
+      }
+    ]
+  },
+  {
+    "companyId": "안랩",
+    "url": "https://www.ahnlab.com/ko",
+    "checkedAt": "2026-12-01T00:35:33.887Z",
+    "description": "AI 기반 통합 보안 플랫폼 기업 안랩은 엔드포인트, 네트워크, 클라우드, CPS 보안, XDR, TI를 연계해 효율적인 보안 운영을 지원합니다.",
+    "products": [
+      {
+        "title": "차세대 방화벽 (ZTNA)",
+        "url": "https://www.ahnlab.com/ko/product/next-generation-firewall-new"
+      }
+    ]
+  },
+  {
+    "companyId": "sga솔루션즈",
+    "url": "https://sgasol.kr/",
+    "checkedAt": "2026-12-01T00:35:34.388Z",
+    "description": "SGA ZTA, RedCastle, VirusChaser 등 공공기관·기업용 제로트러스트, 서버·클라우드 보안, 엔드포인트 보안 솔루션을 제공하는 통합보안 전문기업 에스지에이솔루션즈",
+    "products": []
+  },
+  {
+    "companyId": "소프트캠프",
+    "url": "https://www.softcamp.co.kr",
+    "checkedAt": "2026-12-01T00:35:34.440Z",
+    "description": "",
+    "products": [],
+    "error": "fetch failed"
+  },
+  {
+    "companyId": "엠엘소프트",
+    "url": "https://www.mlsoft.com/",
+    "checkedAt": "2026-12-01T00:35:34.511Z",
+    "description": "네트워크접근제어(NAC), IP관리, DMS 자산관리, 불법SW관리, IT보안전문 개발업체",
+    "products": []
+  },
+  {
+    "companyId": "모니터랩",
+    "url": "https://www.monitorapp.com/en",
+    "checkedAt": "2026-12-01T00:35:34.765Z",
+    "description": "MONITORAPP provides comprehensive security solutions that protect businesses, from web applications, APIs to users and endpoints, efficiently and cost-effectively.",
+    "products": [
+      {
+        "title": "Zero Trust Network Access",
+        "url": "https://www.monitorapp.com/en/technologies/ztna"
+      }
+    ]
+  },
+  {
+    "companyId": "피앤피시큐어",
+    "url": "https://www.pnpsecure.com/",
+    "checkedAt": "2026-12-01T00:35:35.709Z",
+    "description": "피앤피시큐어는 DB보안, 서버보안, 계정관리, 개인정보 접속기록 관리, 데이터 암호화, 실시간 안면인증 및 이상행위 탐지 등 다양한 IT 환경과 급속한 변화에 최적화된 보안 대응 체계를 제공합니다. 홈페이지에서 더욱 자세한 내용을 확인하세요.",
+    "products": [
+      {
+        "title": "Zero Trust",
+        "url": "https://www.pnpsecure.com/solutions_zerotrust"
+      }
+    ]
+  },
+  {
+    "companyId": "휴네시온",
+    "url": "https://www.hunesion.com/",
+    "checkedAt": "2026-12-01T00:35:35.867Z",
+    "description": "국내 조달판매 1위 망연계 솔루션(i-oneNet)을 비롯해 네트워크/시스템/모바일 보안 사업을 영위하고 있는 보안솔루션 전문기업 휴네시온입니다",
+    "products": []
+  },
+  {
+    "companyId": "netskope",
+    "url": "https://www.netskope.com/",
+    "checkedAt": "2026-12-01T00:35:35.960Z",
+    "description": "Secure and accelerate your cloud, data, and AI everywhere. Achieve unified visibility, advanced SASE & SSE protection, and optimized performance",
+    "products": [
+      {
+        "title": "Zero Trust Engine",
+        "url": "https://www.netskope.com/netskope-one/zero-trust-engine"
+      },
+      {
+        "title": "Netskope One SASE",
+        "url": "https://www.netskope.com/products/secure-access-service-edge"
+      },
+      {
+        "title": "Netskope One Private Access",
+        "url": "https://www.netskope.com/products/private-access"
+      },
+      {
+        "title": "Modernize Access with Universal ZTNA",
+        "url": "https://www.netskope.com/solutions/modernize-access-with-universal-ztna"
+      },
+      {
+        "title": "The SASE Accreditation",
+        "url": "https://www.netskope.com/sase-accreditation"
+      },
+      {
+        "title": "What is SASE?",
+        "url": "https://www.netskope.com/security-defined/what-is-sase"
+      }
+    ]
+  },
+  {
+    "companyId": "cloudflare",
+    "url": "https://www.cloudflare.com/",
+    "checkedAt": "2026-12-01T00:35:36.142Z",
+    "description": "Welcome to Cloudflare - Powering the next generation of applications",
+    "products": [
+      {
+        "title": "SSE and SASE platform",
+        "url": "https://www.cloudflare.com/sase/"
+      }
+    ]
+  },
+  {
+    "companyId": "zscaler",
+    "url": "https://www.zscaler.com/",
+    "checkedAt": "2026-12-01T00:35:36.943Z",
+    "description": "Zscaler is a leading cloud enterprise security provider helping global businesses adopt zero trust for secure digital transformation.",
+    "products": [
+      {
+        "title": "Zero Trust GatewayManage security for all workloads.",
+        "url": "https://www.zscaler.com/products-and-solutions/zero-trust-gateway"
+      },
+      {
+        "title": "Secure Access to AI",
+        "url": "https://www.zscaler.com/products-and-solutions/ai-access-security"
+      },
+      {
+        "title": "Zero Trust + AI",
+        "url": "https://www.zscaler.com/products-and-solutions/zscaler-ai"
+      },
+      {
+        "title": "Zero Trust SD-WAN",
+        "url": "https://www.zscaler.com/products-and-solutions/zero-trust-sd-wan"
+      }
+    ]
+  },
+  {
+    "companyId": "okta",
+    "url": "https://www.okta.com/",
+    "checkedAt": "2026-12-01T00:35:37.055Z",
+    "description": "The Okta and Auth0 Platforms enable secure access, authentication, and automation — putting identity at the heart of business security and growth.",
+    "products": [
+      {
+        "title": "Identity Security Posture Management",
+        "url": "https://www.okta.com/products/identity-security-posture-management/"
+      }
+    ]
+  },
+  {
+    "companyId": "beyond-identity",
+    "url": "https://www.beyondidentity.com/",
+    "checkedAt": "2026-12-01T00:35:37.152Z",
+    "description": "Make identity-based attacks impossible with phishing-resistant MFA, device trust, and continuous risk-based authentication.",
+    "products": [
+      {
+        "title": "Device Trust",
+        "url": "https://www.beyondidentity.com/solutions/device-security"
+      },
+      {
+        "title": "Achieve Zero Trust Maturity",
+        "url": "https://www.beyondidentity.com/solutions/achieve-zero-trust-maturity"
+      },
+      {
+        "title": "Secure Access Platform",
+        "url": "https://www.beyondidentity.com/products/platform"
+      }
+    ]
+  },
+  {
+    "companyId": "microsoft-entra",
+    "url": "https://www.microsoft.com/ko-kr",
+    "checkedAt": "2026-12-01T00:35:37.160Z",
+    "description": "가정용 또는 비즈니스용 Microsoft 제품과 서비스를 살펴보세요. Microsoft 365, Copilot, Teams, Xbox, Windows, Azure, Surface 등을 쇼핑하세요.",
+    "products": []
+  },
+  {
+    "companyId": "palo-alto-networks",
+    "url": "https://www.paloaltonetworks.com/",
+    "checkedAt": "2026-12-01T00:35:37.495Z",
+    "description": "Implement Zero Trust, Secure your Network, Cloud workloads, Hybrid Workforce, Leverage Threat Intelligence & Security Consulting. Cybersecurity Services & Education for CISO’s, Head of Infrastructure, Network Security Engineers, Cloud Architects & SOC Managers",
+    "products": [
+      {
+        "title": "Next-Generation Identity Security",
+        "url": "https://www.paloaltonetworks.com/#id_07219070-f288-4090-9de8-712050453862_3_tab"
+      },
+      {
+        "title": "Next-Generation Identity Security",
+        "url": "https://www.paloaltonetworks.com/idira"
+      },
+      {
+        "title": "Adopt Zero Trust across the network",
+        "url": "https://www.paloaltonetworks.com/network-security/protect-your-extended-network"
+      },
+      {
+        "title": "Prisma SASE",
+        "url": "https://www.paloaltonetworks.com/sase"
+      }
+    ]
+  },
+  {
+    "companyId": "cisco",
+    "url": "https://www.cisco.com/",
+    "checkedAt": "2026-12-01T00:35:37.588Z",
+    "description": "Cisco is a worldwide technology leader powering an inclusive future for all. Learn more about our products, services, solutions, and innovations.",
+    "products": []
+  },
+  {
+    "companyId": "twingate",
+    "url": "https://www.twingate.com/",
+    "checkedAt": "2026-12-01T00:35:37.750Z",
+    "description": "Identity-based access for users, services, and AI agents that deploys in minutes, scales to every resource, and finally lets you retire your VPN.",
+    "products": [
+      {
+        "title": "Entra IDSync Users & Groups",
+        "url": "https://www.twingate.com/integrations/azure"
+      },
+      {
+        "title": "Zero Trust Access",
+        "url": "https://www.twingate.com/zero-trust/"
+      }
+    ]
+  },
+  {
+    "companyId": "appgate",
+    "url": "https://www.appgate.com",
+    "checkedAt": "2026-12-01T00:35:38.085Z",
+    "description": "",
+    "products": [],
+    "error": "HTTP 405"
+  },
+  {
+    "companyId": "check-point",
+    "url": "https://www.checkpoint.com/",
+    "checkedAt": "2026-12-01T00:35:38.686Z",
+    "description": "Check Point Software Technologies Ltd. is a leading provider of cyber security solutions to corporate enterprises and governments globally.",
+    "products": [
+      {
+        "title": "Secure Access Service Edge",
+        "url": "https://www.checkpoint.com/solutions/secure-access-service-edge/"
+      },
+      {
+        "title": "Zero Trust & Least Privilege",
+        "url": "https://www.checkpoint.com/solutions/zero-trust-security/"
+      },
+      {
+        "title": "SASE",
+        "url": "https://www.checkpoint.com/harmony/sase/"
+      }
+    ]
+  },
+  {
+    "companyId": "akamai",
+    "url": "https://www.akamai.com/ko",
+    "checkedAt": "2026-12-01T00:35:38.904Z",
+    "description": "Akamai는 온라인 비즈니스를 지원하고 보호하는 사이버 보안 및 클라우드 컴퓨팅 기업으로,",
+    "products": []
+  },
+  {
+    "companyId": "fortinet",
+    "url": "https://www.fortinet.com/",
+    "checkedAt": "2026-12-01T00:35:39.113Z",
+    "description": "Fortinet delivers cybersecurity everywhere you need it. We secure the entire digital attack surface from devices, data, and apps and from data center to home office.",
+    "products": [
+      {
+        "title": "ZTNA",
+        "url": "https://www.fortinet.com/solutions/enterprise-midsize-business/network-access/application-access"
+      },
+      {
+        "title": "FortiSASE Sovereign",
+        "url": "https://www.fortinet.com/products/fortisase-sovereign"
+      },
+      {
+        "title": "AI & SASE For Dummies, Fortinet Special Edition",
+        "url": "https://www.fortinet.com/resources/ebook/ai-sase-dummies"
+      },
+      {
+        "title": "Unified SASE",
+        "url": "https://www.fortinet.com/solutions/unified-sase"
+      },
+      {
+        "title": "Zero Trust Journey",
+        "url": "https://www.fortinet.com/solutions/enterprise-midsize-business/zero-trust-journey"
+      },
+      {
+        "title": "Secure Access Service Edge (SASE)",
+        "url": "https://www.fortinet.com/products/smallbusiness/sase"
+      }
+    ]
+  }
+]

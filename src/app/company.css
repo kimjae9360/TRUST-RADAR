@@ -1,0 +1,228 @@
+.company-directory-grid,
+.profile-document-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.company-directory-card {
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 21px;
+  min-width: 0;
+}
+.company-directory-card:hover {
+  border-color: var(--muted);
+}
+.company-directory-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+.company-directory-card h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.company-directory-card p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.company-directory-card footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.company-directory-card footer > span:last-child {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--accent);
+}
+.company-profile-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  margin-bottom: 15px;
+}
+.company-profile-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.company-profile-title > .company-monogram {
+  width: 49px;
+  height: 49px;
+  font-size: 21px;
+}
+.company-profile-title h2 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.company-profile-title a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.company-profile-title > .tag {
+  margin-left: auto;
+}
+.profile-facts {
+  display: grid;
+  grid-template-columns: 130px 150px 1fr;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-bottom: 25px;
+  background: var(--sidebar);
+}
+.profile-facts > div {
+  padding: 15px 18px;
+  border-right: 1px solid var(--border);
+}
+.profile-facts > div:last-child {
+  border: 0;
+}
+.profile-facts strong {
+  font-size: 22px;
+  display: block;
+  line-height: 1.4;
+}
+.profile-facts span {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+}
+.profile-facts p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 7px;
+}
+.profile-document-grid > a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.profile-document-grid > a:hover {
+  border-color: var(--muted);
+}
+.profile-document-grid > a > svg {
+  color: var(--muted);
+}
+.profile-document-grid strong {
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.profile-document-grid small {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: auto;
+}
+.profile-document-grid > a > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--accent);
+  padding-top: 12px;
+}
+.profile-document-grid .tag {
+  font-size: 12px;
+}
+.company-records > button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+.company-records strong {
+  font-size: 15px;
+  font-weight: 550;
+  flex: 1;
+  line-height: 1.7;
+}
+.company-records > button > span,
+.company-records > button > small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.document-upload-table:has(tbody:empty) {
+  display: none;
+}
+@media (max-width: 1300px) {
+  .company-directory-grid,
+  .profile-document-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .company-directory-grid,
+  .profile-document-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .profile-facts > div:nth-child(2) {
+    border: 0;
+  }
+  .profile-facts > div:last-child {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--border);
+  }
+  .company-profile-title {
+    flex-wrap: wrap;
+  }
+  .company-profile-title > .tag {
+    margin-left: 0;
+  }
+  .company-records > button {
+    display: block;
+  }
+  .company-records > button > span {
+    display: block;
+    margin-top: 7px;
+  }
+  .company-directory-card h2 {
+    font-size: 18px;
+  }
+  .profile-document-grid strong {
+    font-size: 16px;
+  }
+  .section-toolbar:has([aria-label="기업 필터"]) {
+    flex-wrap: wrap;
+  }
+}
