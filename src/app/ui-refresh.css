@@ -169,25 +169,26 @@
   gap: 0;
 }
 
-/* ───────── SY brand skin (light) ─────────
-   Same palette and voice as syinnovation.net: night navy, one orange accent, Pretendard,
-   hairlines instead of boxed cards, square-ish corners. */
+/* ───────── Light skin: same system as the Trust Gateway console mockups ─────────
+   Neutral gray page, white rounded panels, one blue accent, status colors only for state. */
 :root[data-theme="light"] {
   --bg: #ffffff;
-  --page: #f4f6fa;
-  --sidebar: #f1f4f9;
-  --nav: #0e1a2b;
-  --inset: #eef2f8;
-  --border: #dde2ea;
-  --text: #191f28;
-  --muted: #6b7684;
-  --accent: #1d3a5f;
-  --selected: #eef2f8;
-  --hover: #f4f6fa;
-  --orange: #f6882a;
-  --orange-ink: #b85a10;
-  --orange-soft: #fff4eb;
-  --shadow: rgba(14, 26, 43, 0.06);
+  --page: #f2f3f5;
+  --sidebar: #f7f8fa;
+  --nav: #fafafb;
+  --inset: #f2f3f5;
+  --border: #e4e7ee;
+  --text: #14203a;
+  --muted: #5e6880;
+  --accent: #2450d8;
+  --selected: #e4e9f6;
+  --hover: rgba(20, 32, 58, 0.05);
+  --amber: #7f4e07;
+  --amber-bg: #ffefcf;
+  --amber-edge: #e3a03a;
+  --info-bg: #e8eefc;
+  --green: #0b7a5e;
+  --shadow: rgba(20, 32, 58, 0.06);
 }
 :root[data-theme="light"] body {
   background: var(--page);
@@ -196,248 +197,248 @@
   overflow-wrap: break-word;
 }
 :root[data-theme="light"] .topbar {
-  background: var(--page);
-  border-bottom-color: transparent;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
-/* Sidebar: night navy, orange marker on the current entry */
-:root[data-theme="light"] .desktop-sidebar,
-:root[data-theme="light"] .sidebar {
+/* Sidebar */
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) {
   background: var(--nav);
-  border-right: 0;
-  color: #f3f6fb;
-}
-:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand,
-:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand small {
-  color: #f3f6fb;
-}
-:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand small {
-  color: rgba(243, 246, 251, 0.55);
+  border-right: 1px solid var(--border);
 }
 :root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand-symbol {
-  color: var(--orange);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand {
+  gap: 11px;
 }
 :root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link {
-  color: rgba(243, 246, 251, 0.68);
-  border-radius: 6px;
-  background: transparent;
-  position: relative;
+  min-height: 40px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 500;
 }
 :root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: var(--hover);
+  color: var(--text);
 }
 :root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--selected);
+  color: var(--text);
   font-weight: 600;
 }
-:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link.active:before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--orange);
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link.active svg {
+  color: var(--accent);
 }
 :root[data-theme="light"] :is(.desktop-sidebar-bottom, .sidebar-bottom) {
-  border-top-color: rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--border);
 }
 
-/* Page heading: plain, no extras */
+/* Heading */
 :root[data-theme="light"] .page-heading h1 {
-  font-size: 28px;
+  font-size: 26px;
+  font-weight: 650;
   letter-spacing: -0.02em;
 }
 
-/* Buttons: navy primary, flat outline */
+/* Buttons and fields */
 :root[data-theme="light"] .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
 }
 :root[data-theme="light"] .btn-primary:hover:not(:disabled) {
-  background: #14304f;
+  background: #1c41b3;
 }
 :root[data-theme="light"] .heading-actions .btn-primary,
 :root[data-theme="light"] .heading-actions .btn-outline {
-  background: #fff;
+  background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
 }
 :root[data-theme="light"] .btn,
 :root[data-theme="light"] input,
-:root[data-theme="light"] select {
-  border-radius: 6px;
-}
-
-/* Dashboard stats: numbers on a hairline, not three boxed tiles */
-:root[data-theme="light"] .briefing-stats {
-  background: transparent;
-  border: 0;
-  border-top: 2px solid var(--text);
-  border-radius: 0;
-  overflow: visible;
-  margin-bottom: 40px;
-}
-:root[data-theme="light"] .briefing-stats > button {
-  padding: 18px 24px 4px 0;
-  border-right: 0;
-  background: transparent;
-}
-:root[data-theme="light"] .briefing-stats > button + button {
-  padding-left: 24px;
-  border-left: 1px solid var(--border);
-}
-:root[data-theme="light"] .briefing-stats > button:hover {
-  background: transparent;
-}
-:root[data-theme="light"] .briefing-stats > button:hover strong {
-  color: var(--orange-ink);
-}
-:root[data-theme="light"] .briefing-stats > button[aria-expanded="true"] {
-  outline: 0;
-}
-:root[data-theme="light"] .briefing-stats strong {
-  color: var(--text);
-  font-size: 44px;
-  font-weight: 700;
-}
-:root[data-theme="light"] .dashboard-stat-detail {
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea {
   border-radius: 8px;
-  background: #fff;
 }
 
-/* Sections on the dashboard: header rule, rows without boxes */
+/* Panels: white, rounded, hairline border */
+:root[data-theme="light"] :is(.briefing-section, .briefing-columns > aside, .dashboard-stat-detail, .hub-card, .hub-status, .opportunity-discovery, .opportunity-card, .record-card, .program-card, .program-directory > article) {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 32, 58, 0.04);
+}
+:root[data-theme="light"] .briefing-section {
+  padding: 20px 24px 8px;
+  margin-bottom: 20px;
+}
 :root[data-theme="light"] .briefing-section > header {
-  border-bottom: 1px solid var(--text);
-  padding-bottom: 12px;
-  margin-bottom: 4px;
+  border: 0;
+  padding: 0;
+  margin-bottom: 8px;
 }
 :root[data-theme="light"] .briefing-section h2 {
-  font-size: 17px;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 650;
 }
 :root[data-theme="light"] .briefing-section header > a {
   color: var(--muted);
+  font-size: 13px;
 }
 :root[data-theme="light"] .briefing-section header > a:hover {
-  color: var(--orange-ink);
+  color: var(--accent);
 }
-:root[data-theme="light"] .briefing-priority,
-:root[data-theme="light"] .briefing-opportunity {
-  border-radius: 0;
-  border-width: 0 0 1px;
-  background: transparent;
+:root[data-theme="light"] .briefing-columns > aside .briefing-section {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+:root[data-theme="light"] .briefing-columns > aside {
+  padding: 20px 24px;
 }
 
-/* D-day: the one orange accent */
-:root[data-theme="light"] .briefing-due {
+/* KPI cards with a state dot */
+:root[data-theme="light"] .briefing-stats {
   background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  gap: 12px;
+  margin-bottom: 20px;
 }
-:root[data-theme="light"] .briefing-due strong {
-  background: var(--orange);
-  color: #1a1205;
-  border-radius: 4px;
-  padding: 1px 9px;
+:root[data-theme="light"] .briefing-stats > button,
+:root[data-theme="light"] .briefing-stats > button + button {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px 14px;
+  box-shadow: 0 1px 2px rgba(20, 32, 58, 0.04);
 }
-:root[data-theme="light"] .briefing-due.urgent strong {
-  background: #d8432f;
-  color: #fff;
+:root[data-theme="light"] .briefing-stats > button:hover {
+  border-color: var(--accent);
+  background: var(--bg);
 }
+:root[data-theme="light"] .briefing-stats > button[aria-expanded="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+:root[data-theme="light"] .briefing-stats > button > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+:root[data-theme="light"] .briefing-stats > button > span:first-child:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+:root[data-theme="light"] .briefing-stats > button:nth-child(2) > span:first-child:before {
+  background: var(--amber-edge);
+}
+:root[data-theme="light"] .briefing-stats > button:nth-child(3) > span:first-child:before {
+  background: var(--green);
+}
+:root[data-theme="light"] .briefing-stats strong {
+  color: var(--text);
+  font-size: 34px;
+  font-weight: 650;
+  margin: 4px 0 2px;
+}
+
+/* Rows */
 :root[data-theme="light"] .briefing-program-row {
   border-radius: 0;
-  border-width: 0 0 1px;
-  border-color: var(--border);
+  border: 0;
+  border-bottom: 1px solid var(--border);
   background: transparent;
   padding-left: 0;
   padding-right: 0;
 }
-:root[data-theme="light"] .briefing-program-row:hover {
+:root[data-theme="light"] .briefing-program-row:last-child,
+:root[data-theme="light"] .briefing-news-row:last-child {
+  border-bottom: 0;
+}
+:root[data-theme="light"] .briefing-program-row:hover,
+:root[data-theme="light"] .briefing-news-row:hover {
   background: transparent;
 }
-:root[data-theme="light"] .briefing-program-row:hover strong {
-  color: var(--orange-ink);
+:root[data-theme="light"] .briefing-program-row:hover strong,
+:root[data-theme="light"] .briefing-news-row:hover strong {
+  color: var(--accent);
 }
-:root[data-theme="light"] .workspace {
+:root[data-theme="light"] .briefing-due {
   background: transparent;
 }
-:root[data-theme="light"] .briefing-stats > button {
-  border-radius: 0;
+:root[data-theme="light"] .briefing-due strong {
+  background: var(--info-bg);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 1px 9px;
+}
+:root[data-theme="light"] .briefing-due.urgent strong {
+  background: var(--amber-bg);
+  color: var(--amber);
 }
 
-/* Calendar rail */
-:root[data-theme="light"] .briefing-rail,
-:root[data-theme="light"] .briefing-columns > aside {
-  background: #fff;
-  border-radius: 8px;
-}
-
-/* Tabs: orange underline */
+/* Tabs */
 :root[data-theme="light"] .section-tabs a.selected:after,
-:root[data-theme="light"] .workspace-section-nav > button[aria-selected="true"],
 :root[data-theme="light"] .view-tabs button.selected:after {
-  border-color: var(--orange);
-  background: var(--orange);
+  background: var(--accent);
 }
 :root[data-theme="light"] .workspace-section-nav > button[aria-selected="true"] {
-  background: transparent;
-  border-bottom: 2px solid var(--orange);
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
-/* Filters and chips: square, quiet */
-:root[data-theme="light"] .opportunity-discovery {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: none;
-}
+/* Filters and chips */
 :root[data-theme="light"] .opportunity-discovery .btn-primary {
-  background: #fff;
+  background: var(--bg);
   color: var(--muted);
   border: 1px solid var(--border);
-  border-radius: 6px;
   font-weight: 500;
 }
 :root[data-theme="light"] .opportunity-discovery .btn-primary[aria-pressed="true"],
 :root[data-theme="light"] .opportunity-discovery .btn-primary.selected {
-  background: var(--accent);
-  color: #fff;
+  background: var(--selected);
+  color: var(--accent);
   border-color: var(--accent);
+  font-weight: 600;
 }
 :root[data-theme="light"] .opportunity-search-form .btn-primary {
   background: var(--accent);
   color: #fff;
-}
-:root[data-theme="light"] .opportunity-card,
-:root[data-theme="light"] .hub-card,
-:root[data-theme="light"] .record-card {
-  border-radius: 8px;
-  box-shadow: none;
+  border-color: var(--accent);
 }
 :root[data-theme="light"] .hub-card:hover,
 :root[data-theme="light"] .opportunity-card:hover {
-  border-color: var(--orange);
+  border-color: var(--accent);
 }
 :root[data-theme="light"] .tag {
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--inset);
   color: var(--text);
   border: 0;
 }
-:root[data-theme="light"] .hub-status {
-  border-radius: 8px;
-}
 :root[data-theme="light"] .briefing-warning {
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 /* Tables and the collection strip: light, ruled, no dark bars */
 :root[data-theme="light"] .data-table thead {
   background: transparent;
   color: var(--muted);
-  border-bottom: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
 }
 :root[data-theme="light"] .data-table thead th {
   background: transparent;
@@ -471,25 +472,24 @@
 @media (max-width: 700px) {
   .briefing-stats.briefing-stats-three {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
   }
-  .briefing-stats.briefing-stats-three > button,
-  :root[data-theme="light"] .briefing-stats.briefing-stats-three > button {
-    padding: 14px 8px 2px 0;
-    border: 0;
-  }
+  :root[data-theme="light"] .briefing-stats.briefing-stats-three > button,
   :root[data-theme="light"] .briefing-stats.briefing-stats-three > button + button {
-    padding-left: 12px;
-    border-left: 1px solid var(--border);
+    padding: 12px 10px 10px;
   }
-  .briefing-stats.briefing-stats-three span {
-    font-size: 13px;
+  .briefing-stats.briefing-stats-three > button > span:first-child {
+    font-size: 12px !important;
   }
   :root[data-theme="light"] .briefing-stats.briefing-stats-three strong {
-    font-size: 32px;
+    font-size: 28px;
     margin: 2px 0;
   }
   .briefing-stats.briefing-stats-three small {
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  :root[data-theme="light"] .briefing-section {
+    padding: 16px 16px 4px;
   }
 }

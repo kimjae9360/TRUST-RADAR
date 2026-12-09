@@ -100,7 +100,7 @@ test("search, country filter, sort and pagination work", async ({ page }) => {
     page.getByRole("heading", { name: "먼저 확인할 모집" }),
   ).toBeVisible();
 });
-test("saved records and review workflow persist after reload", async ({
+test("saved records persist after reload and the detail panel has no review form", async ({
   page,
 }) => {
   await page.goto("/opportunities");
@@ -110,28 +110,16 @@ test("saved records and review workflow persist after reload", async ({
     .first()
     .click();
   await expect(page.getByRole("button", { name: /관심 해제$/ })).toHaveCount(1);
-  await page.locator(".record-title").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByLabel("진행 상태", { exact: true }).selectOption("pursuing");
-  await page.getByLabel("담당자", { exact: true }).fill("담당자 테스트");
-  await page
-    .getByLabel("검토 메모", { exact: true })
-    .fill("지원서 및 사업계획서 검토");
-  await page.getByRole("button", { name: "검토 내용 저장" }).click();
-  await expect(page.getByRole("status")).toContainText("저장");
-  await page.getByRole("button", { name: "닫기", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "카드", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: /관심 해제$/ }).first(),
+  ).toBeVisible();
   await page.locator(".record-title").first().click();
-  await expect(page.getByLabel("담당자", { exact: true })).toHaveValue(
-    "담당자 테스트",
-  );
-  await expect(page.getByLabel("검토 메모", { exact: true })).toHaveValue(
-    "지원서 및 사업계획서 검토",
-  );
-  await page.keyboard.press("Escape");
-  await page.goto("/pipeline");
-  await expect(page.locator("tbody")).toContainText("담당자 테스트");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  // The detail panel has no internal-review or application-stage inputs.
+  await expect(page.getByLabel("진행 상태", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("검토 메모", { exact: true })).toHaveCount(0);
 });
 test("document upload, search and versioned download work", async ({
   page,

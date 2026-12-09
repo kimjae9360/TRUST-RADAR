@@ -17,7 +17,7 @@ import {
   type Intelligence,
   type Source,
 } from "@/lib/domain";
-import { stageNames, categoryNames } from "@/lib/navigation";
+import { categoryNames } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
 import { isIncident, incidentControls } from "@/lib/incident";
@@ -37,24 +37,16 @@ export function DetailPanel({
   const { t, lang } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState("detail");
-  const [notes, setNotes] = useState(record.notes);
-  const [owner, setOwner] = useState(record.owner);
-  const [stage, setStage] = useState(record.stage);
   const [checklist, setChecklist] = useState(record.checklist ?? []);
   const [newCheckItem, setNewCheckItem] = useState("");
   const [previousRecord, setPreviousRecord] = useState(record);
   if (previousRecord !== record) {
     setPreviousRecord(record);
-    if (previousRecord.stage !== record.stage) setStage(record.stage);
     if (previousRecord.checklist !== record.checklist) setChecklist(record.checklist ?? []);
   }
   const updateChecklist = (next: NonNullable<Intelligence["checklist"]>) => {
     setChecklist(next);
     onUpdate({ checklist: next });
-  };
-  const updateStage = (nextStage: Intelligence["stage"]) => {
-    setStage(nextStage);
-    onUpdate({ stage: nextStage });
   };
   const defaultChecklist = [
     t("참가신청서 (지정 서식)", "Application form"),
@@ -129,26 +121,6 @@ export function DetailPanel({
             </Button>
           )}
         </div>
-        {record.category === "opportunity" && (
-          <div
-            className="stage-chip-row"
-            role="group"
-            aria-label={t("빠른 상태 변경", "Quick stage change")}
-          >
-            {Object.entries(stageNames).map(([id, n]) => (
-              <button
-                key={id}
-                type="button"
-                disabled={!canWrite}
-                aria-pressed={stage === id}
-                className={stage === id ? "active" : ""}
-                onClick={() => updateStage(id as Intelligence["stage"])}
-              >
-                {t(...n)}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="view-tabs compact">
           <button
             className={tab === "detail" ? "selected" : ""}
@@ -449,84 +421,6 @@ export function DetailPanel({
                 )}
               </small>
             </section>
-            <form
-              className="detail-section edit-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                onUpdate({ notes, owner });
-              }}
-            >
-              <h3>{t("내부 검토", "Internal review")}</h3>
-              <label>
-                {t("진행 상태", "Stage")}
-                <select
-                  aria-label={t("진행 상태", "Stage")}
-                  disabled={!canWrite}
-                  value={stage}
-                  onChange={(e) =>
-                    updateStage(e.target.value as Intelligence["stage"])
-                  }
-                >
-                  {Object.entries(stageNames).map(([id, n]) => (
-                    <option key={id} value={id}>
-                      {t(...n)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("참여 방식", "Participation")}
-                <select
-                  disabled={!canWrite}
-                  value={record.participation}
-                  aria-label={t("참여 방식", "Participation")}
-                  onChange={(e) =>
-                    onUpdate({
-                      participation: e.target
-                        .value as Intelligence["participation"],
-                    })
-                  }
-                >
-                  <option value="unknown">
-                    {t("확인 필요", "Needs review")}
-                  </option>
-                  <option value="solo">
-                    {t("단독 참여 검토", "Solo participation")}
-                  </option>
-                  <option value="consortium">
-                    {t("컨소시엄 검토", "Consortium")}
-                  </option>
-                </select>
-              </label>
-              <label>
-                {t("담당자", "Owner")}
-                <input
-                  disabled={!canWrite}
-                  value={owner}
-                  onChange={(e) => setOwner(e.target.value)}
-                  maxLength={100}
-                  placeholder={t("담당자 입력", "Assign an owner")}
-                />
-              </label>
-              <label>
-                {t("검토 메모", "Notes")}
-                <textarea
-                  aria-label={t("검토 메모", "Notes")}
-                  disabled={!canWrite}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  rows={4}
-                  maxLength={10000}
-                  placeholder={t(
-                    "지원 여부, 준비할 서류, 다음 할 일",
-                    "Decision, required documents, next steps",
-                  )}
-                />
-              </label>
-              <Button disabled={!canWrite} type="submit" variant="default">
-                {t("검토 내용 저장", "Save review")}
-              </Button>
-            </form>
           </>
         ) : (
           <section className="version-list">

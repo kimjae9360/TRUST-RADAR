@@ -157,7 +157,7 @@ test("reference layout keeps local search, saved filters and mobile navigation u
     ),
   ).toBe(true);
 });
-test("opportunity detail stage chips and checklist persist, closed tab is date-based", async ({
+test("opportunity detail has no stage chips, checklist works, closed tab is date-based", async ({
   page,
 }) => {
   await page.goto("/opportunities");
@@ -165,10 +165,7 @@ test("opportunity detail stage chips and checklist persist, closed tab is date-b
   await page.locator(".program-card .record-title").first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await dialog
-    .getByRole("group", { name: "빠른 상태 변경" })
-    .getByRole("button", { name: "검토 중", exact: true })
-    .click();
+  await expect(dialog.getByRole("group", { name: "빠른 상태 변경" })).toHaveCount(0);
   await dialog
     .getByRole("button", { name: "기본 서류 불러오기", exact: true })
     .click();
