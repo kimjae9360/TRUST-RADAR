@@ -3,17 +3,20 @@ test("procurement guides separate requirements and retain preparation records", 
   page,
   request,
 }) => {
-  await page.goto("/manage");
-  await page.locator("a.hub-card", { hasText: "공공조달·인증" }).click();
+  await page.goto("/documents");
+  await page.getByRole("link", { name: "인증 가이드", exact: true }).click();
   await expect(
-    page.getByRole("link", { name: "공공조달·인증", exact: true }),
+    page.getByRole("link", { name: "인증 가이드", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("table", { name: "한눈에 비교" }),
+  ).toBeVisible();
   await page.goto("/certifications?guide=gs");
   await expect(
     page.getByRole("heading", { level: 2, name: "GS 소프트웨어 품질인증" }),
   ).toBeVisible();
   await expect(page.locator(".cert-detail")).toContainText(
-    "개별 접수·시험 일정 협의",
+    "연중 수시 접수(상시)",
   );
   await page.getByRole("checkbox").first().check();
   await page.getByLabel("진행 단계").selectOption("preparing");
@@ -29,7 +32,7 @@ test("procurement guides separate requirements and retain preparation records", 
   await expect(page.getByLabel("진행 단계")).toHaveValue(
     "preparing",
   );
-  await page.getByLabel("인증 적용 범위").selectOption("service");
+  await page.goto("/certifications?guide=csap");
   await expect(page.locator(".cert-detail")).toContainText(
     "설치형 소프트웨어 제품 인증이 아니라",
   );
@@ -65,7 +68,7 @@ test("procurement guides separate requirements and retain preparation records", 
     ).status(),
   ).toBe(401);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("인증 적용 범위").selectOption("all");
+  await page.goto("/certifications?guide=gs");
   await expect(
     page.getByRole("heading", { level: 2, name: "GS 소프트웨어 품질인증" }),
   ).toBeVisible();

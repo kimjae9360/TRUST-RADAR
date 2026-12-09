@@ -586,3 +586,101 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Certification guide: categories and comparison table */
+.cert-intro {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.cert-filters {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.cert-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cert-categories button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.cert-categories button span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.cert-categories button.selected {
+  background: var(--selected);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.cert-filters label {
+  max-width: 340px;
+}
+.cert-compare-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  margin-bottom: 24px;
+}
+.cert-compare {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cert-compare caption {
+  text-align: left;
+  padding: 14px 16px 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.cert-compare th,
+.cert-compare td {
+  padding: 11px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+  line-height: 1.55;
+}
+.cert-compare thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--inset);
+}
+.cert-compare tbody th {
+  font-weight: 600;
+  min-width: 200px;
+}
+.cert-compare tbody th a {
+  color: var(--text);
+}
+.cert-compare tbody th a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.cert-compare tbody th small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cert-compare tr.selected th,
+.cert-compare tr.selected td {
+  background: var(--selected);
+}

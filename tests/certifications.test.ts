@@ -24,6 +24,26 @@ describe("procurement preparation", () => {
       "organization",
     );
   });
+  it("covers security, quality, procurement and overseas routes with a comparison summary", () => {
+    const categories = new Set(certificationGuides.map((g) => g.category));
+    expect([...categories].sort()).toEqual([
+      "overseas",
+      "procurement",
+      "quality",
+      "security",
+    ]);
+    for (const id of ["gs", "kcmvp", "iso27001", "zero-trust-korea", "excellent-procurement"]) {
+      expect(certificationGuides.some((g) => g.id === id)).toBe(true);
+    }
+    for (const g of certificationGuides) {
+      expect(g.brief, g.id).toBeTruthy();
+      for (const text of Object.values(g.brief!)) {
+        expect(text.length, g.id).toBeGreaterThan(0);
+        expect(text.length, g.id).toBeLessThanOrEqual(40);
+      }
+      expect(g.steps.length, g.id).toBeGreaterThan(0);
+    }
+  });
   it("does not overwrite newer preparation decisions with an old PC copy", () => {
     const s = emptyState();
     s.certificationPlans = [

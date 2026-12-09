@@ -28,7 +28,7 @@ export const settingsSections: {
     id: "work",
     ko: "내 작업",
     en: "My work",
-    views: ["watchlist", "certifications"],
+    views: ["watchlist"],
   },
   {
     id: "environment",

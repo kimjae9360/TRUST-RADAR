@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, ExternalLink, Search } from "lucide-react";
 import {
+  certificationCategories,
   certificationGuides,
   certificationStages,
   certificationSupports,
@@ -20,6 +21,8 @@ const scopeNames = {
   service: ["클라우드 서비스", "Cloud service"],
   organization: ["조직·관리체계", "Organization"],
 } as const;
+const clip = (text: string, max = 44) =>
+  text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
 const stageNames = {
   research: ["검토 중", "Research"],
   preparing: ["서류 준비", "Preparation"],
@@ -177,17 +180,26 @@ export function CertificationWorkspace({
   const { t } = useLocale();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
-  const [scope, setScope] = useState("all");
+  const [category, setCategory] = useState("all");
   const guides = certificationGuides.filter((g) => {
     const text =
       `${g.name} ${g.issuer} ${g.summary} ${g.relevance} ${g.documents.map((d) => d.name).join(" ")}`.toLowerCase();
     return (
-      (scope === "all" || scope === g.scope) &&
+      (category === "all" || category === g.category) &&
       text.includes(query.toLowerCase()) &&
       text.includes(search.toLowerCase())
     );
   });
   const guide = guides.find((g) => g.id === params.get("guide")) ?? guides[0];
+  const detailRef = useRef<HTMLElement>(null);
+  const firstGuide = useRef(true);
+  useEffect(() => {
+    if (firstGuide.current) {
+      firstGuide.current = false;
+      return;
+    }
+    detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [guide?.id]);
   const plan = state.certificationPlans?.find((p) => p.id === guide?.id);
   const updates = state.records
     .filter(
@@ -202,49 +214,33 @@ export function CertificationWorkspace({
     .slice(0, 6);
   return (
     <div className="cert-workspace">
-      <Link className="cert-back" href="/opportunities">
-        ← {t("사업 기회", "Opportunities")}
-      </Link>
       <p className="cert-intro">
         {t(
-          "공고별 참가 자격부터 제품·서비스 인증까지 준비합니다. 모든 항목이 공통 필수는 아닙니다.",
-          "Prepare bid eligibility and product/service assurance. Requirements vary by tender.",
+          "GS·보안기능확인서·CC·CSAP·ISMS-P 등 보안·품질 인증과 조달 등록을 한곳에서 봅니다. 비용·기간은 공식 자료에 공표된 것만 적고, 공표되지 않은 항목은 기관 견적이 필요하다고 표시합니다.",
+          "Security, quality and procurement routes in one place. Fees and lead times are shown only where officially published.",
         )}
       </p>
-      <div className="cert-overview">
-        <div>
-          <strong>
-            {t("1. 공고·공급 방식", "1. Tender and supply model")}
-          </strong>
-          <p>
-            {t(
-              "설치형 제품 / SaaS / 개발·유지보수 용역을 먼저 구분",
-              "Distinguish installed products, SaaS and service contracts",
-            )}
-          </p>
-        </div>
-        <div>
-          <strong>
-            {t("2. 등록·제품 증빙", "2. Registration and evidence")}
-          </strong>
-          <p>
-            {t(
-              "업종·품명·인증 버전·도입기관 보안 요구를 대조",
-              "Match business codes, product scope and buyer security requirements",
-            )}
-          </p>
-        </div>
-        <div>
-          <strong>{t("3. 기한·원본 서류", "3. Dates and documents")}</strong>
-          <p>
-            {t(
-              "공고 마감 전 등록·증명서 유효성과 제출 양식 확인",
-              "Verify registration cutoffs, evidence validity and forms",
-            )}
-          </p>
-        </div>
-      </div>
       <div className="cert-filters">
+        <div className="cert-categories" role="group" aria-label={t("인증 분류", "Certification category")}>
+          {[["all", "전체", "All"] as const, ...certificationCategories].map(
+            ([id, ko, en]) => (
+              <button
+                key={id}
+                type="button"
+                className={category === id ? "selected" : ""}
+                aria-pressed={category === id}
+                onClick={() => setCategory(id)}
+              >
+                {t(ko, en)}
+                <span>
+                  {id === "all"
+                    ? certificationGuides.length
+                    : certificationGuides.filter((g) => g.category === id).length}
+                </span>
+              </button>
+            ),
+          )}
+        </div>
         <label>
           <Search size={16} />
           <input
@@ -257,19 +253,41 @@ export function CertificationWorkspace({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <select
-          aria-label={t("인증 적용 범위", "Certification scope")}
-          value={scope}
-          onChange={(e) => setScope(e.target.value)}
-        >
-          <option value="all">{t("전체 범위", "All scopes")}</option>
-          {Object.entries(scopeNames).map(([id, n]) => (
-            <option key={id} value={id}>
-              {t(n[0], n[1])}
-            </option>
-          ))}
-        </select>
       </div>
+      {guides.length > 0 && (
+        <div className="cert-compare-wrap">
+          <table className="cert-compare">
+            <caption>
+              {t("한눈에 비교", "Side-by-side comparison")}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("인증·제도", "Certification")}</th>
+                <th scope="col">{t("접수 시기", "When")}</th>
+                <th scope="col">{t("비용", "Cost")}</th>
+                <th scope="col">{t("소요 기간", "Lead time")}</th>
+                <th scope="col">{t("유효기간", "Validity")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {guides.map((g) => (
+                <tr key={g.id} className={guide?.id === g.id ? "selected" : ""}>
+                  <th scope="row">
+                    <Link href={"/certifications?guide=" + g.id}>
+                      {g.name}
+                    </Link>
+                    <small>{clip(g.issuer, 48)}</small>
+                  </th>
+                  <td>{g.brief?.intake ?? clip(g.intake)}</td>
+                  <td>{g.brief?.fee ?? clip(g.fee)}</td>
+                  <td>{g.brief?.timing ?? clip(g.timing)}</td>
+                  <td>{g.brief?.validity ?? clip(g.validity)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="cert-layout">
         <aside
           className="cert-index"
@@ -286,7 +304,7 @@ export function CertificationWorkspace({
             >
               <small>{t(scopeNames[g.scope][0], scopeNames[g.scope][1])}</small>
               <strong>{g.name}</strong>
-              <span>{g.intake}</span>
+              <span>{g.brief?.intake ?? clip(g.intake)}</span>
               <ArrowUpRight size={14} />
             </Link>
           ))}
@@ -295,7 +313,7 @@ export function CertificationWorkspace({
           )}
         </aside>
         {guide && (
-          <article className="cert-detail">
+          <article className="cert-detail" ref={detailRef}>
             <header>
               <span className="tag">
                 {t(scopeNames[guide.scope][0], scopeNames[guide.scope][1])}
