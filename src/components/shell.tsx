@@ -10,7 +10,10 @@ import {
   X,
   Settings2,
   Bell,
+  ShieldAlert,
 } from "lucide-react";
+
+const PENTEST_URL = "https://trust-radar-sy.vercel.app";
 import { sidebarGroups, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
@@ -105,6 +108,15 @@ export function Shell({
           {links}
         </nav>
         <div className="desktop-sidebar-bottom">
+          <a
+            href={PENTEST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-link"
+          >
+            <ShieldAlert size={17} />
+            <span>{t("모의해킹", "Pentest")}</span>
+          </a>
           <Link
             href="/manage"
             className={`nav-link ${settingsActive ? "active" : ""}`}
@@ -221,6 +233,16 @@ export function Shell({
               <div className="nav-group">{links}</div>
             </nav>
             <div className="sidebar-bottom">
+              <a
+                href={PENTEST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-link"
+                onClick={() => setOpen(false)}
+              >
+                <ShieldAlert size={17} />
+                {t("모의해킹", "Pentest")}
+              </a>
               <Link
                 href="/manage"
                 className="nav-link"
