@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   Settings2,
+  Bell,
 } from "lucide-react";
 import { sidebarGroups, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
@@ -18,6 +19,7 @@ export function Shell({
   view,
   search,
   setSearch,
+  unread = 0,
   children,
 }: {
   view: string;
@@ -141,6 +143,18 @@ export function Shell({
             </label>
           </div>
           <div className="header-tools">
+            <Link
+              href="/notifications"
+              className="bell-link"
+              aria-label={
+                unread
+                  ? t(`알림 ${unread}건 읽지 않음`, `${unread} unread notifications`)
+                  : t("알림", "Notifications")
+              }
+            >
+              <Bell size={17} />
+              {unread ? <b>{unread > 99 ? "99+" : unread}</b> : null}
+            </Link>
             <button
               onClick={() => setLang(lang === "ko" ? "en" : "ko")}
               className="language"

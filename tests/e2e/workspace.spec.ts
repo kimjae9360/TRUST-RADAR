@@ -66,11 +66,11 @@ test("all navigation routes render without browser exceptions", async ({
     ["documents", "자료"],
     ["institutions", "기관 · 지원처"],
     ["global", "해외 시장"],
-    ["watchlist", "관심 정보"],
+    ["watchlist", "설정"],
     ["pipeline", "지원 현황"],
     ["reports", "자료"],
-    ["notifications", "알림"],
-    ["sources", "수집 소스"],
+    ["notifications", "설정"],
+    ["sources", "설정"],
     ["settings", "설정"],
   ];
   for (const [path, title] of pages) {

@@ -493,3 +493,96 @@
     padding: 16px 16px 4px;
   }
 }
+
+/* One page background on every screen (the dashboard used to stay white) */
+:root[data-theme="light"] .workspace,
+:root[data-theme="light"] .workspace[class*="view-"] {
+  background: var(--page);
+  min-height: 100dvh;
+}
+
+/* Selected chips and D-day labels use the blue accent, not solid black */
+:root[data-theme="light"] .program-dday {
+  background: var(--info-bg);
+  color: var(--accent);
+  border-radius: 6px;
+}
+:root[data-theme="light"] .program-dday.urgent {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+:root[data-theme="light"] .opportunity-type-filter > button.selected,
+:root[data-theme="light"] .app-shell .company-directory-toolbar [role="tab"][aria-selected="true"] {
+  background: var(--selected);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+:root[data-theme="light"] .stage-chip-row button.active {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+/* Notification bell with unread count */
+.bell-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.bell-link:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.bell-link b {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+  box-sizing: content-box;
+  background: #d8432f;
+  color: #fff;
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Loading placeholder */
+.loading-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 120px);
+  gap: 10px;
+  margin-top: 18px;
+}
+.loading-skeleton i {
+  height: 56px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--inset) 25%, var(--border) 50%, var(--inset) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton i {
+    animation: none;
+  }
+}
+
+/* Detail panel actions wrap instead of clipping */
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

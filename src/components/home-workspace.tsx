@@ -64,6 +64,11 @@ export function HomeWorkspace({
       ),
     )
     .slice(0, 5);
+  // Saved programs that are still alive, nearest deadline first.
+  const savedPrograms = programs
+    .filter((r) => r.saved && opportunityStatus(r, now) !== "closed")
+    .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"))
+    .slice(0, 5);
   const collectorStale =
     !!state.lastSchedulerAt &&
     now - Date.parse(state.lastSchedulerAt) > 3 * 3600000;
@@ -247,6 +252,57 @@ export function HomeWorkspace({
               </p>
             )}
           </section>
+          {savedPrograms.length > 0 && (
+            <section className="briefing-section">
+              <header>
+                <div>
+                  <h2>{t("관심 공고", "Saved programs")}</h2>
+                  <p>
+                    {t(
+                      "별표로 저장한 공고의 마감을 놓치지 않게 모았습니다",
+                      "Deadlines of the programs you starred",
+                    )}
+                  </p>
+                </div>
+                <Link href="/watchlist">
+                  {t("전체 보기", "View all")}
+                  <ArrowUpRight size={14} />
+                </Link>
+              </header>
+              <div className="briefing-programs">
+                {savedPrograms.map((r) => {
+                  const d = r.deadline
+                    ? daysUntil(r.deadline.slice(0, 10))
+                    : null;
+                  return (
+                    <button
+                      className="briefing-program-row"
+                      key={r.id}
+                      onClick={() => onSelect(r.id)}
+                    >
+                      <span
+                        className={`briefing-due ${d !== null && d <= 3 ? "urgent" : ""}`}
+                      >
+                        <strong>
+                          {d === null
+                            ? t("확인", "Check")
+                            : d === 0
+                              ? t("오늘", "Today")
+                              : `D−${d}`}
+                        </strong>
+                        <time>{formatDate(r.deadline, lang)}</time>
+                      </span>
+                      <span className="briefing-program-name">
+                        <strong>{r.title}</strong>
+                        <small>{r.agency}</small>
+                      </span>
+                      <ArrowUpRight size={16} />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           <section className="briefing-section">
             <header>
               <div>

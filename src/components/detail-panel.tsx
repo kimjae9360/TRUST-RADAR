@@ -10,6 +10,8 @@ import {
   FileSliders,
   Plus,
   Trash2,
+  CalendarPlus,
+  Check,
 } from "lucide-react";
 import {
   formatDate,
@@ -20,6 +22,7 @@ import {
 import { categoryNames } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
+import { deadlineCalendar } from "@/lib/ics";
 import { isIncident, incidentControls } from "@/lib/incident";
 export function DetailPanel({
   record,
@@ -37,6 +40,8 @@ export function DetailPanel({
   const { t, lang } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState("detail");
+  const [copied, setCopied] = useState(false);
+  const calendarFile = deadlineCalendar(record);
   const [checklist, setChecklist] = useState(record.checklist ?? []);
   const [newCheckItem, setNewCheckItem] = useState("");
   const [previousRecord, setPreviousRecord] = useState(record);
@@ -108,6 +113,35 @@ export function DetailPanel({
           >
             <Bookmark size={14} fill={record.saved ? "currentColor" : "none"} />
             {record.saved ? t("저장됨", "Saved") : t("관심 정보 저장", "Save")}
+          </Button>
+          {calendarFile && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                const url = URL.createObjectURL(
+                  new Blob([calendarFile], { type: "text/calendar;charset=utf-8" }),
+                );
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `deadline-${record.id.slice(0, 8)}.ics`;
+                link.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              <CalendarPlus size={14} />
+              {t("마감 일정 추가", "Add deadline to calendar")}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await navigator.clipboard?.writeText(record.url);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1800);
+            }}
+          >
+            {copied ? <Check size={14} /> : <Link2 size={14} />}
+            {copied ? t("복사됨", "Copied") : t("원문 링크 복사", "Copy link")}
           </Button>
           {record.category === "opportunity" && (
             <Button asChild variant="outline">

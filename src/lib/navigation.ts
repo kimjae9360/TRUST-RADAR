@@ -186,7 +186,6 @@ export const sidebarGroups = [
       "companies",
       "notifications",
       "watchlist",
-      "pipeline",
       "certifications",
     ],
   },
@@ -201,6 +200,15 @@ export const sectionTabs: Record<string, [string, string, string][]> = {
     ["documents", "자료실", "Documents"],
     ["reports", "보고서", "Reports"],
     ["decks", "IR 덱", "IR decks"],
+  ],
+  settings: [
+    ["manage", "개요", "Overview"],
+    ["sources", "수집 소스", "Sources"],
+    ["companies", "기업 관리", "Companies"],
+    ["notifications", "알림", "Notifications"],
+    ["watchlist", "관심 정보", "Saved"],
+    ["certifications", "공공조달·인증", "Procurement"],
+    ["settings", "환경", "Environment"],
   ],
 };
 export function groupOf(view: string) {

@@ -4,10 +4,10 @@ test("procurement guides separate requirements and retain preparation records", 
   request,
 }) => {
   await page.goto("/manage");
-  await page.getByRole("link", { name: /공공조달·인증/ }).click();
+  await page.locator("a.hub-card", { hasText: "공공조달·인증" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "공공조달·인증" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "공공조달·인증", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   await page.goto("/certifications?guide=gs");
   await expect(
     page.getByRole("heading", { level: 2, name: "GS 소프트웨어 품질인증" }),
@@ -16,7 +16,7 @@ test("procurement guides separate requirements and retain preparation records", 
     "개별 접수·시험 일정 협의",
   );
   await page.getByRole("checkbox").first().check();
-  await page.getByLabel("진행 단계", { exact: true }).selectOption("preparing");
+  await page.getByLabel("진행 단계").selectOption("preparing");
   await page.getByLabel("담당", { exact: true }).fill("TEST ONLY owner");
   await page.getByLabel("내부 목표일 · 접수 마감 아님").fill("2027-01-15");
   await page.getByRole("button", { name: "준비 기록 저장" }).click();
@@ -26,7 +26,7 @@ test("procurement guides separate requirements and retain preparation records", 
   await expect(page.getByLabel("담당", { exact: true })).toHaveValue(
     "TEST ONLY owner",
   );
-  await expect(page.getByLabel("진행 단계", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("진행 단계")).toHaveValue(
     "preparing",
   );
   await page.getByLabel("인증 적용 범위").selectOption("service");

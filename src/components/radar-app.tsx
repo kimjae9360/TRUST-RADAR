@@ -168,9 +168,14 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   }, []);
   if (query.isPending)
     return (
-      <div className="loading-page">
+      <div className="loading-page" role="status" aria-live="polite">
         <Loader2 size={22} />
         <p>{t("워크스페이스 여는 중…", "Opening workspace…")}</p>
+        <div className="loading-skeleton" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
       </div>
     );
   if (query.error && !query.data)
@@ -298,6 +303,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       view={view}
       search={search}
       setSearch={setSearch}
+      unread={state.notifications.filter((n) => !n.read).length}
     >
       <div className="page-heading">
         <div>

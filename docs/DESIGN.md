@@ -58,5 +58,5 @@ See `OPPORTUNITY-CALENDAR.md`. Opportunities default to a named monthly calendar
 
 ## 2026-12-09 restructure (supersedes the six-menu and forest-green scope above)
 
-Five sidebar entries: 홈, 사업 기회, 시장·경쟁, 자료, 설정. Sibling screens share one entry and switch with section tabs under the page title. Settings is a hub for collection sources, company management, notifications, saved items, public-procurement guides, company profile and export. Default theme is light with the SY brand skin (night navy nav #0e1a2b, orange #f6882a, ink #191f28, Pretendard); the rules live in `src/app/ui-refresh.css`, loaded last. Opportunities have three tabs: 모집 중, 종료 (deadline passed), 기관·다음 모집.
+Five sidebar entries: 홈, 사업 기회, 시장·경쟁, 자료, 설정. Sibling screens share one entry and switch with section tabs under the page title. Settings is a hub for collection sources, company management, notifications, saved items, public-procurement guides, company profile and export. Default theme is light with the Application-console skin (neutral gray page #f2f3f5 on every screen, white panels, blue accent #2450D8, amber for urgent, Pretendard); the rules live in `src/app/ui-refresh.css`, loaded last. Opportunities have three tabs: 모집 중, 종료 (deadline passed), 기관·다음 모집.
 
