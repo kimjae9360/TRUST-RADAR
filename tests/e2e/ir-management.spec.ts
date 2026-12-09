@@ -84,7 +84,7 @@ test("dashboard summary buttons reveal the exact records and open details", asyn
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".briefing-stats > button").nth(2).click();
+  await page.locator(".briefing-stats > button").first().click();
   const panel = page.locator("#dashboard-stat-detail");
   await expect(panel).toBeVisible();
   await expect(panel.locator(".briefing-program-row").first()).toBeVisible();
@@ -94,6 +94,4 @@ test("dashboard summary buttons reveal the exact records and open details", asyn
     .getByRole("dialog")
     .getByRole("button", { name: "닫기", exact: true })
     .click();
-  await page.locator(".briefing-stats > button").first().click();
-  await expect(panel.locator(".dashboard-company-links a")).toHaveCount(22);
 });

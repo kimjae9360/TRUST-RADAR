@@ -13,13 +13,15 @@ export const useLocale = () => useContext(Context);
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient());
   const [lang, setLang] = useState<"ko" | "en">("ko");
-  const [dark, setDark] = useState(true);
+  // Light is the default. The key carries a version so browsers that stored the old dark default start light once;
+  // an explicit dark selection made afterwards is kept.
+  const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => {
       const storedLang = localStorage.getItem("radar-lang");
       if (storedLang === "en") setLang("en");
-      setDark(localStorage.getItem("radar-theme") !== "light");
+      setDark(localStorage.getItem("radar-theme-v2") === "dark");
       setReady(true);
     }, 0);
     return () => clearTimeout(timer);
@@ -29,7 +31,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     if (ready) {
       localStorage.setItem("radar-lang", lang);
-      localStorage.setItem("radar-theme", dark ? "dark" : "light");
+      localStorage.setItem("radar-theme-v2", dark ? "dark" : "light");
     }
   }, [lang, dark, ready]);
   return (

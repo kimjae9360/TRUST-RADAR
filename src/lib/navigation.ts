@@ -17,12 +17,19 @@ import {
   BookOpen,
 } from "lucide-react";
 export const navigation = [
+  {
+    id: "certifications",
+    ko: "공공조달·인증",
+    en: "Procurement & certification",
+    icon: Scale,
+    group: 1,
+  },
   { id: "decks", ko: "IR 덱", en: "IR decks", icon: Files, group: 0 },
   { id: "research", ko: "정책·기관", en: "Research", icon: BookOpen, group: 0 },
   {
     id: "manage",
-    ko: "업무 관리",
-    en: "Workspace management",
+    ko: "설정",
+    en: "Settings",
     icon: Settings2,
     group: 1,
   },
@@ -120,8 +127,85 @@ export const navigation = [
     group: 1,
   },
   { id: "settings", ko: "설정", en: "Settings", icon: Settings2, group: 1 },
+  {
+    id: "companies",
+    ko: "기업 관리",
+    en: "Company management",
+    icon: Building2,
+    group: 1,
+  },
 ];
 export type View = (typeof navigation)[number]["id"];
+/**
+ * The sidebar has five entries. Screens that belong together share one entry and
+ * switch with tabs under the page title, so routes stay the same.
+ */
+export const sidebarGroups = [
+  {
+    id: "home",
+    ko: "홈",
+    en: "Home",
+    href: "/",
+    icon: Inbox,
+    views: ["overview"],
+  },
+  {
+    id: "opportunities",
+    ko: "사업 기회",
+    en: "Opportunities",
+    href: "/opportunities",
+    icon: BriefcaseBusiness,
+    views: ["opportunities"],
+  },
+  {
+    id: "market",
+    ko: "시장·경쟁",
+    en: "Market",
+    href: "/competitors",
+    icon: Building2,
+    views: ["competitors", "news"],
+  },
+  {
+    id: "library",
+    ko: "자료",
+    en: "Library",
+    href: "/documents",
+    icon: BookOpen,
+    views: ["documents", "reports", "decks"],
+  },
+  {
+    id: "settings",
+    ko: "설정",
+    en: "Settings",
+    href: "/manage",
+    icon: Settings2,
+    views: [
+      "manage",
+      "settings",
+      "sources",
+      "companies",
+      "notifications",
+      "watchlist",
+      "pipeline",
+      "certifications",
+    ],
+  },
+] as const;
+/** Tabs shown under the page title when a sidebar entry holds several screens. */
+export const sectionTabs: Record<string, [string, string, string][]> = {
+  market: [
+    ["competitors", "경쟁사", "Competitors"],
+    ["news", "뉴스", "News"],
+  ],
+  library: [
+    ["documents", "자료실", "Documents"],
+    ["reports", "보고서", "Reports"],
+    ["decks", "IR 덱", "IR decks"],
+  ],
+};
+export function groupOf(view: string) {
+  return sidebarGroups.find((g) => (g.views as readonly string[]).includes(view));
+}
 export const categoryNames: Record<string, [string, string]> = {
   opportunity: ["사업 기회", "Opportunity"],
   competitor: ["경쟁사", "Competitor"],

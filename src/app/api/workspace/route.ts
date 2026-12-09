@@ -16,6 +16,7 @@ import { stoppedSources } from "@/lib/catalog";
 import { ingest } from "@/lib/server/pipeline";
 import { dailyReportDraft } from "@/lib/server/daily-report";
 import { isCalendarDay } from "@/lib/opportunity-calendar";
+import { certificationGuides, certificationStages } from "@/lib/certifications";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { renewManagement } from "@/lib/server/management-access";
@@ -140,6 +141,15 @@ const action = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("daily-report") }),
   z.object({
+    action: z.literal("certification-plan"),
+    id: z.string().max(60),
+    stage: z.enum(certificationStages),
+    owner: z.string().trim().max(100),
+    targetDate: z.string().refine(isCalendarDay).nullable(),
+    notes: z.string().max(4000),
+    checked: z.array(z.string().max(60)).max(30),
+  }),
+  z.object({
     action: z.literal("report-publish"),
     date: z.string().refine(isCalendarDay),
     topic: z.enum(["intelligence", "marketing", "growth"]).optional(),
@@ -261,12 +271,39 @@ export async function POST(request: Request) {
         "public-document-link",
         "research-register",
         "report-note",
+        "certification-plan",
       ].includes(input.action) &&
       actor.role !== "admin"
     )
       throw new ApiError(403, "관리자 권한이 필요합니다.");
     const result = await mutateState(actor.local, (state) => {
       switch (input.action) {
+        case "certification-plan": {
+          const guide = certificationGuides.find((g) => g.id === input.id);
+          if (
+            !guide ||
+            input.checked.some(
+              (id) => !guide.documents.some((d) => d.id === id),
+            )
+          )
+            throw new ApiError(400, "등록된 준비 항목을 확인하세요.");
+          const plan = {
+            id: input.id,
+            stage: input.stage,
+            owner: input.owner,
+            targetDate: input.targetDate,
+            notes: input.notes,
+            checked: [...new Set(input.checked)],
+            updatedAt: new Date().toISOString(),
+          };
+          state.certificationPlans ??= [];
+          const index = state.certificationPlans.findIndex(
+            (p) => p.id === input.id,
+          );
+          if (index < 0) state.certificationPlans.push(plan);
+          else state.certificationPlans[index] = plan;
+          break;
+        }
         case "research-register": {
           if (
             !safePublicUrl(input.url) ||

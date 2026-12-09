@@ -1,18 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("dashboard exhibitions lead to a filtered calendar; company coverage provides named search links", async ({
+test("the exhibition filter shows only exhibitions; company coverage provides named search links", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-04T00:00:00Z"));
-  await page.goto("/");
-  const events = page.getByRole("region", {
-    name: "국내 박람회·행사",
-    exact: true,
-  });
-  await expect(
-    events.getByText("[테스트 전용] SECON 보안 박람회", { exact: true }),
-  ).toBeVisible();
-  await events.getByRole("link", { name: "행사 달력" }).click();
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: "박람회·행사", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "박람회·행사", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

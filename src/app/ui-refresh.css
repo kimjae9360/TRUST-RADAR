@@ -1,0 +1,495 @@
+/* 2026-12-09 restructure: five sidebar entries, tabs under the page title, settings gathered in one place.
+   Loaded last so it only adds or refines; earlier files stay as they were. */
+
+/* Tabs for screens that share one sidebar entry */
+.section-tabs {
+  overflow-y: hidden;
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 22px;
+  overflow-x: auto;
+}
+.section-tabs a {
+  position: relative;
+  padding: 0 0 13px;
+  font-size: 15px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.section-tabs a:hover {
+  color: var(--text);
+}
+.section-tabs a.selected {
+  color: var(--text);
+  font-weight: 600;
+}
+.section-tabs a.selected:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--text);
+}
+
+/* The top bar carries search, language and theme only; the page title lives in the heading. */
+.topbar {
+  justify-content: flex-end;
+}
+.desktop-header-search {
+  justify-content: flex-end;
+}
+
+/* Quieter header actions */
+.heading-actions .btn-primary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.heading-actions .btn-primary:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+/* Dashboard */
+.briefing-stats-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.briefing-stats-three > button small:last-child {
+  display: block;
+}
+.briefing-warning {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--amber) 9%, var(--bg));
+  font-size: 14px;
+  line-height: 1.6;
+}
+.briefing-warning a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.briefing-report {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0 4px;
+}
+.briefing-report strong {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.briefing-report small {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .briefing-stats-three {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Settings page */
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.hub-status {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.hub-status > div {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.hub-status > div:last-child {
+  border-right: 0;
+}
+.hub-status dt {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.hub-status dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.hub-section h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.hub-card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) {
+  .hub-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hub-status > div:nth-child(2) {
+    border-right: 0;
+  }
+  .hub-status > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Opportunities */
+.closed-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  align-self: center;
+}
+.reference-heading {
+  font-size: 18px;
+  margin: 8px 0 14px;
+}
+.reference-heading:not(:first-child) {
+  margin-top: 34px;
+}
+
+/* Sidebar: settings sits alone at the bottom */
+.desktop-sidebar-bottom {
+  gap: 0;
+}
+
+/* ───────── SY brand skin (light) ─────────
+   Same palette and voice as syinnovation.net: night navy, one orange accent, Pretendard,
+   hairlines instead of boxed cards, square-ish corners. */
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --page: #f4f6fa;
+  --sidebar: #f1f4f9;
+  --nav: #0e1a2b;
+  --inset: #eef2f8;
+  --border: #dde2ea;
+  --text: #191f28;
+  --muted: #6b7684;
+  --accent: #1d3a5f;
+  --selected: #eef2f8;
+  --hover: #f4f6fa;
+  --orange: #f6882a;
+  --orange-ink: #b85a10;
+  --orange-soft: #fff4eb;
+  --shadow: rgba(14, 26, 43, 0.06);
+}
+:root[data-theme="light"] body {
+  background: var(--page);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+:root[data-theme="light"] .topbar {
+  background: var(--page);
+  border-bottom-color: transparent;
+}
+
+/* Sidebar: night navy, orange marker on the current entry */
+:root[data-theme="light"] .desktop-sidebar,
+:root[data-theme="light"] .sidebar {
+  background: var(--nav);
+  border-right: 0;
+  color: #f3f6fb;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand,
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand small {
+  color: #f3f6fb;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand small {
+  color: rgba(243, 246, 251, 0.55);
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .brand-symbol {
+  color: var(--orange);
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link {
+  color: rgba(243, 246, 251, 0.68);
+  border-radius: 6px;
+  background: transparent;
+  position: relative;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+}
+:root[data-theme="light"] :is(.desktop-sidebar, .sidebar) .nav-link.active:before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--orange);
+}
+:root[data-theme="light"] :is(.desktop-sidebar-bottom, .sidebar-bottom) {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Page heading: plain, no extras */
+:root[data-theme="light"] .page-heading h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons: navy primary, flat outline */
+:root[data-theme="light"] .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+:root[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  background: #14304f;
+}
+:root[data-theme="light"] .heading-actions .btn-primary,
+:root[data-theme="light"] .heading-actions .btn-outline {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+:root[data-theme="light"] .btn,
+:root[data-theme="light"] input,
+:root[data-theme="light"] select {
+  border-radius: 6px;
+}
+
+/* Dashboard stats: numbers on a hairline, not three boxed tiles */
+:root[data-theme="light"] .briefing-stats {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--text);
+  border-radius: 0;
+  overflow: visible;
+  margin-bottom: 40px;
+}
+:root[data-theme="light"] .briefing-stats > button {
+  padding: 18px 24px 4px 0;
+  border-right: 0;
+  background: transparent;
+}
+:root[data-theme="light"] .briefing-stats > button + button {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+:root[data-theme="light"] .briefing-stats > button:hover {
+  background: transparent;
+}
+:root[data-theme="light"] .briefing-stats > button:hover strong {
+  color: var(--orange-ink);
+}
+:root[data-theme="light"] .briefing-stats > button[aria-expanded="true"] {
+  outline: 0;
+}
+:root[data-theme="light"] .briefing-stats strong {
+  color: var(--text);
+  font-size: 44px;
+  font-weight: 700;
+}
+:root[data-theme="light"] .dashboard-stat-detail {
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Sections on the dashboard: header rule, rows without boxes */
+:root[data-theme="light"] .briefing-section > header {
+  border-bottom: 1px solid var(--text);
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+}
+:root[data-theme="light"] .briefing-section h2 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+:root[data-theme="light"] .briefing-section header > a {
+  color: var(--muted);
+}
+:root[data-theme="light"] .briefing-section header > a:hover {
+  color: var(--orange-ink);
+}
+:root[data-theme="light"] .briefing-priority,
+:root[data-theme="light"] .briefing-opportunity {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+}
+
+/* D-day: the one orange accent */
+:root[data-theme="light"] .briefing-due {
+  background: transparent;
+}
+:root[data-theme="light"] .briefing-due strong {
+  background: var(--orange);
+  color: #1a1205;
+  border-radius: 4px;
+  padding: 1px 9px;
+}
+:root[data-theme="light"] .briefing-due.urgent strong {
+  background: #d8432f;
+  color: #fff;
+}
+:root[data-theme="light"] .briefing-program-row {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-color: var(--border);
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+:root[data-theme="light"] .briefing-program-row:hover {
+  background: transparent;
+}
+:root[data-theme="light"] .briefing-program-row:hover strong {
+  color: var(--orange-ink);
+}
+:root[data-theme="light"] .workspace {
+  background: transparent;
+}
+:root[data-theme="light"] .briefing-stats > button {
+  border-radius: 0;
+}
+
+/* Calendar rail */
+:root[data-theme="light"] .briefing-rail,
+:root[data-theme="light"] .briefing-columns > aside {
+  background: #fff;
+  border-radius: 8px;
+}
+
+/* Tabs: orange underline */
+:root[data-theme="light"] .section-tabs a.selected:after,
+:root[data-theme="light"] .workspace-section-nav > button[aria-selected="true"],
+:root[data-theme="light"] .view-tabs button.selected:after {
+  border-color: var(--orange);
+  background: var(--orange);
+}
+:root[data-theme="light"] .workspace-section-nav > button[aria-selected="true"] {
+  background: transparent;
+  border-bottom: 2px solid var(--orange);
+}
+
+/* Filters and chips: square, quiet */
+:root[data-theme="light"] .opportunity-discovery {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root[data-theme="light"] .opportunity-discovery .btn-primary {
+  background: #fff;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-weight: 500;
+}
+:root[data-theme="light"] .opportunity-discovery .btn-primary[aria-pressed="true"],
+:root[data-theme="light"] .opportunity-discovery .btn-primary.selected {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+:root[data-theme="light"] .opportunity-search-form .btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-theme="light"] .opportunity-card,
+:root[data-theme="light"] .hub-card,
+:root[data-theme="light"] .record-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root[data-theme="light"] .hub-card:hover,
+:root[data-theme="light"] .opportunity-card:hover {
+  border-color: var(--orange);
+}
+:root[data-theme="light"] .tag {
+  border-radius: 4px;
+  background: var(--inset);
+  color: var(--text);
+  border: 0;
+}
+:root[data-theme="light"] .hub-status {
+  border-radius: 8px;
+}
+:root[data-theme="light"] .briefing-warning {
+  border-radius: 6px;
+}
+
+/* Tables and the collection strip: light, ruled, no dark bars */
+:root[data-theme="light"] .data-table thead {
+  background: transparent;
+  color: var(--muted);
+  border-bottom: 1px solid var(--text);
+}
+:root[data-theme="light"] .data-table thead th {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+:root[data-theme="light"] .collection-strip,
+:root[data-theme="light"] .collection-strip.healthy {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+:root[data-theme="light"] .collection-strip a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.settings-note {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .business-profile-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .briefing-stats.briefing-stats-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .briefing-stats.briefing-stats-three > button,
+  :root[data-theme="light"] .briefing-stats.briefing-stats-three > button {
+    padding: 14px 8px 2px 0;
+    border: 0;
+  }
+  :root[data-theme="light"] .briefing-stats.briefing-stats-three > button + button {
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+  }
+  .briefing-stats.briefing-stats-three span {
+    font-size: 13px;
+  }
+  :root[data-theme="light"] .briefing-stats.briefing-stats-three strong {
+    font-size: 32px;
+    margin: 2px 0;
+  }
+  .briefing-stats.briefing-stats-three small {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}

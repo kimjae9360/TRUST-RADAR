@@ -3,7 +3,7 @@
 - Refresh reloads the latest stored collection data and is enabled for public readers. It must not claim that clicking it ran a source collection on Vercel. Show actual data synchronization time; source collection remains on the PC worker.
 
 - Latest owner-authorized IR exception: public visitors may upload shared PPTX/PDF, create/edit IR decks, classify recipient companies/purposes, and move decks to/from trash. Use the narrowly scoped IR authorization helper; do not grant public access to general administration or collector credentials. Shared AI limits and explicit transmission consent remain mandatory. Connected AI is enabled unless IR_DECK_AI_ENABLED=false.
-- Dark is the default theme; preserve an explicit light selection. Closed application workflow stages belong in the completed tab and are excluded from active dashboard counts. Dashboard metrics expand the exact contributing records.
+- Light is the default theme (user override 2026-12-09, storage key radar-theme-v2); dark stays selectable and an explicit choice is preserved. A program is closed only when its deadline has passed — there is no "we applied" input, so no application-stage tabs or counts. Dashboard metrics expand the exact contributing records.
 
 - Latest access override: the owner requested direct access from the normal Vercel URL, without an invitation/login gate. Hosted reading is public by default unless RADAR_PUBLIC_ACCESS=false. Changes, paid AI and administration remain authenticated; keys never enter public responses.
 
@@ -37,3 +37,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 - 2026-12-04: 국내 핀테크·보안 박람회는 사업 기회의 별도 분류와 제외 필터를 함께 제공한다. 대시보드 행사일·장소는 신청 마감과 구분한다. 기업별 기사는 회사명·별칭으로 확인하고 네이버 외부 검색과 실제 RSS 수집 상태를 구분한다. 본문 기본 16px와 확대된 보조 글자의 가독성을 유지한다.
+- Latest user direction (2026-12-09, supersedes the sidebar lists above): five sidebar entries — 홈, 사업 기회, 시장·경쟁 (tabs 경쟁사/뉴스), 자료 (tabs 자료실/보고서/IR 덱), 설정 at the bottom. Collection sources, company management, notifications, saved items, public-procurement guides, company profile (회사 조건) and CSV export live under 설정, not in content pages. The page title appears once (no breadcrumb duplicate). Dashboard stays lean: 3 stats, 먼저 확인할 모집, 최신 분석 보고서, 경쟁사 최근 동향, 국내 보안 뉴스, 앞으로 4주; no tracked-company counts, and a stale-collector notice only when the collector is silent for 3+ hours. Visual identity follows syinnovation.net: night navy sidebar, one orange accent (D-day, selected tab), Pretendard, hairline rows instead of boxed cards.

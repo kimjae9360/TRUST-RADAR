@@ -158,6 +158,7 @@ export type Document = {
   previewDocumentId?: string;
 };
 export type Workspace = {
+  certificationPlans?: import("./certifications").CertificationPlan[];
   syncKeyHash?: string;
   managementInvites?: { nonce: string; expires: number; kind: string }[];
   publishedAt?: string;

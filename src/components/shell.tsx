@@ -8,11 +8,9 @@ import {
   Moon,
   Menu,
   X,
-  ShieldCheck,
   Settings2,
 } from "lucide-react";
-import { navigation } from "@/lib/navigation";
-import { manageViews } from "./hub-view";
+import { sidebarGroups, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
 
@@ -20,16 +18,14 @@ export function Shell({
   view,
   search,
   setSearch,
-  local,
-  publicMode = false,
   children,
 }: {
   view: string;
   search: string;
   setSearch: (s: string) => void;
-  local: boolean;
+  local?: boolean;
   publicMode?: boolean;
-  unread: number;
+  unread?: number;
   children: React.ReactNode;
 }) {
   const { t, lang, setLang, dark, setDark } = useLocale();
@@ -64,42 +60,25 @@ export function Shell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  const current = navigation.find((n) => n.id === view) ?? navigation[0];
-  const menu = [
-    "overview",
-    "opportunities",
-    "competitors",
-    "news",
-    "decks",
-    "documents",
-    "reports",
-  ];
-  const shortEnglish: Record<string, string> = {
-    overview: "Dashboard",
-    opportunities: "Opportunities",
-    competitors: "Competitors",
-    news: "News",
-    decks: "IR decks",
-    documents: "Library",
-    reports: "Reports",
-  };
-  const links = menu.map((id) => {
-    const n = navigation.find((n) => n.id === id)!;
-    return (
-      <Link
-        href={id === "overview" ? "/" : `/${id}`}
-        key={id}
-        onClick={() => setOpen(false)}
-        className={`nav-link ${id === view ? "active" : ""}`}
-        aria-current={id === view ? "page" : undefined}
-      >
-        <n.icon size={17} />
-        <span>
-          {t(id === "competitors" ? "경쟁사" : n.ko, shortEnglish[id])}
-        </span>
-      </Link>
-    );
-  });
+  const activeGroup = groupOf(view);
+  const links = sidebarGroups
+    .filter((g) => g.id !== "settings")
+    .map((g) => {
+      const active = activeGroup?.id === g.id;
+      return (
+        <Link
+          href={g.href}
+          key={g.id}
+          onClick={() => setOpen(false)}
+          className={`nav-link ${active ? "active" : ""}`}
+          aria-current={active ? "page" : undefined}
+        >
+          <g.icon size={17} />
+          <span>{t(g.ko, g.en)}</span>
+        </Link>
+      );
+    });
+  const settingsActive = activeGroup?.id === "settings";
   const brand = (
     <Link href="/" className="brand" onClick={() => setOpen(false)}>
       <span className="brand-symbol">
@@ -126,24 +105,11 @@ export function Shell({
         <div className="desktop-sidebar-bottom">
           <Link
             href="/manage"
-            className={`nav-link ${manageViews.includes(view) || view === "manage" ? "active" : ""}`}
+            className={`nav-link ${settingsActive ? "active" : ""}`}
+            aria-current={settingsActive ? "page" : undefined}
           >
-            <Settings2 size={16} />
-            {t("업무·설정", "Workspace & settings")}
-          </Link>
-          <span>
-            <ShieldCheck size={13} />
-            {publicMode
-              ? t("공개 접속", "Public access")
-              : t("승인된 사용자 전용", "Approved members only")}
-          </span>
-          <Link href="/settings" className="account-link">
-            SYINNOVATION
-            <small>
-              {local
-                ? t("로컬 작업 환경", "Local workspace")
-                : t("사내 워크스페이스", "Internal workspace")}
-            </small>
+            <Settings2 size={17} />
+            <span>{t("설정", "Settings")}</span>
           </Link>
         </div>
       </aside>
@@ -151,11 +117,6 @@ export function Shell({
         <div className="site-header-inner">
           {brand}
           <div className="desktop-header-search">
-            <span>
-              {view === "decks"
-                ? t("IR 덱", "IR decks")
-                : t(current.ko, current.en)}
-            </span>
             <label>
               <Search size={15} />
               <input
@@ -180,13 +141,6 @@ export function Shell({
             </label>
           </div>
           <div className="header-tools">
-            <Link
-              href="/manage"
-              className={`header-manage ${manageViews.includes(view) || view === "manage" ? "active" : ""}`}
-            >
-              <Settings2 size={15} />
-              <span>{t("관리", "Manage")}</span>
-            </Link>
             <button
               onClick={() => setLang(lang === "ko" ? "en" : "ko")}
               className="language"
@@ -259,25 +213,7 @@ export function Shell({
                 onClick={() => setOpen(false)}
               >
                 <Settings2 size={17} />
-                {t("업무·설정", "Workspace & settings")}
-              </Link>
-              <span className="private-note">
-                <ShieldCheck size={14} />
-                {publicMode
-                  ? t("공개 접속", "Public access")
-                  : t("승인된 사용자 전용", "Approved members only")}
-              </span>
-              <Link
-                href="/settings"
-                className="profile"
-                onClick={() => setOpen(false)}
-              >
-                SYINNOVATION
-                <small>
-                  {local
-                    ? t("로컬 작업 환경", "Local workspace")
-                    : t("사내 워크스페이스", "Internal workspace")}
-                </small>
+                {t("설정", "Settings")}
               </Link>
             </div>
           </aside>
@@ -285,11 +221,6 @@ export function Shell({
       )}
       <div className={`workspace view-${view}`}>
         <div className="topbar">
-          <div className="breadcrumb">
-            <Link href="/">TRUST RADAR</Link>
-            <span>/</span>
-            <strong>{t(current.ko, current.en)}</strong>
-          </div>
           <div className="global-search">
             <Search size={15} />
             <input
@@ -321,32 +252,18 @@ export function Shell({
         className="mobile-bottom-nav"
         aria-label={t("모바일 빠른 이동", "Mobile quick navigation")}
       >
-        {[
-          "overview",
-          "opportunities",
-          "competitors",
-          "documents",
-          "reports",
-        ].map((id) => {
-          const n = navigation.find((item) => item.id === id)!;
-          const active = id === view;
-          const mobileLabel: Record<string, string> = {
-            overview: t("홈", "Home"),
-            opportunities: t("사업기회", "Grants"),
-            competitors: t("기업분석", "Peers"),
-            documents: t("자료실", "Library"),
-            reports: t("보고서", "Reports"),
-          };
+        {sidebarGroups.map((g) => {
+          const active = activeGroup?.id === g.id;
           return (
             <Link
-              key={id}
-              href={id === "overview" ? "/" : `/${id}`}
+              key={g.id}
+              href={g.href}
               className={active ? "active" : ""}
-              aria-label={`${t("빠른 이동:", "Quick:")} ${mobileLabel[id]}`}
+              aria-label={`${t("빠른 이동:", "Quick:")} ${t(g.ko, g.en)}`}
               aria-current={active ? "page" : undefined}
             >
-              <n.icon size={17} />
-              <span>{mobileLabel[id]}</span>
+              <g.icon size={17} />
+              <span>{t(g.ko, g.en)}</span>
             </Link>
           );
         })}

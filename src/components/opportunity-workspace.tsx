@@ -7,8 +7,6 @@ import {
   Bookmark,
   ArrowUpRight,
   BriefcaseBusiness,
-  SlidersHorizontal,
-  Building2,
   CalendarDays,
   LayoutGrid,
   Search,
@@ -28,54 +26,45 @@ import { Button } from "./ui/button";
 import { OpportunityCalendar } from "./opportunity-calendar";
 import { koreanDayKey } from "@/lib/opportunity-calendar";
 import { isDomesticExhibition } from "@/lib/exhibitions";
-import { stageNames } from "@/lib/navigation";
 export function OpportunityWorkspace({
   state,
   search,
   now,
   onSelect,
   onSave,
-  action,
   canWrite,
-  canAdmin,
 }: {
   state: Workspace;
   search: string;
   now: number;
   onSelect: (id: string) => void;
   onSave: (r: Intelligence) => void;
-  action: (v: Record<string, unknown>) => void;
+  action?: (v: Record<string, unknown>) => void;
   canWrite: boolean;
-  canAdmin: boolean;
+  canAdmin?: boolean;
 }) {
   const { t, lang } = useLocale();
   const params = useSearchParams();
-  const [tab, setTab] = useState("opportunities");
+  const [tab, setTab] = useState("open");
   const [kind, setKind] = useState(
     params.get("kind") === "exhibition" ? "exhibition" : "all",
   );
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState("active");
   const [view, setView] = useState<"calendar" | "cards">("calendar");
   const [page, setPage] = useState(0);
-  const [edit, setEdit] = useState(false);
   const [draftQuery, setDraftQuery] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("deadline");
   const [savedOnly, setSavedOnly] = useState(false);
   const [hideExhibitions, setHideExhibitions] = useState(false);
-  const [fitOnly, setFitOnly] = useState(false);
   const profile = state.settings.businessProfile;
   const today = koreanDayKey(now);
   const allRelevant = uniqueOpportunityRecords(
     state.records.filter(relevantOpportunity),
   );
-  const pipelineRows = allRelevant
-    .filter((r) => r.stage !== "inbox" && r.stage !== "closed")
-    .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
-  const closedRows = allRelevant
-    .filter((r) => r.stage === "closed")
-    .sort((a, b) => b.collectedAt.localeCompare(a.collectedAt));
-  const applicationRows = tab === "closed" ? closedRows : pipelineRows;
+  // An application window that has passed is closed. There is no field for "we applied or not",
+  // so closing is decided only by the deadline date.
+  const statusFilter = tab === "closed" ? "closed" : status;
   const rows = allRelevant
     .filter(
       (r) =>
@@ -87,27 +76,22 @@ export function OpportunityWorkspace({
           .includes(query.toLowerCase()) &&
         (!savedOnly || r.saved) &&
         (!hideExhibitions || !isDomesticExhibition(r)) &&
-        (!fitOnly ||
-          !applicationReview(r, profile, now).some((note) =>
-            /초과 가능|중복수혜 제한 확인/.test(note),
-          )) &&
         (kind === "all" ||
           opportunityKind(r) === kind ||
           (kind === "office" && /입주|큐브|창공/.test(r.title))) &&
-        (status === "all" ||
-          (status === "active"
+        (statusFilter === "all" ||
+          (statusFilter === "active"
             ? opportunityStatus(r, now) !== "closed"
-            : opportunityStatus(r, now) === status)),
+            : opportunityStatus(r, now) === statusFilter)),
     )
-    .sort(
-      (a, b) =>
-        Number(opportunityStatus(a, now) === "closed") -
-          Number(opportunityStatus(b, now) === "closed") ||
-        (sort === "deadline"
+    .sort((a, b) =>
+      tab === "closed"
+        ? (b.deadline ?? "").localeCompare(a.deadline ?? "")
+        : sort === "deadline"
           ? (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999")
           : (b.publishedAt ?? b.collectedAt).localeCompare(
               a.publishedAt ?? a.collectedAt,
-            )),
+            ),
     );
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 9) - 1));
   return (
@@ -118,159 +102,28 @@ export function OpportunityWorkspace({
         aria-label={t("사업 기회 구분", "Opportunity sections")}
       >
         {[
-          ["opportunities", "국내 사업 공고", "Korean opportunities"],
-          ["pipeline", "진행 중인 지원", "Active applications"],
-          ["closed", "종료된 지원", "Closed applications"],
-          ["directory", "지원기관·프로그램", "Institutions & programs"],
-          ["upcoming", "다음 모집·결과 추적", "Upcoming & results"],
+          ["open", "모집 중", "Open"],
+          ["closed", "종료", "Closed"],
+          ["reference", "기관·다음 모집", "Institutions & next rounds"],
         ].map(([id, ko, en]) => (
           <button
             role="tab"
             aria-selected={tab === id}
             key={id}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              setTab(id);
+              setPage(0);
+            }}
           >
             {t(ko, en)}
-            {id === "pipeline" && pipelineRows.length > 0 && (
-              <span>{pipelineRows.length}</span>
-            )}
-            {id === "closed" && closedRows.length > 0 && (
-              <span>{closedRows.length}</span>
-            )}
           </button>
         ))}
       </div>
-      <section className="business-profile-strip">
-        <Building2 size={18} />
-        <div>
-          <strong>{profile?.name ?? "SYINNOVATION"}</strong>
-          <span>
-            {profile
-              ? `${t("개업", "Business start")} ${profile.startedAt} · ${profile.region} · ${profile.officeSupport || t("입주 지원 미등록", "Office support unspecified")}`
-              : t(
-                  "지원 검토를 위한 회사 정보",
-                  "Company profile for application review",
-                )}
-          </span>
-        </div>
-        <Button size="sm" disabled={!canAdmin} onClick={() => setEdit(!edit)}>
-          <SlidersHorizontal size={13} />
-          {t("회사 조건", "Company profile")}
-        </Button>
-      </section>
-      {edit && (
-        <form
-          className="business-profile-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            action({
-              action: "business-profile",
-              ...Object.fromEntries(f.entries()),
-            });
-            setEdit(false);
-          }}
-        >
-          {[
-            ["name", "회사명", "Company name"],
-            ["startedAt", "개업일", "Business start date"],
-            ["region", "소재지", "Location"],
-            ["officeSupport", "현재 입주 지원", "Current office support"],
-            ["certificates", "확인서·인증", "Certificates"],
-            ["investmentStage", "투자 단계", "Investment stage"],
-          ].map(([id, ko, en]) => (
-            <label key={id}>
-              {t(ko, en)}
-              <input
-                type={id === "startedAt" ? "date" : "text"}
-                name={id}
-                required={["name", "startedAt"].includes(id)}
-                defaultValue={profile?.[id as keyof typeof profile] ?? ""}
-              />
-            </label>
-          ))}
-          <Button type="submit" variant="default">
-            {t("조건 저장", "Save profile")}
-          </Button>
-        </form>
-      )}
-      {tab === "pipeline" || tab === "closed" ? (
-        <div className="opportunity-pipeline">
-          {applicationRows.length ? (
-            applicationRows.map((r) => {
-              const checklistDone =
-                r.checklist?.filter((c) => c.done).length ?? 0;
-              const checklistTotal = r.checklist?.length ?? 0;
-              return (
-                <article className="pipeline-row-card" key={r.id}>
-                  <div className="pipeline-row-meta">
-                    <span className={`briefing-stage ${r.stage}`}>
-                      {t(...stageNames[r.stage])}
-                    </span>
-                    {r.deadline && (
-                      <span className="program-period">
-                        {formatDate(r.deadline, lang)}
-                      </span>
-                    )}
-                    {r.owner && <small>{r.owner}</small>}
-                    {checklistTotal > 0 && (
-                      <small>
-                        {t("서류", "Docs")} {checklistDone}/{checklistTotal}
-                      </small>
-                    )}
-                  </div>
-                  <button
-                    className="record-title"
-                    onClick={() => onSelect(r.id)}
-                  >
-                    <h3>{r.title}</h3>
-                  </button>
-                  <p className="program-agency">{r.agency}</p>
-                  {r.notes && (
-                    <p className="pipeline-note">
-                      {r.notes.split("\n").at(-1)}
-                    </p>
-                  )}
-                  <div className="pipeline-row-actions">
-                    {r.stage !== "closed" && (
-                      <Link
-                        href={`/decks?opportunity=${encodeURIComponent(r.id)}`}
-                      >
-                        {t("제출자료 준비", "Prepare pitch materials")}
-                      </Link>
-                    )}
-                    <button onClick={() => onSelect(r.id)}>
-                      {t("상세·체크리스트", "Details & checklist")}
-                      <ArrowUpRight size={13} />
-                    </button>
-                  </div>
-                </article>
-              );
-            })
-          ) : (
-            <div className="empty-state">
-              <BriefcaseBusiness size={24} />
-              <h3>
-                {t(
-                  tab === "closed"
-                    ? "종료된 지원 이력이 없습니다"
-                    : "검토 중이거나 지원 준비 중인 공고가 없습니다",
-                  tab === "closed"
-                    ? "No closed applications"
-                    : "No applications in review or preparation",
-                )}
-              </h3>
-              <p>
-                {t(
-                  "공고 상세에서 진행 상태를 변경하면 이곳에 모여 관리됩니다.",
-                  "Update an opportunity stage in its detail view to track it here.",
-                )}
-              </p>
-            </div>
-          )}
-        </div>
-      ) : tab === "upcoming" ? (
+      {tab === "reference" ? (
         <>
+          <h2 className="reference-heading">
+            {t("다음 모집·결과 추적", "Upcoming rounds & results")}
+          </h2>
           <p className="library-note">
             {t(
               "확정 공고와 다음 회차 확인 대상을 구분합니다. 모집일 미확인은 접수 중인 공고 수에 포함하지 않습니다.",
@@ -290,9 +143,10 @@ export function OpportunityWorkspace({
               </article>
             ))}
           </div>
-        </>
-      ) : tab === "directory" ? (
-        <div className="program-directory">
+          <h2 className="reference-heading">
+            {t("지원기관·프로그램", "Institutions & programs")}
+          </h2>
+          <div className="program-directory">
           {programDirectory.map((p) => {
             const source =
               "sourceId" in p
@@ -332,7 +186,8 @@ export function OpportunityWorkspace({
               </article>
             );
           })}
-        </div>
+          </div>
+        </>
       ) : (
         <>
           <section
@@ -387,6 +242,15 @@ export function OpportunityWorkspace({
               ))}
             </div>
             <div className="library-toolbar">
+              {tab === "closed" ? (
+                <p className="closed-note">
+                  {t(
+                    "신청 기간이 지난 공고입니다. 지원 여부는 기록하지 않고 마감일로만 구분합니다.",
+                    "Programs whose application period has passed. Closing is decided by the deadline date only.",
+                  )}
+                </p>
+              ) : (
+              <>
               <div
                 className="opportunity-view-switch"
                 role="group"
@@ -422,8 +286,6 @@ export function OpportunityWorkspace({
                 <option value="unknown">
                   {t("기간 확인 필요", "Period unverified")}
                 </option>
-                <option value="closed">{t("마감 공고", "Closed")}</option>
-                <option value="all">{t("전체 공고", "All programs")}</option>
               </select>
               <select
                 aria-label={t("사업 정렬", "Program sort")}
@@ -440,6 +302,8 @@ export function OpportunityWorkspace({
                   {t("최신 발행순", "Recently published")}
                 </option>
               </select>
+              </>
+              )}
               <label className="saved-program-filter">
                 <input
                   type="checkbox"
@@ -452,17 +316,6 @@ export function OpportunityWorkspace({
                   }}
                 />
                 {t("박람회 제외", "Hide exhibitions")}
-              </label>
-              <label className="saved-program-filter">
-                <input
-                  type="checkbox"
-                  checked={fitOnly}
-                  onChange={(e) => {
-                    setFitOnly(e.target.checked);
-                    setPage(0);
-                  }}
-                />
-                {t("조건 주의 제외", "Exclude flagged")}
               </label>
               <label className="saved-program-filter">
                 <input
@@ -481,11 +334,10 @@ export function OpportunityWorkspace({
                   setQuery("");
                   setDraftQuery("");
                   setKind("all");
-                  setStatus("all");
+                  setStatus("active");
                   setSort("deadline");
                   setSavedOnly(false);
                   setHideExhibitions(false);
-                  setFitOnly(false);
                   setPage(0);
                 }}
               >
@@ -496,7 +348,7 @@ export function OpportunityWorkspace({
               </span>
             </div>
           </section>
-          {view === "calendar" ? (
+          {view === "calendar" && tab !== "closed" ? (
             <OpportunityCalendar records={rows} now={now} onSelect={onSelect} />
           ) : (
             <>

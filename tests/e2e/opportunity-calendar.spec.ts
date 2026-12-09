@@ -32,7 +32,7 @@ test("opportunities show a named calendar, selected-day evidence, month navigati
   await page.getByRole("button", { name: "카드", exact: true }).click();
   await expect(page.locator(".program-card").first()).toBeVisible();
   await page
-    .getByRole("tab", { name: "지원기관·프로그램", exact: true })
+    .getByRole("tab", { name: "기관·다음 모집", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "KDB NextONE", exact: true }),
@@ -146,10 +146,10 @@ test("reference layout keeps local search, saved filters and mobile navigation u
   await page.getByRole("button", { name: "메뉴 열기", exact: true }).click();
   await page
     .getByRole("dialog", { name: "모바일 메뉴" })
-    .getByRole("link", { name: "경쟁사", exact: true })
+    .getByRole("link", { name: "시장·경쟁", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "경쟁사", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "시장·경쟁", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -157,7 +157,7 @@ test("reference layout keeps local search, saved filters and mobile navigation u
     ),
   ).toBe(true);
 });
-test("opportunity detail stage chips, checklist and pipeline tab persist", async ({
+test("opportunity detail stage chips and checklist persist, closed tab is date-based", async ({
   page,
 }) => {
   await page.goto("/opportunities");
@@ -178,35 +178,7 @@ test("opportunity detail stage chips, checklist and pipeline tab persist", async
     .check();
   await dialog.getByRole("button", { name: "닫기", exact: true }).click();
   await page.reload();
-  await page.getByRole("tab", { name: /진행 중인 지원/ }).click();
-  await expect(page.locator(".pipeline-row-card").first()).toContainText(
-    "서류 1/4",
-  );
-  const title = await page
-    .locator(".pipeline-row-card .record-title")
-    .first()
-    .innerText();
-  await page.locator(".pipeline-row-card .record-title").first().click();
-  await page
-    .getByRole("dialog")
-    .getByRole("group", { name: "빠른 상태 변경" })
-    .getByRole("button", { name: "종료", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "닫기", exact: true })
-    .click();
-  await expect(
-    page.locator(".pipeline-row-card").filter({ hasText: title }),
-  ).toHaveCount(0);
-  await page.getByRole("tab", { name: /종료된 지원/ }).click();
-  await expect(
-    page.locator(".pipeline-row-card").filter({ hasText: title }),
-  ).toBeVisible();
-  await expect(
-    page
-      .locator(".pipeline-row-card")
-      .filter({ hasText: title })
-      .getByRole("link", { name: "제출자료 준비" }),
-  ).toHaveCount(0);
+  // There is no "applied" input: the 종료 tab is decided by the deadline date only.
+  await page.getByRole("tab", { name: "종료", exact: true }).click();
+  await expect(page.locator(".closed-note")).toContainText("마감일로만 구분");
 });

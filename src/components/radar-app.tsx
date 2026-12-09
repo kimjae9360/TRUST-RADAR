@@ -4,26 +4,23 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   RefreshCw,
-  Download,
-  ArrowUpRight,
-  Clock3,
-  Database,
   ChevronRight,
-  ShieldCheck,
   Loader2,
 } from "lucide-react";
 import type { Workspace } from "@/lib/domain";
-import { formatDate, relevantRecord } from "@/lib/domain";
-import { navigation } from "@/lib/navigation";
+import { relevantRecord } from "@/lib/domain";
+import { navigation, groupOf, sectionTabs } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { AccessGate } from "./access-gate";
 import { Shell } from "./shell";
+import { SectionTabs } from "./section-tabs";
 import { InstitutionsView } from "./institutions-view";
 import { HomeWorkspace as OverviewDashboard } from "./home-workspace";
 import { DocumentLibrary } from "./document-library";
 import { IRDeckWorkspace } from "./ir-deck-workspace";
 import { OpportunityWorkspace } from "./opportunity-workspace";
 import { ReportsWorkspace } from "./reports-workspace";
+import { CertificationWorkspace } from "./certification-workspace";
 import {
   domesticSecurityNews,
   relatedCompanies,
@@ -87,9 +84,8 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [companyTab, setCompanyTab] = useState(
-    view === "competitors" ? "profiles" : "updates",
+    view === "competitors" ? "profiles" : view === "companies" ? "companies" : "updates",
   );
-  const [overviewTab, setOverviewTab] = useState("summary");
   const [notice, setNotice] = useState("");
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -214,7 +210,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             r.title + " " + r.summary,
           )),
     );
-  if (view === "competitors")
+  if (view === "competitors" || view === "companies")
     records = records.filter(
       (r) =>
         (r.category === "competitor" ||
@@ -234,31 +230,18 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const current = navigation.find((n) => n.id === view) ?? navigation[0];
   const detail = state.records.find((r) => r.id === selected);
   const pending = collect.isPending || mutate.isPending;
-  const managed = [
-    "research",
-    "manage",
-    "institutions",
-    "sources",
-    "documents",
-    "reports",
-    "notifications",
-    "settings",
-  ].includes(view);
+  const group = groupOf(view);
+  const pageTitle =
+    group && sectionTabs[group.id]
+      ? t(group.ko, group.en)
+      : t(current.ko, current.en);
+  const overviewTab = search ? "all" : "summary";
   const activeSources = state.sources.filter(
     (s) => s.enabled && s.connector !== "none" && s.configured !== false,
   );
   const heartbeat =
     state.lastSchedulerAt &&
     now - Date.parse(state.lastSchedulerAt) < 12 * 60000;
-  const due = state.records
-    .filter(
-      (r) =>
-        r.saved &&
-        r.deadline &&
-        Date.parse(r.deadline) > now &&
-        Date.parse(r.deadline) - now < 7 * 86400000,
-    )
-    .sort((a, b) => Date.parse(a.deadline!) - Date.parse(b.deadline!));
   const lastDataUpdate = state.publishedAt ?? state.lastSchedulerAt;
   async function refreshView() {
     try {
@@ -314,24 +297,13 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       publicMode={mode === "public"}
       view={view}
       search={search}
-      setSearch={(value) => {
-        setSearch(value);
-        if (view === "overview" && value) setOverviewTab("all");
-      }}
-      local={local}
-      unread={state.notifications.filter((n) => !n.read).length}
+      setSearch={setSearch}
     >
       <div className="page-heading">
         <div>
-          <h1>{t(current.ko, current.en)}</h1>
+          <h1>{pageTitle}</h1>
         </div>
         <div className="heading-actions">
-          {!managed && view !== "decks" && (
-            <Button onClick={exportCsv}>
-              <Download size={14} />
-              {t("내보내기", "Export")}
-            </Button>
-          )}
           {[
             "overview",
             "sources",
@@ -364,7 +336,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
                 </span>
               )}
               <Button
-                variant="default"
                 disabled={pending || query.isFetching}
                 title={t(
                   "자동 수집한 최신 자료를 다시 불러옵니다. 실제 수집은 PC 수집기에서 실행됩니다.",
@@ -413,12 +384,27 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           </button>
         </div>
       )}
+      <SectionTabs view={view} />
       {view === "competitors" && (
         <div className="view-tabs company-tabs">
           {[
             ["profiles", t("기업 정보", "Company profiles")],
             ["updates", t("수집된 동향", "Collected updates")],
-            ["companies", t("기업 관리", "Manage companies")],
+          ].map(([id, n]) => (
+            <button
+              key={id}
+              className={companyTab === id ? "selected" : ""}
+              onClick={() => setCompanyTab(id)}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === "companies" && (
+        <div className="view-tabs company-tabs">
+          {[
+            ["companies", t("추적 기업", "Tracked companies")],
             ["candidates", t("신생 업체 후보", "Emerging company candidates")],
           ].map(([id, n]) => (
             <button
@@ -432,31 +418,21 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           ))}
         </div>
       )}
-      {view === "overview" && (
-        <div className="dashboard-mode">
-          <button
-            className={overviewTab === "summary" ? "selected" : ""}
-            onClick={() => setOverviewTab("summary")}
-          >
-            {t("대시보드", "Dashboard")}
-          </button>
-          <button
-            className={overviewTab === "all" ? "selected" : ""}
-            onClick={() => setOverviewTab("all")}
-          >
-            {t("정보 검색", "Search intelligence")}
-          </button>
-        </div>
-      )}
       {view === "overview" && overviewTab === "summary" ? (
         <OverviewDashboard
           state={state}
           onSelect={setSelected}
           now={now || query.dataUpdatedAt}
-          onShowAll={() => setOverviewTab("all")}
         />
       ) : ["research", "manage"].includes(view) ? (
-        <HubView view={view} />
+        <HubView
+          view={view}
+          mode={mode}
+          local={local}
+          lastDataUpdate={lastDataUpdate}
+          heartbeat={!!heartbeat}
+          sourceCount={activeSources.length}
+        />
       ) : view === "sources" ? (
         <SourcesView
           state={state}
@@ -504,6 +480,13 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             canAdmin={canAdmin}
           />
         </Suspense>
+      ) : view === "certifications" ? (
+        <CertificationWorkspace
+          state={state}
+          search={search}
+          action={action}
+          canAdmin={canAdmin}
+        />
       ) : view === "reports" ? (
         <ReportsWorkspace
           state={state}
@@ -525,6 +508,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           action={action}
           canAdmin={canAdmin}
           email={actor.email}
+          onExport={exportCsv}
         />
       ) : view === "competitors" && companyTab === "profiles" ? (
         <Suspense fallback={null}>
@@ -536,7 +520,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             canAdmin={canAdmin}
           />
         </Suspense>
-      ) : view === "competitors" && companyTab === "companies" ? (
+      ) : view === "companies" && companyTab === "companies" ? (
         <CompaniesView
           companies={state.companies}
           action={action}
@@ -550,6 +534,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           "news",
           "opportunities",
           "competitors",
+          "companies",
           "investment",
           "policy",
           "technology",
@@ -582,103 +567,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             view={view}
             canWrite={canWrite}
           />
-          {view === "overview" && (
-            <aside className="research-rail">
-              <section>
-                <div className="rail-heading">
-                  <h2>
-                    <Clock3 size={15} />
-                    {t("관심 사업 마감", "Saved deadlines")}
-                  </h2>
-                  <Link
-                    href="/pipeline"
-                    aria-label={t("지원 현황 열기", "Open pipeline")}
-                  >
-                    <ArrowUpRight size={14} />
-                  </Link>
-                </div>
-                {due.length ? (
-                  due.slice(0, 5).map((r) => (
-                    <button
-                      className="deadline-item"
-                      key={r.id}
-                      onClick={() => setSelected(r.id)}
-                    >
-                      <strong>{r.title}</strong>
-                      <span>{formatDate(r.deadline, lang)}</span>
-                    </button>
-                  ))
-                ) : (
-                  <p className="rail-empty">
-                    {t(
-                      "7일 이내 마감하는 관심 사업이 없습니다.",
-                      "No saved opportunities close in the next 7 days.",
-                    )}
-                  </p>
-                )}
-              </section>
-              <section>
-                <div className="rail-heading">
-                  <h2>
-                    <Database size={15} />
-                    {t("수집 현황", "Source health")}
-                  </h2>
-                  <Link
-                    href="/sources"
-                    aria-label={t("모든 소스 열기", "View all sources")}
-                  >
-                    <ArrowUpRight size={14} />
-                  </Link>
-                </div>
-                {activeSources.map((s) => (
-                  <div className="rail-source" key={s.id}>
-                    <span
-                      className={`health-dot ${s.error ? "error" : s.lastSuccess ? "success" : ""}`}
-                    />
-                    <span>
-                      <strong>{s.name}</strong>
-                      <small>
-                        {s.error
-                          ? t("수집 실패", "Collection failed")
-                          : s.lastSuccess
-                            ? formatDate(s.lastSuccess, lang)
-                            : t("수집 대기", "Awaiting collection")}
-                      </small>
-                    </span>
-                    <span>
-                      {s.intervalMinutes}
-                      {t("분", "m")}
-                    </span>
-                  </div>
-                ))}
-                <Link href="/sources" className="rail-footer">
-                  {state.sources.filter((s) => s.connector === "none").length}
-                  {t("개 소스 연결 대기", " sources pending")}
-                  <ChevronRight size={13} />
-                </Link>
-              </section>
-              <section>
-                <div className="rail-heading">
-                  <h2>
-                    <ShieldCheck size={15} />
-                    {t("업무 바로가기", "Workspace")}
-                  </h2>
-                </div>
-                <Link className="quick-link" href="/opportunities">
-                  {t("지원 · 입주 기회 찾기", "Find grants & office programs")}
-                  <ArrowUpRight size={13} />
-                </Link>
-                <Link className="quick-link" href="/competitors">
-                  {t("경쟁사 추적 목록", "Competitor watchlist")}
-                  <ArrowUpRight size={13} />
-                </Link>
-                <Link className="quick-link" href="/documents">
-                  {t("IR · 제품 자료 보기", "IR & product documents")}
-                  <ArrowUpRight size={13} />
-                </Link>
-              </section>
-            </aside>
-          )}
         </div>
       )}
       {detail && (
@@ -693,36 +581,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           canWrite={canWrite}
         />
       )}
-      <footer className="workspace-footer">
-        <span>
-          <LockIcon />
-          {local
-            ? t(
-                "로컬 환경 · 기기 내 저장",
-                "Local environment · stored on this device",
-              )
-            : mode === "public"
-              ? t(
-                  view === "decks" && query.data.permissions?.irWrite
-                    ? "IR 덱 작업 가능 · 공개 접속"
-                    : "공개 열람 · 수정은 관리 PC에서",
-                  view === "decks" && query.data.permissions?.irWrite
-                    ? "IR editing enabled · public access"
-                    : "Public reading · editing on management PC",
-                )
-              : t(
-                  "비공개 · 승인된 사용자 전용",
-                  "Private · approved users only",
-                )}
-        </span>
-        <span>
-          {t("화면 자동 갱신 30초", "UI refresh every 30 seconds")}
-          {query.isFetching && <Loader2 size={11} className="spin" />}
-        </span>
-      </footer>
     </Shell>
   );
-}
-function LockIcon() {
-  return <ShieldCheck size={12} />;
 }

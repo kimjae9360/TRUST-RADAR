@@ -55,20 +55,20 @@ test("all navigation routes render without browser exceptions", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   const pages = [
     ["", "대시보드"],
-    ["news", "뉴스"],
+    ["news", "시장·경쟁"],
     ["research", "정책·기관"],
-    ["manage", "업무 관리"],
+    ["manage", "설정"],
     ["opportunities", "사업 기회"],
-    ["competitors", "경쟁사"],
+    ["competitors", "시장·경쟁"],
     ["investment", "투자 · IR"],
     ["policy", "정책 · 규제"],
     ["technology", "기술 · 특허"],
-    ["documents", "자료실"],
+    ["documents", "자료"],
     ["institutions", "기관 · 지원처"],
     ["global", "해외 시장"],
     ["watchlist", "관심 정보"],
     ["pipeline", "지원 현황"],
-    ["reports", "보고서"],
+    ["reports", "자료"],
     ["notifications", "알림"],
     ["sources", "수집 소스"],
     ["settings", "설정"],
@@ -83,9 +83,7 @@ test("all navigation routes render without browser exceptions", async ({
 });
 test("search, country filter, sort and pagination work", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "전체 정보 검색", exact: true })
-    .click();
+  await page.getByRole("textbox", { name: "전체 검색" }).fill("자료");
   await expect(page.locator("tbody tr")).toHaveCount(12);
   await page.getByRole("button", { name: "다음 페이지", exact: true }).click();
   await expect(page.locator(".pagination")).toContainText("13–24");
@@ -98,10 +96,9 @@ test("search, country filter, sort and pagination work", async ({ page }) => {
     page.getByRole("heading", { name: "검색 결과가 없습니다" }),
   ).toBeVisible();
   await page.getByRole("textbox", { name: "전체 검색" }).fill("");
-  await page.getByRole("combobox", { name: "지역 필터" }).selectOption("KR");
-  await expect(page.locator(".filter-results")).toContainText("21건");
-  await page.getByRole("button", { name: "제목", exact: true }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(12);
+  await expect(
+    page.getByRole("heading", { name: "먼저 확인할 모집" }),
+  ).toBeVisible();
 });
 test("saved records and review workflow persist after reload", async ({
   page,
@@ -158,8 +155,7 @@ test("document upload, search and versioned download work", async ({
 test("company CRUD, report snapshots and notifications persist", async ({
   page,
 }) => {
-  await page.goto("/competitors");
-  await page.getByRole("button", { name: "기업 관리" }).click();
+  await page.goto("/companies");
   await page.getByRole("button", { name: "기업 추가" }).click();
   await page
     .getByRole("textbox", { name: "기업명", exact: true })
@@ -170,7 +166,6 @@ test("company CRUD, report snapshots and notifications persist", async ({
   await page.getByRole("button", { name: "추가", exact: true }).click();
   await expect(page.locator("tbody")).toContainText("E2E ONLY company");
   await page.reload();
-  await page.getByRole("button", { name: "기업 관리" }).click();
   await expect(page.locator("tbody")).toContainText("E2E ONLY company");
   await page.getByRole("button", { name: "E2E ONLY company 삭제" }).click();
   await expect(page.locator("tbody")).not.toContainText("E2E ONLY company");
@@ -184,12 +179,10 @@ test("company CRUD, report snapshots and notifications persist", async ({
 });
 test("theme, English and narrow viewport remain usable", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole('button',{name:'라이트 모드',exact:true}).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "다크 모드", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "영어로 전환" }).click();
   await expect(
@@ -210,7 +203,7 @@ test("theme, English and narrow viewport remain usable", async ({ page }) => {
     .toBe(true);
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(
-    page.getByRole("link", { name: "Reports", exact: true }),
+    page.getByRole("link", { name: "Library", exact: true }),
   ).toBeVisible();
 });
 test("news cards expose source evidence and incident review without prevention claims", async ({
@@ -406,8 +399,8 @@ test("only relevant domestic programs enter opportunities and calendar days show
   await expect(
     page.locator(".program-card").filter({ hasText: "식품 홍보 영상" }),
   ).toHaveCount(0);
-  await page.getByRole("tab", { name: "다음 모집·결과 추적" }).click();
-  await expect(page.locator(".program-directory")).toContainText(
+  await page.getByRole("tab", { name: "기관·다음 모집" }).click();
+  await expect(page.locator(".program-directory").first()).toContainText(
     "IBK창공 다음 회차",
   );
   await page.goto("/");

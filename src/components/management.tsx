@@ -993,16 +993,79 @@ export function SettingsView({
   action,
   canAdmin,
   email,
+  onExport,
 }: {
   state: Workspace;
   local: boolean;
   action: Action;
   canAdmin: boolean;
   email: string;
+  onExport?: () => void;
 }) {
   const { t } = useLocale();
   return (
     <div className="settings-content">
+      <section>
+        <h2>{t("회사 조건", "Company profile")}</h2>
+        <p className="settings-note">
+          {t(
+            "사업 기회의 '확인할 조건' 안내(개업 연차, 소재지, 입주 지원, 인증 보유, 투자 단계)에 쓰입니다.",
+            "Used for the eligibility notes shown on each program (years in business, location, office support, certificates, investment stage).",
+          )}
+        </p>
+        <form
+          className="business-profile-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            action({
+              action: "business-profile",
+              ...Object.fromEntries(f.entries()),
+            });
+          }}
+        >
+          {[
+            ["name", "회사명", "Company name"],
+            ["startedAt", "개업일", "Business start date"],
+            ["region", "소재지", "Location"],
+            ["officeSupport", "현재 입주 지원", "Current office support"],
+            ["certificates", "확인서·인증", "Certificates"],
+            ["investmentStage", "투자 단계", "Investment stage"],
+          ].map(([id, ko, en]) => (
+            <label key={id}>
+              {t(ko, en)}
+              <input
+                type={id === "startedAt" ? "date" : "text"}
+                name={id}
+                required={["name", "startedAt"].includes(id)}
+                disabled={!canAdmin}
+                defaultValue={
+                  state.settings.businessProfile?.[
+                    id as keyof NonNullable<typeof state.settings.businessProfile>
+                  ] ?? ""
+                }
+              />
+            </label>
+          ))}
+          <Button type="submit" variant="default" disabled={!canAdmin}>
+            {t("조건 저장", "Save profile")}
+          </Button>
+        </form>
+      </section>
+      {onExport && (
+        <section>
+          <h2>{t("자료 내보내기", "Export data")}</h2>
+          <p className="settings-note">
+            {t(
+              "수집된 모든 공고·뉴스·자료 목록을 CSV 파일로 내려받습니다.",
+              "Download every collected program, news item and document as a CSV file.",
+            )}
+          </p>
+          <Button onClick={onExport}>
+            {t("CSV로 내보내기", "Export CSV")}
+          </Button>
+        </section>
+      )}
       <section>
         <h2>{t("워크스페이스", "Workspace")}</h2>
         <dl className="metadata">

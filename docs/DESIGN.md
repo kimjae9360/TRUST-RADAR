@@ -55,3 +55,8 @@ See `OPPORTUNITY-CALENDAR.md`. Opportunities default to a named monthly calendar
 ## 2026-12-04 국내 행사·경쟁사 기사·가독성 보완
 
 `EVENTS-NEWS-2026-12-04.md`에 연결 범위와 한계를 기록했습니다. 사업 기회에 박람회·행사 분류와 박람회 제외 옵션을 함께 제공하며 대시보드에는 확인된 다음 행사를 표시합니다. 회사명·별칭의 국내 기사 검색 RSS와 네이버·구글 검색 링크를 기업 분석에 연결합니다. 본문·표·필터·날짜 등의 작은 글자는 대부분 2px, 15px 본문은 1px 확대하고 줄바꿈·모바일·테마를 다시 확인합니다.
+
+## 2026-12-09 restructure (supersedes the six-menu and forest-green scope above)
+
+Five sidebar entries: 홈, 사업 기회, 시장·경쟁, 자료, 설정. Sibling screens share one entry and switch with section tabs under the page title. Settings is a hub for collection sources, company management, notifications, saved items, public-procurement guides, company profile and export. Default theme is light with the SY brand skin (night navy nav #0e1a2b, orange #f6882a, ink #191f28, Pretendard); the rules live in `src/app/ui-refresh.css`, loaded last. Opportunities have three tabs: 모집 중, 종료 (deadline passed), 기관·다음 모집.
+

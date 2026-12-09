@@ -31,6 +31,7 @@ export function mergeCollectedBase(
     "reports",
     "irDecks",
     "notifications",
+    "certificationPlans",
   ]) {
     const incoming = input[key];
     if (!Array.isArray(incoming)) continue;
@@ -45,6 +46,11 @@ export function mergeCollectedBase(
         rows[index] = { ...value, watching: rows[index].watching };
       else if (key === "notifications")
         rows[index] = { ...value, read: rows[index].read };
+      else if (
+        key === "certificationPlans" &&
+        String(value.updatedAt) > String(rows[index].updatedAt)
+      )
+        rows[index] = value;
       else if (key === "reports") {
         const existing = rows[index];
         const noteSource =

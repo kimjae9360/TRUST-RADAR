@@ -65,7 +65,6 @@ export function DocumentLibrary({
   );
   return (
     <div className="library-workspace">
-      <div className="library-hub-nav"><Link href="/documents" aria-current="page">{t('공개·사내 자료','Document library')}</Link><Link href="/decks">{t('사내 IR 덱','Internal IR decks')}</Link></div>
       <div
         className="workspace-section-nav"
         role="tablist"
