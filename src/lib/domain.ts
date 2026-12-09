@@ -190,6 +190,9 @@ export type Workspace = {
     body: string;
     recordIds: string[];
     kind?: "daily" | "manual";
+    topic?: "intelligence" | "marketing" | "growth";
+    executionNotes?: string;
+    executionNotesUpdatedAt?: string;
     date?: string;
     status?: "draft" | "reviewed";
     version?: number;

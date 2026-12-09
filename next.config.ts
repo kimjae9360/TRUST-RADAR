@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  // Keep review builds separate from the running PC collector's web app.
+  distDir:
+    process.env.RADAR_REVIEW_BUILD === "true" ? "data/review-build" : ".next",
   serverExternalPackages: ["node:sqlite"],
   async headers() {
     return [

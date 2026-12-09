@@ -180,7 +180,7 @@ test("company CRUD, report snapshots and notifications persist", async ({
     "일간 근거집계 초안",
   );
   await page.reload();
-  await expect(page.locator(".report-archive button")).toHaveCount(1);
+  await expect(page.locator(".report-archive .report-entry")).toHaveCount(1);
 });
 test("theme, English and narrow viewport remain usable", async ({ page }) => {
   await page.goto("/");

@@ -141,10 +141,16 @@ const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("daily-report") }),
   z.object({
     action: z.literal("report-publish"),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    date: z.string().refine(isCalendarDay),
+    topic: z.enum(["intelligence", "marketing", "growth"]).optional(),
     title: z.string().min(1).max(150),
     body: z.string().min(200).max(100000),
     recordIds: z.array(z.string()).max(300),
+  }),
+  z.object({
+    action: z.literal("report-note"),
+    id: z.string(),
+    notes: z.string().max(6000),
   }),
   z.object({
     action: z.literal("public-document-link"),
@@ -254,6 +260,7 @@ export async function POST(request: Request) {
         "product-evidence",
         "public-document-link",
         "research-register",
+        "report-note",
       ].includes(input.action) &&
       actor.role !== "admin"
     )
@@ -315,7 +322,9 @@ export async function POST(request: Request) {
           break;
         }
         case "report-publish": {
-          const id = "daily:" + input.date;
+          const topic = input.topic ?? "intelligence";
+          const id =
+            (topic === "intelligence" ? "daily" : topic) + ":" + input.date;
           const existing = state.reports.find((r) => r.id === id);
           const next = {
             id,
@@ -326,12 +335,20 @@ export async function POST(request: Request) {
               state.records.some((r) => r.id === id),
             ),
             kind: "daily" as const,
+            topic,
             date: input.date,
             status: "reviewed" as const,
             version: (existing?.version ?? 0) + 1,
           };
           if (existing) Object.assign(existing, next);
           else state.reports.unshift(next);
+          break;
+        }
+        case "report-note": {
+          const report = state.reports.find((r) => r.id === input.id);
+          if (!report) throw new ApiError(404, "보고서를 찾을 수 없습니다.");
+          report.executionNotes = input.notes;
+          report.executionNotesUpdatedAt = new Date().toISOString();
           break;
         }
         case "public-document-link": {

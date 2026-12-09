@@ -33,9 +33,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "data/review-build/types/**/*.ts",
+    "data/review-build/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules", ".venv", ".npm-cache"
+    "node_modules",
+    ".venv",
+    ".npm-cache"
   ]
 }

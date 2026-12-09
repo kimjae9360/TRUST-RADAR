@@ -45,8 +45,34 @@ export function mergeCollectedBase(
         rows[index] = { ...value, watching: rows[index].watching };
       else if (key === "notifications")
         rows[index] = { ...value, read: rows[index].read };
-      else if(key==='reports' && rows[index].status!=='reviewed')rows[index]=value;
-      else if (
+      else if (key === "reports") {
+        const existing = rows[index];
+        const noteSource =
+          value.executionNotes !== undefined &&
+          (existing.executionNotes === undefined ||
+            String(value.executionNotesUpdatedAt ?? "") >
+              String(existing.executionNotesUpdatedAt ?? ""))
+            ? value
+            : existing;
+        const feedback =
+          noteSource.executionNotes !== undefined
+            ? {
+                executionNotes: noteSource.executionNotes,
+                executionNotesUpdatedAt: noteSource.executionNotesUpdatedAt,
+              }
+            : {};
+        // Never replace an analysis with a draft or an older/same version.
+        if (
+          existing.status !== "reviewed" ||
+          (value.status === "reviewed" &&
+            Number(value.version ?? 0) > Number(existing.version ?? 0))
+        ) {
+          rows[index] = {
+            ...value,
+            ...feedback,
+          };
+        } else rows[index] = { ...existing, ...feedback };
+      } else if (
         key === "irDecks" &&
         String(value.updatedAt) > String(rows[index].updatedAt)
       )

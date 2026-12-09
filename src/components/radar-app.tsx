@@ -505,7 +505,12 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           />
         </Suspense>
       ) : view === "reports" ? (
-        <ReportsWorkspace state={state} action={action} canWrite={canWrite} />
+        <ReportsWorkspace
+          state={state}
+          action={action}
+          canWrite={canWrite}
+          canAdmin={canAdmin}
+        />
       ) : view === "notifications" ? (
         <NotificationsView
           state={state}
