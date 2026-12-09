@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, ExternalLink, Search } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import {
   certificationCategories,
   certificationGuides,
@@ -181,6 +181,7 @@ export function CertificationWorkspace({
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [view, setView] = useState<"guide" | "table">("guide");
   const guides = certificationGuides.filter((g) => {
     const text =
       `${g.name} ${g.issuer} ${g.summary} ${g.relevance} ${g.documents.map((d) => d.name).join(" ")}`.toLowerCase();
@@ -212,12 +213,32 @@ export function CertificationWorkspace({
     )
     .sort((a, b) => b.collectedAt.localeCompare(a.collectedAt))
     .slice(0, 6);
+  const scopeLabel = guide ? scopeNames[guide.scope] : null;
+  const categoryLabel = guide
+    ? certificationCategories.find(([id]) => id === guide.category)
+    : null;
+  const at = guide ? guides.findIndex((g) => g.id === guide.id) : -1;
+  const prev = at > 0 ? guides[at - 1] : null;
+  const next = at >= 0 && at < guides.length - 1 ? guides[at + 1] : null;
+  const jump = (id: string) =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const toc = [
+    ["gb-fit", "해당 여부", "Fit"],
+    ["gb-steps", "진행 순서", "Steps"],
+    ["gb-docs", "준비 서류", "Documents"],
+    ["gb-how", "신청·비용·기간", "Apply, cost, time"],
+    ["gb-notes", "유의사항", "Notes"],
+    ["gb-sources", "공식 자료", "Sources"],
+    ["gb-mine", "우리 준비 기록", "Our record"],
+  ] as const;
   return (
     <div className="cert-workspace">
       <p className="cert-intro">
         {t(
-          "GS·보안기능확인서·CC·CSAP·ISMS-P 등 보안·품질 인증과 조달 등록을 한곳에서 봅니다. 비용·기간은 공식 자료에 공표된 것만 적고, 공표되지 않은 항목은 기관 견적이 필요하다고 표시합니다.",
-          "Security, quality and procurement routes in one place. Fees and lead times are shown only where officially published.",
+          "GS·보안기능확인서·CC·CSAP·ISMS-P 등 보안·품질 인증과 조달 등록을 가이드북으로 봅니다. 비용·기간은 공식 자료에 공표된 것만 적고, 공표되지 않은 항목은 기관 견적이 필요하다고 표시합니다.",
+          "Security, quality and procurement routes as a guidebook. Fees and lead times are shown only where officially published.",
         )}
       </p>
       <div className="cert-filters">
@@ -253,8 +274,26 @@ export function CertificationWorkspace({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
+        <div className="cert-view-switch" role="group" aria-label={t("보기 방식", "View")}>
+          <button
+            type="button"
+            className={view === "guide" ? "selected" : ""}
+            aria-pressed={view === "guide"}
+            onClick={() => setView("guide")}
+          >
+            {t("가이드북", "Guidebook")}
+          </button>
+          <button
+            type="button"
+            className={view === "table" ? "selected" : ""}
+            aria-pressed={view === "table"}
+            onClick={() => setView("table")}
+          >
+            {t("비교표", "Compare")}
+          </button>
+        </div>
       </div>
-      {guides.length > 0 && (
+      {view === "table" && guides.length > 0 && (
         <div className="cert-compare-wrap">
           <table className="cert-compare">
             <caption>
@@ -273,7 +312,10 @@ export function CertificationWorkspace({
               {guides.map((g) => (
                 <tr key={g.id} className={guide?.id === g.id ? "selected" : ""}>
                   <th scope="row">
-                    <Link href={"/certifications?guide=" + g.id}>
+                    <Link
+                      href={"/certifications?guide=" + g.id}
+                      onClick={() => setView("guide")}
+                    >
                       {g.name}
                     </Link>
                     <small>{clip(g.issuer, 48)}</small>
@@ -288,112 +330,202 @@ export function CertificationWorkspace({
           </table>
         </div>
       )}
-      <div className="cert-layout">
-        <aside
-          className="cert-index"
-          aria-label={t(
-            "조달·인증 안내 목록",
-            "Procurement and certification guides",
-          )}
-        >
-          {guides.map((g) => (
-            <Link
-              key={g.id}
-              href={"/certifications?guide=" + g.id}
-              aria-current={guide?.id === g.id ? "page" : undefined}
-            >
-              <small>{t(scopeNames[g.scope][0], scopeNames[g.scope][1])}</small>
-              <strong>{g.name}</strong>
-              <span>{g.brief?.intake ?? clip(g.intake)}</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          ))}
-          {!guides.length && (
-            <p>{t("검색 결과가 없습니다.", "No matching guides.")}</p>
-          )}
-        </aside>
-        {guide && (
-          <article className="cert-detail" ref={detailRef}>
-            <header>
-              <span className="tag">
-                {t(scopeNames[guide.scope][0], scopeNames[guide.scope][1])}
-              </span>
-              <h2>{guide.name}</h2>
-              <p>{guide.summary}</p>
-              <small>
-                {guide.issuer} ·{" "}
-                {t("공식 자료 확인", "Official guidance checked")}{" "}
-                {guide.checkedAt}
-              </small>
-            </header>
-            <section>
-              <h3>
-                {t("Trust Gateway 적용 판단", "Applicability to Trust Gateway")}
-              </h3>
-              <p>{guide.relevance}</p>
-            </section>
-            <dl className="cert-facts">
-              <div>
-                <dt>{t("언제 신청하나", "When to apply")}</dt>
-                <dd>{guide.intake}</dd>
-              </div>
-              <div>
-                <dt>{t("어디로 접수하나", "Application route")}</dt>
-                <dd>{guide.application}</dd>
-              </div>
-              <div>
-                <dt>{t("비용", "Cost")}</dt>
-                <dd>{guide.fee}</dd>
-              </div>
-              <div>
-                <dt>{t("소요 기간", "Lead time")}</dt>
-                <dd>{guide.timing}</dd>
-              </div>
-              <div>
-                <dt>{t("유효·변경 관리", "Validity and changes")}</dt>
-                <dd>{guide.validity}</dd>
-              </div>
-            </dl>
-            <section>
-              <h3>{t("절차", "Process")}</h3>
-              <ol>
-                {guide.steps.map((s) => (
-                  <li key={s}>{s}</li>
+      {view === "guide" && (
+        <div className="cert-layout">
+          <aside
+            className="cert-index"
+            aria-label={t(
+              "조달·인증 안내 목록",
+              "Procurement and certification guides",
+            )}
+          >
+            {certificationCategories.map(([cid, cko, cen]) => {
+              const group = guides.filter((g) => g.category === cid);
+              if (!group.length) return null;
+              return (
+                <div className="cert-index-group" key={cid}>
+                  <h3>{t(cko, cen)}</h3>
+                  {group.map((g) => (
+                    <Link
+                      key={g.id}
+                      href={"/certifications?guide=" + g.id}
+                      aria-current={guide?.id === g.id ? "page" : undefined}
+                    >
+                      <strong>{g.name}</strong>
+                      <span>{clip(g.issuer, 30)}</span>
+                    </Link>
+                  ))}
+                </div>
+              );
+            })}
+            {!guides.length && (
+              <p>{t("검색 결과가 없습니다.", "No matching guides.")}</p>
+            )}
+          </aside>
+          {guide && (
+            <article className="cert-detail guidebook" ref={detailRef}>
+              <header className="gb-cover">
+                <span className="tag">
+                  {categoryLabel ? t(categoryLabel[1], categoryLabel[2]) : ""}
+                  {scopeLabel ? " · " + t(scopeLabel[0], scopeLabel[1]) : ""}
+                </span>
+                <h2>{guide.name}</h2>
+                <p>{guide.summary}</p>
+                <small>
+                  {guide.issuer} · {t("공식 자료 확인", "Official guidance checked")}{" "}
+                  {guide.checkedAt}
+                </small>
+              </header>
+              <dl className="gb-glance">
+                {(
+                  [
+                    ["접수 시기", "When", guide.brief?.intake ?? clip(guide.intake)],
+                    ["비용", "Cost", guide.brief?.fee ?? clip(guide.fee)],
+                    ["소요 기간", "Lead time", guide.brief?.timing ?? clip(guide.timing)],
+                    ["유효기간", "Validity", guide.brief?.validity ?? clip(guide.validity)],
+                  ] as const
+                ).map(([ko, en, value]) => (
+                  <div key={ko}>
+                    <dt>{t(ko, en)}</dt>
+                    <dd>{value}</dd>
+                  </div>
                 ))}
-              </ol>
-            </section>
-            <section>
-              <h3>{t("조건·유의사항", "Conditions and limitations")}</h3>
-              <ul>
-                {guide.cautions.map((c) => (
-                  <li key={c}>{c}</li>
+              </dl>
+              <nav className="gb-toc" aria-label={t("가이드 목차", "Guide contents")}>
+                {toc.map(([id, ko, en]) => (
+                  <button key={id} type="button" onClick={() => jump(id)}>
+                    {t(ko, en)}
+                  </button>
                 ))}
-              </ul>
-            </section>
-            <section className="cert-sources">
-              <h3>{t("공식 안내·신청 양식", "Official guidance and forms")}</h3>
-              {guide.sources.map((s) => (
-                <a
-                  key={s.url}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.title}
-                  <ExternalLink size={13} />
-                </a>
-              ))}
-            </section>
-            <Preparation
-              key={guide.id + ":" + (plan?.updatedAt ?? "")}
-              guide={guide}
-              plan={plan}
-              action={action}
-              canAdmin={canAdmin}
-            />
-          </article>
-        )}
-      </div>
+              </nav>
+              <section id="gb-fit" className="gb-section">
+                <h3>
+                  <b>1</b>
+                  {t("우리 제품에 해당하나", "Does it apply to Trust Gateway")}
+                </h3>
+                <p className="gb-callout">{guide.relevance}</p>
+              </section>
+              <section id="gb-steps" className="gb-section">
+                <h3>
+                  <b>2</b>
+                  {t("진행 순서", "Process")}
+                </h3>
+                <ol className="gb-steps">
+                  {guide.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </section>
+              <section id="gb-docs" className="gb-section">
+                <h3>
+                  <b>3</b>
+                  {t("준비 서류", "Documents")}
+                </h3>
+                <ul className="gb-docs">
+                  {guide.documents.map((d) => (
+                    <li key={d.id}>
+                      <strong>{d.name}</strong>
+                      <span
+                        className={
+                          d.kind === "official" ? "gb-badge official" : "gb-badge"
+                        }
+                      >
+                        {d.kind === "official"
+                          ? t("기관 안내", "Official")
+                          : t("준비 제안", "Suggestion")}
+                      </span>
+                      <small>{d.detail}</small>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section id="gb-how" className="gb-section">
+                <h3>
+                  <b>4</b>
+                  {t("신청 방법 · 비용 · 기간", "Apply, cost and lead time")}
+                </h3>
+                <dl className="cert-facts">
+                  <div>
+                    <dt>{t("언제 신청하나", "When to apply")}</dt>
+                    <dd>{guide.intake}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("어디로 접수하나", "Application route")}</dt>
+                    <dd>{guide.application}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("비용", "Cost")}</dt>
+                    <dd>{guide.fee}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("소요 기간", "Lead time")}</dt>
+                    <dd>{guide.timing}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("유효·변경 관리", "Validity and changes")}</dt>
+                    <dd>{guide.validity}</dd>
+                  </div>
+                </dl>
+              </section>
+              <section id="gb-notes" className="gb-section">
+                <h3>
+                  <b>5</b>
+                  {t("조건 · 유의사항", "Conditions and limitations")}
+                </h3>
+                <ul className="gb-notes">
+                  {guide.cautions.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </section>
+              <section id="gb-sources" className="gb-section cert-sources">
+                <h3>
+                  <b>6</b>
+                  {t("공식 안내 · 신청 양식", "Official guidance and forms")}
+                </h3>
+                {guide.sources.map((s) => (
+                  <a
+                    key={s.url}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {s.title}
+                    <ExternalLink size={13} />
+                  </a>
+                ))}
+              </section>
+              <div id="gb-mine" className="gb-section">
+                <Preparation
+                  key={guide.id + ":" + (plan?.updatedAt ?? "")}
+                  guide={guide}
+                  plan={plan}
+                  action={action}
+                  canAdmin={canAdmin}
+                />
+              </div>
+              <footer className="gb-pager">
+                {prev ? (
+                  <Link href={"/certifications?guide=" + prev.id}>
+                    <small>← {t("이전", "Previous")}</small>
+                    <strong>{prev.name}</strong>
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {next ? (
+                  <Link href={"/certifications?guide=" + next.id}>
+                    <small>{t("다음", "Next")} →</small>
+                    <strong>{next.name}</strong>
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </footer>
+            </article>
+          )}
+        </div>
+      )}
       <section className="cert-updates">
         <h2>
           {t("비용 지원·제도 변경 확인", "Support and procedure updates")}

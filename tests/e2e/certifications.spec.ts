@@ -9,8 +9,13 @@ test("procurement guides separate requirements and retain preparation records", 
     page.getByRole("link", { name: "인증 가이드", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(
+    page.getByRole("navigation", { name: "가이드 목차" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "비교표" }).click();
+  await expect(
     page.getByRole("table", { name: "한눈에 비교" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "가이드북" }).click();
   await page.goto("/certifications?guide=gs");
   await expect(
     page.getByRole("heading", { level: 2, name: "GS 소프트웨어 품질인증" }),
