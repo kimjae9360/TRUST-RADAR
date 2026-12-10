@@ -72,10 +72,19 @@ let workspaceCache: { etag: string; data: Payload } | undefined;
 async function fetchWorkspace(): Promise<Payload> {
   const response = await fetch("/api/workspace", {
     cache: "no-store",
-    headers: workspaceCache ? { "If-None-Match": workspaceCache.etag } : {},
+    headers: {
+      "X-Accept-Body": "gzip",
+      ...(workspaceCache ? { "If-None-Match": workspaceCache.etag } : {}),
+    },
   });
   if (response.status === 304 && workspaceCache) return workspaceCache.data;
-  const data = await response.json();
+  const data = await (
+    response.headers.get("content-type") === "application/gzip"
+      ? new Response(
+          response.body!.pipeThrough(new DecompressionStream("gzip")),
+        )
+      : response
+  ).json();
   if (!response.ok) {
     workspaceCache = undefined;
     throw new Error(data.error ?? "Request failed");
@@ -100,7 +109,9 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const query = useQuery<Payload>({
     queryKey: ["workspace"],
     queryFn: fetchWorkspace,
-    refetchInterval: 30000,
+    // The web copy changes hourly and every request costs hosting quota.
+    refetchInterval: (q) =>
+      q.state.data?.mode === "local" ? 30_000 : 300_000,
     retry: false,
   });
   useEffect(() => {

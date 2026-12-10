@@ -1,5 +1,6 @@
 """Mirror owner-authorized local material to the connected Supabase through a signed server endpoint."""
 import copy
+import gzip
 import json
 import os
 from pathlib import Path
@@ -39,11 +40,42 @@ def cloud_snapshot(state):
         doc['storagePath']=f"sync/{doc['id']}/{doc['hash']}.{doc['kind']}"
     return state
 
+SYNC_EVERY=3600   # The host meters every upload; hourly is fresh enough for the web copy.
+FULL_EVERY=86400  # A daily full copy repairs anything the digests missed.
+
+LIMIT_DAY=60_000_000      # Normal use is a few MB a day. The host allows 10 GB in 30 days,
+LIMIT_MONTH=1_000_000_000 # shared with people reading the site, so uploads stop far below it.
+
+class Budget:
+    """Bytes uploaded in the last 30 days, as [time, bytes] pairs kept in the tracker file."""
+    def __init__(self,log,now):
+        self.now=now;self.log=[[at,n] for at,n in log if now-at<30*86400]
+    def total(self,days=30):
+        return sum(n for at,n in self.log if self.now-at<days*86400)
+    def spend(self,size):
+        if self.total(1)+size>LIMIT_DAY or self.total()+size>LIMIT_MONTH:
+            raise RuntimeError(f'Upload budget reached ({self.total(1)/1e6:.0f} MB today, {self.total()/1e6:.0f} MB in 30 days); the web copy is not updated until it frees up')
+        self.log.append([self.now,size])
+
+def digest(row):
+    # lastSeenAt moves on every collection and alone is not worth re-sending a row.
+    body={k:v for k,v in row.items() if k!='lastSeenAt'}
+    return hashlib.sha1(json.dumps(body,ensure_ascii=False,sort_keys=True).encode('utf-8')).hexdigest()
+
+def changed_rows(rows,seen):
+    return [row for row in rows if seen.get(row['id'])!=digest(row)]
+
 def sync_cloud():
     remote=os.environ.get('RADAR_SYNC_URL','').rstrip('/')
     if not remote:return
     if remote!='https://trust-radar-i4lb.vercel.app':raise ValueError('Unapproved sync destination')
     root=Path(__file__).resolve().parent.parent
+    tracker=root/'data/cloud-sync.json'
+    previous=json.loads(tracker.read_text(encoding='utf-8')) if tracker.exists() else {}
+    now=time.time()
+    if now-previous.get('sentAt',0)<SYNC_EVERY:return
+    # Recorded before sending, so a failing host is not retried every five minutes.
+    tracker.write_text(json.dumps({**previous,'sentAt':now}),encoding='utf-8')
     with sqlite3.connect(root/'data/radar.sqlite') as db:
         payload,revision=db.execute('select payload,revision from workspace where id=1').fetchone()
     original=json.loads(payload)
@@ -54,14 +86,21 @@ def sync_cloud():
         if file.is_relative_to((root/'data/uploads').resolve()) and file.is_file():
             doc['hash']=hashlib.sha256(file.read_bytes()).hexdigest()
     state=cloud_snapshot(original)
-    tracker=root/'data/cloud-sync.json'
-    previous=json.loads(tracker.read_text(encoding='utf-8')) if tracker.exists() else {}
+    full=now-previous.get('fullAt',0)>=FULL_EVERY
+    seen={} if full else previous.get('rows',{})
+    sent={}
+    budget=Budget(previous.get('usage',[]),now)
+    def record_usage():
+        current=json.loads(tracker.read_text(encoding='utf-8'))
+        tracker.write_text(json.dumps({**current,'usage':budget.log}),encoding='utf-8')
     with httpx.Client(base_url=remote,headers={'Authorization':'Bearer '+os.environ['CRON_SECRET']},timeout=120,follow_redirects=False) as client:
         client.headers['Origin']=remote
         def send(body):
             # The hosted database sometimes times out on one write; the merge is safe to repeat.
+            packed=gzip.compress(json.dumps(body,ensure_ascii=False).encode('utf-8'))
             for attempt in range(3):
-                response=client.post('/api/worker/sync',json=body)
+                budget.spend(len(packed));record_usage()
+                response=client.post('/api/worker/sync',content=packed,headers={'Content-Type':'application/gzip'})
                 if response.status_code!=503 or attempt==2:break
                 time.sleep(10*(attempt+1))
             if response.status_code>=400:logging.error('Cloud sync %s: HTTP %s %s',body['part'],response.status_code,response.text[:200])
@@ -69,7 +108,9 @@ def sync_cloud():
         base={k:v for k,v in state.items() if k not in ['records','documents','revision','audit','irAiRuns']}
         send({'part':'base','state':base})
         for key in ['records','documents']:
-            for batch in chunks(state[key]):send({'part':key,'rows':batch})
+            changed=changed_rows(state[key],seen.get(key,{}))
+            sent[key]=len(changed)
+            for batch in chunks(changed):send({'part':key,'rows':batch})
         uploaded=set(previous.get('files',[]))
         for doc in original['documents']:
             if doc.get('originUrl') or doc['hash'] in uploaded:continue
@@ -77,10 +118,12 @@ def sync_cloud():
             if not path.is_relative_to((root/'data/uploads').resolve()):raise ValueError('Invalid document path')
             if not path.exists() or path.stat().st_size>3_800_000:
                 logging.warning('Cloud file skipped (missing or >3.8MB): %s',doc['id']);continue
+            budget.spend(path.stat().st_size);record_usage()
             with path.open('rb') as file:
                 response=client.post('/api/worker/sync',data={'id':doc['id']},files={'file':(doc['name'],file,'application/octet-stream')})
                 response.raise_for_status()
             uploaded.add(doc['hash'])
         result=send({'part':'complete','localRevision':revision})
-    tracker.write_text(json.dumps({'revision':revision,'files':sorted(uploaded),'publishedAt':result['publishedAt']}),encoding='utf-8')
-    logging.info('Cloud data sync complete: %s records, %s documents',len(state['records']),len(state['documents']))
+    rows={key:{row['id']:digest(row) for row in state[key]} for key in ['records','documents']}
+    tracker.write_text(json.dumps({'revision':revision,'files':sorted(uploaded),'publishedAt':result['publishedAt'],'sentAt':now,'fullAt':now if full else previous.get('fullAt',0),'rows':rows,'usage':budget.log}),encoding='utf-8')
+    logging.info('Cloud data sync complete: sent %s of %s records, %s of %s documents; uploaded %.1f MB in 30 days',sent['records'],len(state['records']),sent['documents'],len(state['documents']),budget.total()/1e6)

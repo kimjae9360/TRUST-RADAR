@@ -22,6 +22,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { renewManagement } from "@/lib/server/management-access";
 import { publicIrEnabled } from "@/lib/server/ir-access";
+import { gzipJson } from "@/lib/server/compress";
 export async function GET(request: Request) {
   try {
     const actor = await authorize(request);
@@ -64,7 +65,8 @@ export async function GET(request: Request) {
     if (!actor.local) state.logs = state.logs.slice(0, 100);
     if (actor.role !== "admin") state.audit = [];
     if (actor.public) for (const record of state.records) delete record.decision;
-    return Response.json(
+    return gzipJson(
+      request,
       {
         state,
         actor,
@@ -74,10 +76,8 @@ export async function GET(request: Request) {
         mode: actor.local ? "local" : actor.public ? "public" : "supabase",
       },
       {
-        headers: {
-          "Cache-Control": "private, no-cache",
-          ETag: `"${actor.id}:${actor.role}:${state.revision}"`,
-        },
+        "Cache-Control": "private, no-cache",
+        ETag: `"${actor.id}:${actor.role}:${state.revision}"`,
       },
     );
   } catch (e) {

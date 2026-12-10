@@ -14,6 +14,7 @@ import {
   mergeCollectedRows,
   mergeCollectedBase,
 } from "@/lib/server/sync-merge";
+import { readJson } from "@/lib/server/compress";
 export const runtime = "nodejs";
 const row = z.object({ id: z.string().min(1).max(300) }).passthrough();
 const payload = z.discriminatedUnion("part", [
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
       if (error) throw new ApiError(502, "문서 저장 실패");
       return Response.json({ ok: true, hash: doc.hash });
     }
-    const input = payload.parse(await request.json());
+    const input = payload.parse(await readJson(request));
     const result = await mutateState(false, (s) => {
       if (input.part === "records" || input.part === "documents") {
         return { count: mergeCollectedRows(s, input.part, input.rows) };
