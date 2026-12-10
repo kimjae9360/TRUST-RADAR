@@ -74,7 +74,7 @@ export const programDirectory: Program[] = [
     name: "K-Startup",
     area: "창업·사업화",
     url: "https://www.k-startup.go.kr/",
-    sourceId: "k-startup",
+    sourceId: "kstartup",
     focus: "초기·도약 창업패키지, 초격차, 민관협력, 입주",
   },
   {

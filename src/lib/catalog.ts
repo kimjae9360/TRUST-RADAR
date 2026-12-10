@@ -535,6 +535,17 @@ sources.push({
     "KISA가 구독용으로 공개한 RSS를 30분 간격으로 확인. 제목·링크·게시일만 제공되므로 행사일·마감은 제목에 적힌 경우에만 기록.",
 });
 for (const s of sources) if (stoppedSources.includes(s.id)) s.enabled = false;
+// Sites first listed for manual checking that now have a collector.
+export const connectedBoards = ["msit", "nipa", "kstartup"];
+for (const s of sources.filter((s) => connectedBoards.includes(s.id)))
+  Object.assign(s, {
+    connector: "opportunity-board",
+    enabled: true,
+    intervalMinutes: 180,
+    auth: "불필요 · 공개 게시판",
+    policy:
+      "공개 공고 목록의 첫 페이지를 3시간 간격으로 확인(2026-12-10 robots.txt 확인). 로그인·차단 우회 없음. 과거 공고 전체 수집은 아님.",
+  });
 sources.push(
   ...[
     [

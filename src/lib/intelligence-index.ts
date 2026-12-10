@@ -351,6 +351,13 @@ export function domesticSecurityNews(r: Intelligence) {
     )
   );
 }
+// The same notice posted by two agencies differs only in brackets and the written period.
+function sameNotice(title: string) {
+  const key = title
+    .replace(/\(\s*['’]?\s*[~～∼].*$/, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+  return key.length >= 25 ? "title:" + key : null;
+}
 export function uniqueOpportunityRecords(records: Intelligence[]) {
   const groups = new Map<string, Intelligence>();
   const weight = (r: Intelligence) =>
@@ -360,6 +367,7 @@ export function uniqueOpportunityRecords(records: Intelligence[]) {
     r.sourceIds?.includes("manual-research")
       ? 1000
       : 0) +
+    (r.deadline ? 500 : 0) +
     (r.schedule?.length ?? 0) * 20 +
     (r.documents?.length ?? 0) * 5 +
     r.summary.length / 1000;
@@ -369,7 +377,7 @@ export function uniqueOpportunityRecords(records: Intelligence[]) {
     );
     const key = kdb
       ? `kdb:${kdb[1] ?? "서울"}:${kdb[2]}:${/선정.?결과|합격/.test(r.title) ? "result" : "application"}`
-      : canonicalize(r.url);
+      : sameNotice(r.title) ?? canonicalize(r.url);
     const previous = groups.get(key);
     if (!previous || weight(r) > weight(previous)) groups.set(key, r);
   }

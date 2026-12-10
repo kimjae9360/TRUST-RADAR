@@ -1,7 +1,12 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { companies, sources, stoppedSources } from "../catalog";
+import {
+  companies,
+  connectedBoards,
+  sources,
+  stoppedSources,
+} from "../catalog";
 import { emptyState, type Workspace } from "../domain";
 import { ApiError } from "./auth";
 import { companyNewsSource } from "../company-news";
@@ -32,6 +37,11 @@ function evolve(state: Workspace) {
     const existing = state.sources.find((s) => s.id === ref.id);
     if (!existing) state.sources.push(structuredClone(ref));
     else if (ref.id === "bizinfo") existing.connector = "bizinfo";
+    else if (
+      connectedBoards.includes(ref.id) &&
+      existing.connector === "none"
+    )
+      Object.assign(existing, structuredClone(ref));
   }
   for (const s of state.sources)
     if (stoppedSources.includes(s.id)) s.enabled = false;

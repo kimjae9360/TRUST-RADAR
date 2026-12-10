@@ -2,6 +2,7 @@ import { load } from "cheerio";
 import type { Incoming, Source, OpportunitySchedule } from "../domain";
 import { safePublicUrl } from "../domain";
 import { boundedFetch } from "./network";
+import { agencyBoard, isAgencyBoard } from "./agency-boards";
 import {
   financialProgramPattern,
   financialSearchTerms,
@@ -179,6 +180,7 @@ export function parseProgramDetail(
   };
 }
 export async function opportunityBoard(source: Source): Promise<Incoming[]> {
+  if (isAgencyBoard(source.id)) return agencyBoard(source);
   if (source.id === "seoul-fintech") {
     const base = "https://seoulfintechlab.kr";
     try {
