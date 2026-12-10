@@ -15,6 +15,7 @@ import {
   Settings2,
   Newspaper,
   BookOpen,
+  Sparkles,
 } from "lucide-react";
 export const navigation = [
   {
@@ -25,8 +26,8 @@ export const navigation = [
     group: 1,
   },
   { id: "decks", ko: "IR 덱", en: "IR decks", icon: Files, group: 0 },
-  { id: "support", ko: "맞춤 리포트", en: "Support report", icon: BriefcaseBusiness, group: 0 },
-  { id: "weekly", ko: "주간 동향", en: "Weekly trends", icon: Newspaper, group: 0 },
+  { id: "support", ko: "지원 리포트", en: "Support report", icon: Sparkles, group: 0 },
+  { id: "weekly", ko: "주간 동향", en: "Weekly trends", icon: FileChartColumn, group: 0 },
   { id: "research", ko: "정책·기관", en: "Research", icon: BookOpen, group: 0 },
   {
     id: "manage",
@@ -139,7 +140,7 @@ export const navigation = [
 ];
 export type View = (typeof navigation)[number]["id"];
 /**
- * The sidebar has five entries. Screens that belong together share one entry and
+ * The sidebar has seven entries. Screens that belong together share one entry and
  * switch with tabs under the page title, so routes stay the same.
  */
 export const sidebarGroups = [
@@ -157,7 +158,7 @@ export const sidebarGroups = [
     en: "Opportunities",
     href: "/opportunities",
     icon: BriefcaseBusiness,
-    views: ["opportunities", "support"],
+    views: ["opportunities"],
   },
   {
     id: "market",
@@ -168,12 +169,28 @@ export const sidebarGroups = [
     views: ["competitors", "news"],
   },
   {
+    id: "support",
+    ko: "지원 리포트",
+    en: "Support report",
+    href: "/support",
+    icon: Sparkles,
+    views: ["support"],
+  },
+  {
+    id: "weekly",
+    ko: "주간 동향",
+    en: "Weekly trends",
+    href: "/weekly",
+    icon: FileChartColumn,
+    views: ["weekly"],
+  },
+  {
     id: "library",
     ko: "자료",
     en: "Library",
     href: "/documents",
     icon: BookOpen,
-    views: ["documents", "reports", "weekly", "decks", "certifications"],
+    views: ["documents", "reports", "decks", "certifications"],
   },
   {
     id: "settings",
@@ -193,10 +210,6 @@ export const sidebarGroups = [
 ] as const;
 /** Tabs shown under the page title when a sidebar entry holds several screens. */
 export const sectionTabs: Record<string, [string, string, string][]> = {
-  opportunities: [
-    ["opportunities", "공고·달력", "Notices & calendar"],
-    ["support", "맞춤 리포트", "Support report"],
-  ],
   market: [
     ["competitors", "경쟁사", "Competitors"],
     ["news", "뉴스", "News"],
@@ -204,7 +217,6 @@ export const sectionTabs: Record<string, [string, string, string][]> = {
   library: [
     ["documents", "자료실", "Documents"],
     ["reports", "보고서", "Reports"],
-    ["weekly", "주간 동향", "Weekly trends"],
     ["decks", "IR 덱", "IR decks"],
     ["certifications", "인증 가이드", "Certification guide"],
   ],

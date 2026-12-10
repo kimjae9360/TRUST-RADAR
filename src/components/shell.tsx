@@ -149,7 +149,10 @@ export function Shell({
               className="bell-link"
               aria-label={
                 unread
-                  ? t(`알림 ${unread}건 읽지 않음`, `${unread} unread notifications`)
+                  ? t(
+                      `알림 ${unread}건 읽지 않음`,
+                      `${unread} unread notifications`,
+                    )
                   : t("알림", "Notifications")
               }
             >
@@ -267,21 +270,23 @@ export function Shell({
         className="mobile-bottom-nav"
         aria-label={t("모바일 빠른 이동", "Mobile quick navigation")}
       >
-        {sidebarGroups.map((g) => {
-          const active = activeGroup?.id === g.id;
-          return (
-            <Link
-              key={g.id}
-              href={g.href}
-              className={active ? "active" : ""}
-              aria-label={`${t("빠른 이동:", "Quick:")} ${t(g.ko, g.en)}`}
-              aria-current={active ? "page" : undefined}
-            >
-              <g.icon size={17} />
-              <span>{t(g.ko, g.en)}</span>
-            </Link>
-          );
-        })}
+        {sidebarGroups
+          .filter((g) => g.id !== "settings")
+          .map((g) => {
+            const active = activeGroup?.id === g.id;
+            return (
+              <Link
+                key={g.id}
+                href={g.href}
+                className={active ? "active" : ""}
+                aria-label={`${t("빠른 이동:", "Quick:")} ${t(g.ko, g.en)}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <g.icon size={17} />
+                <span>{t(g.ko, g.en)}</span>
+              </Link>
+            );
+          })}
       </nav>
     </div>
   );

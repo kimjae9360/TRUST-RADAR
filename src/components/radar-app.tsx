@@ -235,7 +235,10 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   if (view === "watchlist") records = records.filter((r) => r.saved);
   if (view === "pipeline") records = records.filter((r) => r.stage !== "inbox");
   const current = navigation.find((n) => n.id === view) ?? navigation[0];
-  const detail = state.records.find((r) => r.id === selected);
+  // The support report lists notices that the filtered state leaves out.
+  const detail =
+    state.records.find((r) => r.id === selected) ??
+    query.data.state.records.find((r) => r.id === selected);
   const pending = collect.isPending || mutate.isPending;
   const group = groupOf(view);
   const pageTitle =
@@ -489,7 +492,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           />
         </Suspense>
       ) : view === "support" ? (
-        <SupportReportWorkspace state={state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
+        <SupportReportWorkspace state={query.data.state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
       ) : view === "weekly" ? (
         <WeeklyReportWorkspace state={state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
       ) : view === "certifications" ? (

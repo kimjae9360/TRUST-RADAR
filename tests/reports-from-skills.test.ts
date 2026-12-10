@@ -54,6 +54,23 @@ describe("government support report", () => {
     expect(report.closing.map((x) => x.daysLeft)).toEqual([2]);
     expect(report.top[0].fit).toBe("high");
   });
+  it("keeps events, free services and old undated notices out of the top picks", () => {
+    const picks = buildSupportReport(
+      [
+        record({ title: "핀테크 데모데이 참석 안내", deadline: null }),
+        record({ title: "[상시] 핀테크 무료 보도자료 배포서비스", deadline: null }),
+        record({ title: "핀테크 Demo...", deadline: null, summary: "모집 안내 핀테크 Demo Day 개최" }),
+        record({ title: "핀테크 국제 공동개발 공고", deadline: null, publishedAt: null }),
+        record({ title: "정보보호 지원 수요기업 모집", deadline: null, publishedAt: "2026-06-26T00:00:00Z" }),
+        record({ title: "정보보호 바우처 상시 모집", deadline: null, publishedAt: "2026-01-02T00:00:00Z" }),
+      ],
+      now,
+    );
+    expect(picks.eligible).toHaveLength(6);
+    expect(picks.fresh.map((x) => x.record.title)).not.toContain("핀테크 데모데이 참석 안내");
+    expect(picks.top.map((x) => x.record.title)).toEqual(["정보보호 바우처 상시 모집"]);
+    expect(picks.eligible.find((x) => x.record.title.includes("수요기업"))!.notes).toHaveLength(2);
+  });
   it("writes four sections and splits the summary for KakaoTalk", () => {
     const md = supportMarkdown(report);
     for (const heading of ["## 1.", "## 2.", "## 3.", "## 4."]) expect(md).toContain(heading);

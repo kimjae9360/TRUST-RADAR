@@ -42,11 +42,18 @@ const SECURITY = /정보보호|정보보안|사이버|제로\s*트러스트|zero
 const OTHER_INDUSTRY =
   /제조|뿌리\s*산업|스마트\s*공장|식품|바이오|의료|농업|어업|반도체|디스플레이|친환경|에너지|문화\s*기술|콘텐츠|슬립테크|신소재|메카노/;
 /** Briefings, networking and free services are worth knowing but are not support money. */
-const NOT_FUNDING = /성과\s*공유회|참석|세미나|설명회|통번역|보도자료|멘토링|오피스\s*아워|밋업/;
+const NOT_FUNDING = /성과\s*공유회|참석|세미나|설명회|데모\s*데이|demo\s*day|통번역|보도자료|멘토링|오피스\s*아워|밋업/i;
+/** A notice with no known deadline that is this old has most likely closed. */
+const STALE_AFTER = 90 * 86400000;
+/** A region tag at the start, or a program named after a region in brackets. */
 const OTHER_REGION =
-  /^\s*\[(?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\]/;
+  /^\s*\[(?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\]|\((?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s/;
 /** Programs the company already applied to or receives; they are left out to avoid duplicate support. */
 const ALREADY_HELD = [/특허.{0,10}(?:출원|등록).{0,10}바우처/, /SaaS\s*개발\s*환경\s*지원/i];
+
+const NOT_FUNDING_NOTE = "지원금이 아닌 안내·서비스";
+const STALE_NOTE = "게시 3개월 지남 · 접수 종료 여부 확인";
+const UNDATED_NOTE = "게시일·마감일 미확인 · 접수 여부 확인";
 
 export type SupportItem = {
   record: Intelligence;
@@ -60,6 +67,14 @@ export type SupportItem = {
 
 const matchText = (r: Intelligence) =>
   `${r.title} ${r.eligibility ?? ""} ${r.summary.slice(0, 1500)}`;
+
+/** Some portals cut titles off with "..."; the page text still carries the rest. */
+function fullTitle(r: Intelligence) {
+  if (!r.title.endsWith("...")) return r.title;
+  const head = r.title.slice(0, -3);
+  const at = r.summary.indexOf(head);
+  return at < 0 ? r.title : r.summary.slice(at, at + head.length + 12);
+}
 
 export function assessSupport(r: Intelligence, now: number): SupportItem | null {
   const text = matchText(r);
@@ -80,6 +95,17 @@ export function assessSupport(r: Intelligence, now: number): SupportItem | null 
   if (OTHER_REGION.test(r.title)) {
     fit = "low";
     notes.push("지역 제한 가능 · 소재지 요건 확인");
+  }
+  if (NOT_FUNDING.test(fullTitle(r))) {
+    fit = "low";
+    notes.push(NOT_FUNDING_NOTE);
+  }
+  if (/수요\s*(?:기업|처)/.test(r.title))
+    notes.push("수요기업 모집 · 당사가 신청 대상인지 확인");
+  if (!r.deadline && !/상시/.test(r.title)) {
+    if (!r.publishedAt) notes.push(UNDATED_NOTE);
+    else if (now - Date.parse(r.publishedAt) > STALE_AFTER)
+      notes.push(STALE_NOTE);
   }
   const field: SupportField = FINANCE.test(r.title)
     ? "finance"
@@ -138,12 +164,16 @@ export function buildSupportReport(
   // Only a verified publication time counts as "new"; undated notices stay in section 1.
   const fresh = eligible.filter((x) => {
     const at = x.record.publishedAt ? Date.parse(x.record.publishedAt) : NaN;
-    return at <= now && now - at <= 48 * 3600000;
+    return (
+      at <= now &&
+      now - at <= 48 * 3600000 &&
+      !x.notes.includes(NOT_FUNDING_NOTE)
+    );
   });
   const closing = eligible
     .filter((x) => x.daysLeft !== null && x.daysLeft >= 0 && x.daysLeft <= 3)
     .sort((a, b) => a.daysLeft! - b.daysLeft! || byPriority(a, b));
-  // TOP 3 ranks suitability first; an unverified deadline does not hide a well-matched program.
+  // TOP 3 ranks suitability first and only takes notices that can be shown to be current.
   const score = (x: SupportItem) =>
     (x.fit === "high" ? 100 : 50) +
     (x.field === "security" ? 30 : 0) +
@@ -154,7 +184,8 @@ export function buildSupportReport(
     .filter(
       (x) =>
         x.fit !== "low" &&
-        !NOT_FUNDING.test(x.record.title) &&
+        !x.notes.includes(STALE_NOTE) &&
+        !x.notes.includes(UNDATED_NOTE) &&
         (x.daysLeft === null || x.daysLeft >= 1),
     )
     .sort((a, b) => score(b) - score(a) || byPriority(a, b))
@@ -223,7 +254,10 @@ export function supportMarkdown(report: SupportReport) {
 
 export function supportKakaoText(report: SupportReport) {
   const day = koreanDayKey(report.createdAt).replaceAll("-", ".");
-  const short = (x: SupportItem) => x.record.title.slice(0, 48);
+  const short = (x: SupportItem) =>
+    x.record.title.length > 48
+      ? x.record.title.slice(0, 47) + "…"
+      : x.record.title;
   const md = (x: SupportItem) =>
     x.daysLeft === null ? "미확인" : x.record.deadline!.slice(5, 10);
   return [
@@ -242,6 +276,6 @@ export function supportKakaoText(report: SupportReport) {
     "⭐ 추천 TOP 3",
     ...report.top.map((x, i) => `${i + 1}. ${short(x)} (마감 ${md(x)})`),
     "",
-    "상세는 TRUST RADAR > 사업 기회 > 맞춤 리포트",
+    "상세는 TRUST RADAR > 지원 리포트",
   ].join("\n");
 }

@@ -950,13 +950,13 @@
 :root[data-theme] .report-head > p strong {
   color: var(--text);
 }
-:root[data-theme] .report-actions {
+:root[data-theme] .report-share {
   display: grid;
   justify-items: end;
   gap: 10px;
   max-width: 100%;
 }
-:root[data-theme] .report-actions-bar {
+:root[data-theme] .report-share-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1037,14 +1037,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 :root[data-theme] .top-picks > h2 {
   margin-bottom: 10px;
 }
 :root[data-theme] .top-picks > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 14px;
 }
 :root[data-theme] .top-picks > div > button {
@@ -1248,7 +1248,7 @@
   :root[data-theme] .report-card {
     padding: 16px;
   }
-  :root[data-theme] .report-actions {
+  :root[data-theme] .report-share {
     justify-items: start;
   }
   :root[data-theme] .support-row,
@@ -1293,4 +1293,91 @@
 }
 :root[data-theme] .workspace-section-nav {
   margin-bottom: 12px;
+}
+
+/* Six quick links on phones; settings stays in the menu drawer. */
+@media (max-width: 760px) {
+  :root[data-theme] .mobile-bottom-nav {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+}
+
+/* Day counts and dates sit centred in their column, the date on one line. */
+:root[data-theme] .app-shell .dash .briefing-due {
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  min-width: 92px;
+}
+:root[data-theme] .app-shell .dash .briefing-due strong {
+  background: transparent;
+}
+:root[data-theme] .app-shell .dash .briefing-due time {
+  max-width: none;
+  white-space: nowrap;
+}
+:root[data-theme] .support-due {
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* Controls in one row share one height and one baseline. */
+:root[data-theme] .report-reading-area .report-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root[data-theme] .workspace-section-nav .library-upload {
+  align-self: center;
+  height: 36px;
+}
+:root[data-theme] .ir-workspace .ir-list-toolbar {
+  justify-content: flex-start;
+  gap: 10px;
+}
+:root[data-theme] .ir-workspace .ir-list-toolbar > :last-child:not(select) {
+  margin-left: auto;
+}
+:root[data-theme] .cert-filters {
+  flex-wrap: wrap;
+  align-items: center;
+}
+:root[data-theme] .cert-filters label {
+  min-height: 40px;
+  padding-block: 0;
+}
+:root[data-theme] .cert-filters label input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme] .app-shell .company-directory-toolbar [role="tab"][aria-selected="true"] span {
+  color: inherit;
+}
+:root[data-theme] .business-profile-form {
+  align-items: end;
+}
+:root[data-theme] .business-profile-form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  white-space: nowrap;
+}
+:root[data-theme] .business-profile-form > button {
+  justify-self: start;
+  min-width: 140px;
+}
+
+/* The share buttons stay at the right edge, also while the summary is open. */
+:root[data-theme] .report-head {
+  align-items: flex-start;
+}
+:root[data-theme] .report-head > p {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+:root[data-theme] .report-head > .report-share {
+  margin-left: auto;
 }

@@ -33,8 +33,8 @@ export function ReportActions({
     setCopied(index);
   };
   return (
-    <div className="report-actions">
-      <div className="report-actions-bar">
+    <div className="report-share">
+      <div className="report-share-bar">
         <Button variant="default" onClick={() => void onDownload()}>
           <Download size={15} />
           {downloadLabel}

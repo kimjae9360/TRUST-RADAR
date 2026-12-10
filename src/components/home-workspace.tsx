@@ -212,7 +212,7 @@ export function HomeWorkspace({
           </Link>
           <Link href="/support">
             <Sparkles size={15} />
-            {t("맞춤 리포트", "Support report")}
+            {t("지원 리포트", "Support report")}
           </Link>
           <Link href="/weekly">
             <FileText size={15} />

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "TRUST RADAR · SYINNOVATION",
   description: "SYINNOVATION private strategic intelligence workspace",
   robots: { index: false, follow: false },
+  icons: { icon: "/icon.svg" },
 };
 export default function RootLayout({
   children,
