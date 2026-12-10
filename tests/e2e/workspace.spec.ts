@@ -69,6 +69,8 @@ test("all navigation routes render without browser exceptions", async ({
     ["watchlist", "설정"],
     ["pipeline", "지원 현황"],
     ["reports", "자료"],
+    ["support", "사업 기회"],
+    ["weekly", "자료"],
     ["notifications", "설정"],
     ["sources", "설정"],
     ["settings", "설정"],
@@ -381,6 +383,8 @@ test("only relevant domestic programs enter opportunities and calendar days show
       })
     ).status(),
   ).toBe(422);
+  // Fixtures carry a fixed 2026-12-10 deadline, so pin the browser clock before it.
+  await page.clock.setFixedTime(new Date("2026-12-04T00:00:00Z"));
   await page.goto("/opportunities");
   await page.getByRole("button", { name: "카드", exact: true }).click();
   await expect(page.locator(".program-card")).toHaveCount(6);

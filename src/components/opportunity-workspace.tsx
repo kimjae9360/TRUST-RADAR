@@ -367,7 +367,7 @@ export function OpportunityWorkspace({
                         )
                       : null;
                   return (
-                    <article className="program-card" key={r.id}>
+                    <article className={`program-card ${opportunityKind(r)}`} key={r.id}>
                       <div className="program-card-heading">
                         <span className="tag">{t(label[1], label[2])}</span>
                         {daysLeft !== null && daysLeft >= 0 && (

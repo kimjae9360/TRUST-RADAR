@@ -1,0 +1,1296 @@
+/*
+ * 2026-12 design system. Loaded last. Selectors start with :root[data-theme] so they win over the
+ * earlier layers without !important. References: SaaS dashboards (KPI row, date strip, ranked bars,
+ * right rail), one blue accent, and a fixed colour per date type and program area.
+ */
+:root[data-theme="light"] {
+  /* No gray surfaces (owner feedback): white pages, blue-tinted fills, clear borders, dark text. */
+  --page: #ffffff;
+  --bg: #ffffff;
+  --nav: #f5f8ff;
+  --sidebar: #f5f8ff;
+  --inset: #f3f6ff;
+  --border: #dfe6f6;
+  --text: #0b1533;
+  --muted: #455173;
+  --accent: #2650e0;
+  --selected: #e6edff;
+  --hover: rgba(38, 80, 224, 0.05);
+  --info-bg: #eaf0ff;
+  --card-shadow: 0 1px 2px rgba(38, 80, 224, 0.05), 0 12px 30px -20px rgba(38, 80, 224, 0.28);
+  --c-red: #d6373d;
+  --c-red-bg: #fdecec;
+  --c-green: #0b805f;
+  --c-green-bg: #e3f5ee;
+  --c-violet: #6b4fd0;
+  --c-violet-bg: #f0ecfd;
+  --c-orange: #a95f0c;
+  --c-orange-bg: #fdf1de;
+  --c-teal: #0b7494;
+  --c-teal-bg: #e2f3f8;
+  --c-pink: #b8346a;
+  --c-pink-bg: #fce9f1;
+}
+/* Doubled :root: globals.css declares its own dark tokens after the @imports. */
+:root:root[data-theme="dark"] {
+  --page: #0f1219;
+  --bg: #171b25;
+  --nav: #131721;
+  --sidebar: #131721;
+  --inset: #1f2432;
+  --border: #2b3142;
+  --text: #e8ebf3;
+  --muted: #9aa3b8;
+  --accent: #8ea6ff;
+  --selected: #252e4d;
+  --hover: rgba(232, 235, 243, 0.06);
+  --info-bg: #1e2742;
+  --card-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.8);
+  --c-red: #ff8f93;
+  --c-red-bg: #3a2027;
+  --c-green: #6fd3ac;
+  --c-green-bg: #163028;
+  --c-violet: #b9a6ff;
+  --c-violet-bg: #2a2548;
+  --c-orange: #f0b566;
+  --c-orange-bg: #372a17;
+  --c-teal: #6fc9e4;
+  --c-teal-bg: #15303a;
+  --c-pink: #ff9cc2;
+  --c-pink-bg: #3a2030;
+}
+:root[data-theme] body,
+:root[data-theme] .workspace,
+:root[data-theme] .workspace[class*="view-"] {
+  background: var(--page);
+  color: var(--text);
+}
+:root[data-theme] body {
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  word-break: keep-all;
+}
+
+/* ---------- Shell ---------- */
+:root[data-theme] .desktop-sidebar {
+  background: var(--nav);
+  border-right: 1px solid var(--border);
+}
+:root[data-theme] .desktop-sidebar .brand-symbol {
+  background: linear-gradient(140deg, #3d66ee, #2440b8);
+  color: #fff;
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+:root[data-theme] .desktop-sidebar .nav-link {
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+:root[data-theme] .desktop-sidebar .nav-link:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+:root[data-theme] .desktop-sidebar .nav-link.active {
+  background: var(--selected);
+  color: var(--accent);
+  font-weight: 700;
+}
+:root[data-theme] .desktop-sidebar .nav-link.active svg {
+  color: var(--accent);
+}
+:root[data-theme] .site-header {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme] .desktop-header-search label {
+  background: var(--inset);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  min-height: 40px;
+}
+:root[data-theme] .desktop-header-search label:focus-within {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+:root[data-theme] .page-heading h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Tabs under the page title become a segmented control. */
+:root[data-theme] .section-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  margin-bottom: 20px;
+}
+:root[data-theme] .section-tabs a {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root[data-theme] .section-tabs a:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+:root[data-theme] .section-tabs a.selected {
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-theme="dark"] .section-tabs a.selected {
+  color: #0f1219;
+}
+:root[data-theme] .section-tabs a.selected:after {
+  display: none;
+}
+
+/* ---------- Surfaces ---------- */
+:root[data-theme]
+  :is(
+    .dash-card,
+    .report-card,
+    .top-picks > div > button,
+    .opportunity-discovery,
+    .opportunity-month,
+    .opportunity-date-agenda,
+    .program-card,
+    .program-directory > article,
+    .hub-card,
+    .hub-status
+  ) {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+}
+
+/* ---------- Dashboard ---------- */
+:root[data-theme] .dash {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+:root[data-theme] .dash-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+:root[data-theme] .dash-hero time {
+  font-size: 13px;
+  color: var(--muted);
+}
+:root[data-theme] .dash-hero h2 {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+:root[data-theme] .dash-hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root[data-theme] .dash-hero nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+:root[data-theme] .dash-hero nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:root[data-theme] .app-shell .dash .briefing-stats.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+:root[data-theme] .app-shell .dash .dash-stats > button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas: "icon label value" "icon note value";
+  align-items: center;
+  column-gap: 14px;
+  min-height: 96px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+:root[data-theme] .app-shell .dash .dash-stats > button:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+:root[data-theme] .app-shell .dash .dash-stats > button[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--selected);
+}
+:root[data-theme] .dash-stats > button > i {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--selected);
+  color: var(--accent);
+}
+:root[data-theme] .dash-stats > button.tone-red > i {
+  background: var(--c-red-bg);
+  color: var(--c-red);
+}
+:root[data-theme] .dash-stats > button.tone-green > i {
+  background: var(--c-green-bg);
+  color: var(--c-green);
+}
+:root[data-theme] .app-shell .dash .dash-stats > button > span {
+  grid-area: label;
+  align-self: end;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+:root[data-theme] .app-shell .dash .dash-stats > button > span::before {
+  display: none;
+}
+:root[data-theme] .app-shell .dash .dash-stats > button > small {
+  grid-area: note;
+  align-self: start;
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .app-shell .dash .dash-stats > button > strong {
+  grid-area: value;
+  margin: 0;
+  font-size: 36px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme] .app-shell .dash .dash-stats > button.tone-red > strong {
+  color: var(--c-red);
+}
+
+:root[data-theme] .dash-card {
+  min-width: 0;
+  padding: 20px 22px;
+}
+:root[data-theme] .dash-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+:root[data-theme] .dash-card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-theme] .dash-card h2 span {
+  color: var(--accent);
+}
+:root[data-theme] .dash-card header p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+:root[data-theme] .dash-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root[data-theme] .dash-more:hover {
+  color: var(--accent);
+}
+
+/* Two-week strip */
+:root[data-theme] .dash-strip > div {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(44px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+}
+:root[data-theme] .dash-strip > div button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 9px 0 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--inset);
+  cursor: pointer;
+}
+:root[data-theme] .dash-strip > div button span {
+  font-size: 11px;
+  color: var(--muted);
+}
+:root[data-theme] .dash-strip > div button strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+:root[data-theme] .dash-strip > div button em {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+:root[data-theme] .dash-strip > div button.has-events {
+  background: var(--bg);
+  border-color: var(--border);
+}
+:root[data-theme] .dash-strip > div button.is-today {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+:root[data-theme] .dash-strip > div button.is-today span {
+  color: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="dark"] .dash-strip > div button.is-today,
+:root[data-theme="dark"] .dash-strip > div button.is-today span {
+  color: #0f1219;
+}
+:root[data-theme] .dash-strip > div button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+:root[data-theme] .dash-strip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-red);
+}
+:root[data-theme] .dash-strip i.event {
+  background: var(--c-violet);
+}
+:root[data-theme] .dash-strip i.application-open {
+  background: var(--c-green);
+}
+:root[data-theme] .dash-strip i.result {
+  background: var(--c-teal);
+}
+:root[data-theme] .dash-strip ul {
+  list-style: none;
+  margin-top: 12px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+:root[data-theme] .dash-strip li button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .dash-strip li button:hover {
+  background: var(--hover);
+}
+:root[data-theme] .dash-strip li b {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--c-red);
+}
+:root[data-theme] .dash-strip li b.event {
+  color: var(--c-violet);
+}
+:root[data-theme] .dash-strip li b.application-open {
+  color: var(--c-green);
+}
+
+/* Columns */
+:root[data-theme] .dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+:root[data-theme] .dash-main,
+:root[data-theme] .dash-aside {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+:root[data-theme] .dash-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+:root[data-theme] .app-shell .dash .briefing-program-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 16px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 8px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .app-shell .dash .briefing-program-row:hover {
+  background: var(--hover);
+}
+:root[data-theme] .app-shell .dash .briefing-due {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: var(--selected);
+}
+:root[data-theme] .app-shell .dash .briefing-due strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--accent);
+}
+:root[data-theme] .app-shell .dash .briefing-due time {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+:root[data-theme] .app-shell .dash .briefing-due.urgent {
+  background: var(--c-red-bg);
+}
+:root[data-theme] .app-shell .dash .briefing-due.urgent strong {
+  color: var(--c-red);
+}
+:root[data-theme] .dash .briefing-program-name {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+:root[data-theme] .dash .briefing-program-name strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+:root[data-theme] .dash .briefing-program-name small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .dash .briefing-news-row {
+  display: block;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .dash .briefing-news-row:hover {
+  background: var(--hover);
+}
+:root[data-theme] .dash .briefing-news-row strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+:root[data-theme] .dash .briefing-news-row small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .dash .briefing-deadline-row {
+  --tone: var(--c-red);
+  --tone-bg: var(--c-red-bg);
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .dash .briefing-deadline-row.event {
+  --tone: var(--c-violet);
+  --tone-bg: var(--c-violet-bg);
+}
+:root[data-theme] .dash .briefing-deadline-row.application-open {
+  --tone: var(--c-green);
+  --tone-bg: var(--c-green-bg);
+}
+:root[data-theme] .dash .briefing-deadline-row.result {
+  --tone: var(--c-teal);
+  --tone-bg: var(--c-teal-bg);
+}
+:root[data-theme] .dash .briefing-deadline-row > time {
+  display: grid;
+  justify-items: center;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+:root[data-theme] .dash .briefing-deadline-row > time strong {
+  font-size: 17px;
+  line-height: 1.1;
+}
+:root[data-theme] .dash .briefing-deadline-row > time span {
+  font-size: 10.5px;
+}
+:root[data-theme] .dash .briefing-deadline-row > span {
+  display: grid;
+  min-width: 0;
+}
+:root[data-theme] .dash .briefing-deadline-row > span small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tone);
+}
+:root[data-theme] .dash .briefing-deadline-row > span strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+:root[data-theme] .dash .briefing-report {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--inset);
+}
+:root[data-theme] .dash-areas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+:root[data-theme] .dash-areas li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+:root[data-theme] .dash-areas i {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--inset);
+  overflow: hidden;
+}
+:root[data-theme] .dash-areas b {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+:root[data-theme] .dash-areas em {
+  font-style: normal;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Program area colours (dashboard dots, bars, card tags) */
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card) {
+  --area: var(--muted);
+  --area-bg: var(--inset);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).security {
+  --area: var(--accent);
+  --area-bg: var(--selected);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).fintech {
+  --area: var(--c-green);
+  --area-bg: var(--c-green-bg);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).office {
+  --area: var(--c-violet);
+  --area-bg: var(--c-violet-bg);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).investment {
+  --area: var(--c-orange);
+  --area-bg: var(--c-orange-bg);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).procurement {
+  --area: var(--c-teal);
+  --area-bg: var(--c-teal-bg);
+}
+:root[data-theme] :is(.area-dot, .dash-areas b, .program-card).exhibition {
+  --area: var(--c-pink);
+  --area-bg: var(--c-pink-bg);
+}
+:root[data-theme] .area-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--area);
+  flex: none;
+}
+:root[data-theme] .dash-areas b {
+  background: var(--area);
+}
+
+/* ---------- Opportunity list ---------- */
+:root[data-theme] .opportunity-discovery {
+  padding: 18px 20px;
+}
+:root[data-theme] .program-card {
+  transition: transform 0.15s, border-color 0.15s;
+}
+:root[data-theme] .program-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--area, var(--accent));
+}
+:root[data-theme] .program-card .program-card-heading > .tag {
+  background: var(--area-bg);
+  color: var(--area);
+  border: 0;
+  border-radius: 99px;
+  font-weight: 700;
+}
+:root[data-theme] .program-card .program-dday {
+  border-radius: 99px;
+  font-weight: 750;
+}
+
+/* ---------- Calendar ---------- */
+:root[data-theme] .opportunity-calendar-shell {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+}
+:root[data-theme] .opportunity-month {
+  overflow: hidden;
+}
+:root[data-theme] .opportunity-month-header {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 20px 12px;
+  border-bottom: 0;
+}
+:root[data-theme] .opportunity-month-header h2 {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+:root[data-theme] .calendar-layout-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--inset);
+}
+:root[data-theme] .calendar-layout-switch button {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+:root[data-theme] .calendar-layout-switch button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(16, 26, 51, 0.14);
+}
+:root[data-theme] .calendar-kind-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme] .calendar-kind-filter button {
+  --tone: var(--c-red);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root[data-theme] .calendar-kind-filter button.event {
+  --tone: var(--c-violet);
+}
+:root[data-theme] .calendar-kind-filter button.application-open {
+  --tone: var(--c-green);
+}
+:root[data-theme] .calendar-kind-filter button.result {
+  --tone: var(--c-teal);
+}
+:root[data-theme] .calendar-kind-filter i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+:root[data-theme] .calendar-kind-filter span {
+  color: var(--muted);
+}
+:root[data-theme] .calendar-kind-filter button[aria-pressed="false"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+:root[data-theme] .opportunity-calendar-scroll[hidden] {
+  display: none;
+}
+:root[data-theme] .opportunity-calendar-table thead th {
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+:root[data-theme] .opportunity-calendar-table thead th:nth-child(6) {
+  color: var(--accent);
+}
+:root[data-theme] .opportunity-calendar-table thead th:nth-child(7) {
+  color: var(--c-red);
+}
+:root[data-theme] .opportunity-calendar-table tbody td {
+  height: 124px;
+  background: var(--bg);
+}
+:root[data-theme] .opportunity-calendar-table tbody td:nth-child(n + 6) {
+  background: color-mix(in srgb, var(--inset) 55%, var(--bg));
+}
+:root[data-theme] .opportunity-calendar-table tbody td.outside-month {
+  background: var(--bg);
+  opacity: 0.55;
+}
+:root[data-theme] .opportunity-calendar-table tbody td.selected-day {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+:root[data-theme] .calendar-day-number.is-today time {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-theme="dark"] .calendar-day-number.is-today time {
+  color: #0f1219;
+}
+:root[data-theme] .calendar-event-chip {
+  --tone: var(--c-red);
+  --tone-bg: var(--c-red-bg);
+  gap: 0;
+  padding: 4px 7px;
+  border: 0;
+  border-left: 3px solid var(--tone);
+  border-radius: 6px;
+  background: var(--tone-bg);
+  color: var(--text);
+}
+:root[data-theme] .calendar-event-chip.event {
+  --tone: var(--c-violet);
+  --tone-bg: var(--c-violet-bg);
+}
+:root[data-theme] .calendar-event-chip.application-open {
+  --tone: var(--c-green);
+  --tone-bg: var(--c-green-bg);
+}
+:root[data-theme] .calendar-event-chip.result {
+  --tone: var(--c-teal);
+  --tone-bg: var(--c-teal-bg);
+}
+:root[data-theme] .calendar-event-chip.tentative {
+  border-left-style: dashed;
+  background: none;
+  outline: 1px dashed var(--tone);
+  outline-offset: -1px;
+}
+:root[data-theme] .calendar-event-chip span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tone);
+}
+:root[data-theme] .calendar-event-chip strong {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+:root[data-theme] .calendar-note {
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .opportunity-date-agenda {
+  padding: 18px;
+}
+:root[data-theme] .calendar-agenda-item {
+  --tone: var(--c-red);
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tone);
+  border-radius: 12px;
+  background: var(--bg);
+}
+:root[data-theme] .calendar-agenda-item.event {
+  --tone: var(--c-violet);
+}
+:root[data-theme] .calendar-agenda-item.application-open {
+  --tone: var(--c-green);
+}
+:root[data-theme] .calendar-agenda-item.result {
+  --tone: var(--c-teal);
+}
+:root[data-theme] .calendar-agenda-item:hover {
+  background: var(--hover);
+}
+:root[data-theme] .calendar-agenda-item .calendar-agenda-meta > span {
+  color: var(--tone);
+  font-weight: 700;
+}
+:root[data-theme] .calendar-month-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 20px 12px;
+}
+:root[data-theme] .calendar-month-list > li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--border);
+}
+:root[data-theme] .calendar-month-list > li:first-child {
+  border-top: 0;
+}
+:root[data-theme] .calendar-month-list > li.past-day {
+  opacity: 0.55;
+}
+:root[data-theme] .calendar-month-list > li > time {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+:root[data-theme] .calendar-month-list > li > time strong {
+  font-size: 22px;
+  line-height: 1.1;
+}
+:root[data-theme] .calendar-month-list > li > time span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+:root[data-theme] .calendar-month-list > li.is-today > time strong {
+  color: var(--accent);
+}
+:root[data-theme] .calendar-month-list .calendar-agenda-item {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- Report screens (support / weekly) ---------- */
+:root[data-theme] :is(.support-report, .weekly-report) {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+:root[data-theme] .report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+:root[data-theme] .report-head > p {
+  max-width: 620px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13.5px;
+}
+:root[data-theme] .report-head > p strong {
+  color: var(--text);
+}
+:root[data-theme] .report-actions {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  max-width: 100%;
+}
+:root[data-theme] .report-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root[data-theme] .kakao-panel {
+  width: min(460px, 100%);
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+}
+:root[data-theme] .kakao-panel > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+:root[data-theme] .kakao-panel ol {
+  list-style: none;
+  padding: 0;
+  max-height: 340px;
+  overflow: auto;
+}
+:root[data-theme] .kakao-panel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--inset);
+}
+:root[data-theme] .kakao-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 12.5px;
+}
+:root[data-theme] .report-card {
+  min-width: 0;
+  padding: 20px 22px;
+}
+:root[data-theme] .report-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+:root[data-theme] .report-card h2,
+:root[data-theme] .top-picks > h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 700;
+}
+:root[data-theme] .report-card h2 b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--selected);
+  color: var(--accent);
+  font-size: 13px;
+  flex: none;
+}
+:root[data-theme] .report-card > header > span {
+  font-weight: 750;
+  color: var(--accent);
+}
+:root[data-theme] .report-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+:root[data-theme] .top-picks > h2 {
+  margin-bottom: 10px;
+}
+:root[data-theme] .top-picks > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+:root[data-theme] .top-picks > div > button {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .top-picks > div > button:hover {
+  border-color: var(--accent);
+}
+:root[data-theme] .top-picks .rank {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 750;
+}
+:root[data-theme="dark"] .top-picks .rank {
+  color: #0f1219;
+}
+:root[data-theme] .top-picks strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root[data-theme] .top-picks small {
+  color: var(--muted);
+}
+:root[data-theme] .top-picks em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+}
+:root[data-theme] :is(.support-list, .news-list) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:root[data-theme] .support-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 82px 30px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+:root[data-theme] .report-columns .support-row {
+  grid-template-columns: minmax(0, 1fr) 82px 30px;
+}
+:root[data-theme] .report-columns .support-row .fit-badge {
+  display: none;
+}
+:root[data-theme] .fit-badge {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:root[data-theme] .fit-badge.high {
+  background: var(--selected);
+  color: var(--accent);
+}
+:root[data-theme] .fit-badge.mid {
+  background: var(--c-green-bg);
+  color: var(--c-green);
+}
+:root[data-theme] .support-title {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .support-title strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+:root[data-theme] .support-title small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .support-due {
+  display: grid;
+  justify-items: end;
+}
+:root[data-theme] .support-due strong {
+  font-weight: 750;
+  color: var(--accent);
+}
+:root[data-theme] .support-due.urgent strong {
+  color: var(--c-red);
+}
+:root[data-theme] .support-due small {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+:root[data-theme] .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+:root[data-theme] .chip-row button {
+  display: inline-flex;
+  gap: 7px;
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root[data-theme] .chip-row button span {
+  color: var(--muted);
+}
+:root[data-theme] .chip-row button.selected {
+  border-color: var(--accent);
+  background: var(--selected);
+  color: var(--accent);
+}
+:root[data-theme] .news-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+:root[data-theme] .news-list button {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-theme] .news-list small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:root[data-theme] .news-list strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+:root[data-theme] .implications > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+:root[data-theme] .implications article {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--inset);
+}
+:root[data-theme] .implications h3 {
+  font-size: 13.5px;
+  margin-bottom: 6px;
+}
+:root[data-theme] .implications ul {
+  padding-left: 16px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  :root[data-theme] .dash-grid,
+  :root[data-theme] .opportunity-calendar-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-theme] .implications > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  :root[data-theme] .app-shell .dash .briefing-stats.dash-stats,
+  :root[data-theme] .dash-duo,
+  :root[data-theme] .report-columns,
+  :root[data-theme] .top-picks > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-theme] .app-shell .dash .dash-stats > button {
+    min-height: 82px;
+  }
+  :root[data-theme] .dash-card,
+  :root[data-theme] .report-card {
+    padding: 16px;
+  }
+  :root[data-theme] .report-actions {
+    justify-items: start;
+  }
+  :root[data-theme] .support-row,
+  :root[data-theme] .report-columns .support-row {
+    grid-template-columns: minmax(0, 1fr) auto 28px;
+  }
+  :root[data-theme] .support-row .fit-badge {
+    display: none;
+  }
+}
+
+:root[data-theme] .dash .briefing-warning {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--c-orange) 30%, transparent);
+  border-radius: 12px;
+  background: var(--c-orange-bg);
+  color: var(--text);
+}
+
+/* Keep the filters compact so the calendar starts above the fold. */
+:root[data-theme] .opportunity-workspace .opportunity-discovery {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+}
+:root[data-theme] .opportunity-discovery > * {
+  margin-block: 0;
+  padding-block: 0;
+  border: 0;
+}
+:root[data-theme] .opportunity-discovery .opportunity-search-form input {
+  min-height: 40px;
+}
+:root[data-theme] .opportunity-discovery .discovery-label {
+  display: none;
+}
+:root[data-theme] .opportunity-type-filter > button {
+  min-height: 34px;
+  padding-block: 5px;
+}
+:root[data-theme] .workspace-section-nav {
+  margin-bottom: 12px;
+}

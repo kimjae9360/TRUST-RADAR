@@ -25,6 +25,8 @@ export const navigation = [
     group: 1,
   },
   { id: "decks", ko: "IR 덱", en: "IR decks", icon: Files, group: 0 },
+  { id: "support", ko: "맞춤 리포트", en: "Support report", icon: BriefcaseBusiness, group: 0 },
+  { id: "weekly", ko: "주간 동향", en: "Weekly trends", icon: Newspaper, group: 0 },
   { id: "research", ko: "정책·기관", en: "Research", icon: BookOpen, group: 0 },
   {
     id: "manage",
@@ -155,7 +157,7 @@ export const sidebarGroups = [
     en: "Opportunities",
     href: "/opportunities",
     icon: BriefcaseBusiness,
-    views: ["opportunities"],
+    views: ["opportunities", "support"],
   },
   {
     id: "market",
@@ -171,7 +173,7 @@ export const sidebarGroups = [
     en: "Library",
     href: "/documents",
     icon: BookOpen,
-    views: ["documents", "reports", "decks", "certifications"],
+    views: ["documents", "reports", "weekly", "decks", "certifications"],
   },
   {
     id: "settings",
@@ -191,6 +193,10 @@ export const sidebarGroups = [
 ] as const;
 /** Tabs shown under the page title when a sidebar entry holds several screens. */
 export const sectionTabs: Record<string, [string, string, string][]> = {
+  opportunities: [
+    ["opportunities", "공고·달력", "Notices & calendar"],
+    ["support", "맞춤 리포트", "Support report"],
+  ],
   market: [
     ["competitors", "경쟁사", "Competitors"],
     ["news", "뉴스", "News"],
@@ -198,6 +204,7 @@ export const sectionTabs: Record<string, [string, string, string][]> = {
   library: [
     ["documents", "자료실", "Documents"],
     ["reports", "보고서", "Reports"],
+    ["weekly", "주간 동향", "Weekly trends"],
     ["decks", "IR 덱", "IR decks"],
     ["certifications", "인증 가이드", "Certification guide"],
   ],

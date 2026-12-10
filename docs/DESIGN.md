@@ -60,3 +60,10 @@ See `OPPORTUNITY-CALENDAR.md`. Opportunities default to a named monthly calendar
 
 Five sidebar entries: 홈, 사업 기회, 시장·경쟁, 자료, 설정. Sibling screens share one entry and switch with section tabs under the page title. Settings is a hub for collection sources, company management, notifications, saved items, public-procurement guides, company profile and export. Default theme is light with the Application-console skin (neutral gray page #f2f3f5 on every screen, white panels, blue accent #2450D8, amber for urgent, Pretendard); the rules live in `src/app/ui-refresh.css`, loaded last. Opportunities have three tabs: 모집 중, 종료 (deadline passed), 기관·다음 모집.
 
+## 2026-12-10 redesign (supersedes the gray-canvas tokens above)
+
+- Owner feedback: gray backgrounds are hard to read. Light pages are white (`--page`, `--bg` #fff); sections use blue-tinted fills (`--inset` #f3f6ff, sidebar #f5f8ff) and borders (#dfe6f6). Ink #0b1533, muted #455173, accent #2650e0. Dark mode is navy, not neutral gray.
+- One colour per date type (deadline red, event violet, application-open green, result teal) and per program area, shared by the dashboard, calendar and cards.
+- Dashboard: summary buttons, 14-day strip, priority list, 4-week rail and area bars. Calendar: month grid or agenda list, with a filter per date type.
+- References: public dashboard patterns on uibowl.io (free tier shows only the latest few per pattern).
+- All of it lives in `src/app/design-2026.css`, imported last.

@@ -568,6 +568,18 @@ sources.push(
       "공개 제목·신청기간·첨부 링크를 60분 간격으로 확인. 로그인·차단 우회 없음. 상세 수집은 회당 최대 10~12건, 전체 과거 공고 완전 수집은 아님.",
   })),
 );
+sources.push(
+  ...[
+    ["smes", "중소벤처24 (SMES)", "https://www.smes.go.kr"],
+    ["kosmes", "중소벤처기업진흥공단 (정책자금)", "https://www.kosmes.or.kr"],
+    ["mssmiv", "중소기업 스마트서비스 지원사업", "https://www.mssmiv.com"],
+    ["semas", "소상공인시장진흥공단 온라인지원", "https://ols.semas.or.kr"],
+  ].map(([id, name, url]) => ({
+    ...source(id, name, "KR", url, "자동 수집 미연동 · 직접 확인", "정부 지원사업·정책자금 공고"),
+    policy:
+      "정부 지원사업 탐색 대상이지만 자동 수집은 연결하지 않았습니다. 공고를 직접 확인해 필요한 건만 수동 등록합니다.",
+  })),
+);
 sources.push({
   ...source(
     "kosa",

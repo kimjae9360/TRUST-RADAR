@@ -83,6 +83,8 @@ test("upload an original deck, classify it by company, trash and restore with it
 test("dashboard summary buttons reveal the exact records and open details", async ({
   page,
 }) => {
+  // Fixtures carry a fixed 2026-12-10 deadline, so pin the browser clock before it.
+  await page.clock.setFixedTime(new Date("2026-12-04T00:00:00Z"));
   await page.goto("/");
   await page.locator(".briefing-stats > button").first().click();
   const panel = page.locator("#dashboard-stat-detail");

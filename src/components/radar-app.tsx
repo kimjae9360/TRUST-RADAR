@@ -28,6 +28,8 @@ import {
 } from "@/lib/intelligence-index";
 import { CardList } from "./card-list";
 import { HubView } from "./hub-view";
+import { SupportReportWorkspace } from "./support-report-workspace";
+import { WeeklyReportWorkspace } from "./weekly-report-workspace";
 import { CompanyInformation } from "./company-information";
 import { IntelligenceTable } from "./intelligence-table";
 import { DetailPanel } from "./detail-panel";
@@ -486,6 +488,10 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             canAdmin={canAdmin}
           />
         </Suspense>
+      ) : view === "support" ? (
+        <SupportReportWorkspace state={state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
+      ) : view === "weekly" ? (
+        <WeeklyReportWorkspace state={state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
       ) : view === "certifications" ? (
         <CertificationWorkspace
           state={state}

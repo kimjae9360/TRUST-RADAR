@@ -31,11 +31,14 @@ export function OpportunityCalendar({
   const today = koreanDayKey(now);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selected, setSelected] = useState(today);
-  const events = opportunityEvents(records);
+  const [layout, setLayout] = useState<"month" | "list">("month");
+  const [hidden, setHidden] = useState<string[]>([]);
+  const allEvents = opportunityEvents(records);
+  const events = allEvents.filter((e) => !hidden.includes(e.kind));
   const byDay = new Map<string, CalendarOpportunity[]>();
   for (const event of events)
     byDay.set(event.date, [...(byDay.get(event.date) ?? []), event]);
-  const datedIds = new Set(events.map((e) => e.recordId));
+  const datedIds = new Set(allEvents.map((e) => e.recordId));
   const unknown = records.filter((r) => !datedIds.has(r.id));
   const selectedEvents = byDay.get(selected) ?? [];
   const upcoming = events
@@ -57,6 +60,13 @@ export function OpportunityCalendar({
             ? "Result expected"
             : "Applications open",
     );
+  const kinds = [
+    ["deadline", "신청 마감", "Deadline"],
+    ["application-open", "접수 시작", "Applications open"],
+    ["event", "행사", "Event"],
+    ["result", "발표", "Result"],
+  ] as const;
+  const monthDays = [...byDay.keys()].filter((d) => d.startsWith(month)).sort();
   const choose = (day: string) => {
     setSelected(day);
     setMonth(day.slice(0, 7));
@@ -100,6 +110,14 @@ export function OpportunityCalendar({
             </span>
           </div>
           <div>
+            <div className="calendar-layout-switch" role="group" aria-label={t("달력 표시", "Calendar layout")}>
+              <button type="button" aria-pressed={layout === "month"} onClick={() => setLayout("month")}>
+                {t("월", "Month")}
+              </button>
+              <button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
+                {t("일정 목록", "Agenda")}
+              </button>
+            </div>
             <Button size="sm" onClick={() => choose(today)}>
               {t("오늘", "Today")}
             </Button>
@@ -129,7 +147,42 @@ export function OpportunityCalendar({
             </Button>
           </div>
         </header>
-        <div className="opportunity-calendar-scroll">
+        <div className="calendar-kind-filter" role="group" aria-label={t("일정 종류", "Date types")}>
+          {kinds.map(([id, ko, en]) => (
+            <button
+              key={id}
+              type="button"
+              className={id}
+              aria-pressed={!hidden.includes(id)}
+              onClick={() =>
+                setHidden(hidden.includes(id) ? hidden.filter((k) => k !== id) : [...hidden, id])
+              }
+            >
+              <i />
+              {t(ko, en)}
+              <span>{allEvents.filter((e) => e.kind === id && e.date.startsWith(month)).length}</span>
+            </button>
+          ))}
+        </div>
+        {layout === "list" && (
+          <ol className="calendar-month-list">
+            {monthDays.map((d) => (
+              <li key={d} className={d < today ? "past-day" : d === today ? "is-today" : ""}>
+                <time dateTime={d}>
+                  <strong>{Number(d.slice(-2))}</strong>
+                  <span>{formatDay(d, { weekday: "short" })}</span>
+                </time>
+                <div>{agenda(byDay.get(d)!)}</div>
+              </li>
+            ))}
+            {!monthDays.length && (
+              <li className="calendar-agenda-empty">
+                <p>{t("확인된 일정이 없습니다", "No verified dates")}</p>
+              </li>
+            )}
+          </ol>
+        )}
+        <div className="opportunity-calendar-scroll" hidden={layout !== "month"}>
           <table className="opportunity-calendar-table">
             <caption className="sr-only">
               {t(
@@ -208,17 +261,12 @@ export function OpportunityCalendar({
             </tbody>
           </table>
         </div>
-        <footer className="calendar-legend">
-          <span className="deadline">{t("신청 마감", "Deadline")}</span>
-          <span className="event">{t("행사", "Event")}</span>
-          <span className="tentative">{t("예정 일정", "Tentative")}</span>
-          <small>
-            {t(
-              "공식 원문에서 확인한 날짜 기준",
-              "Dates verified against source notices",
-            )}
-          </small>
-        </footer>
+        <p className="calendar-note">
+          {t(
+            "공식 원문에서 확인한 날짜 기준 · 점선은 예정 일정",
+            "Dates verified against source notices · dashed means tentative",
+          )}
+        </p>
       </section>
       <aside className="opportunity-date-agenda" aria-live="polite">
         <header>

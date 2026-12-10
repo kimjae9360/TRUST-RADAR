@@ -1,11 +1,20 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CalendarDays,
+  FileText,
+  Sparkles,
+  Timer,
+} from "lucide-react";
 import type { Workspace } from "@/lib/domain";
 import { formatDate } from "@/lib/domain";
 import {
   domesticSecurityNews,
+  opportunityKind,
+  opportunityKinds,
   opportunityStatus,
   relevantOpportunity,
   uniqueOpportunityRecords,
@@ -26,6 +35,7 @@ export function HomeWorkspace({
 }) {
   const { t, lang } = useLocale();
   const [statDetail, setStatDetail] = useState<number | null>(null);
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
   const today = koreanDayKey(now);
   const programs = uniqueOpportunityRecords(
     state.records.filter(relevantOpportunity),
@@ -95,6 +105,8 @@ export function HomeWorkspace({
       note: t("마감일이 확인된 공고", "With a verified deadline"),
       href: "/opportunities",
       items: open,
+      tone: "blue",
+      Icon: BriefcaseBusiness,
     },
     {
       label: t("7일 내 마감", "Due within 7 days"),
@@ -102,6 +114,8 @@ export function HomeWorkspace({
       note: t("서두를 공고", "Act first"),
       href: "/opportunities",
       items: due,
+      tone: "red",
+      Icon: Timer,
     },
     {
       label: t("새로 올라온 공고", "New this week"),
@@ -109,19 +123,103 @@ export function HomeWorkspace({
       note: t("최근 7일 안에 수집", "Collected in the last 7 days"),
       href: "/opportunities",
       items: fresh,
+      tone: "green",
+      Icon: Sparkles,
     },
   ];
   const detail = statDetail === null ? null : stats[statDetail];
+
+  const locale = lang === "ko" ? "ko-KR" : "en-US";
+  const day = (key: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "Asia/Seoul" }).format(
+      new Date(key + "T00:00:00+09:00"),
+    );
+  // Two-week strip: verified deadlines and events per day.
+  const allEvents = opportunityEvents(programs);
+  const strip = Array.from({ length: 14 }, (_, i) => {
+    const key = koreanDayKey(now + i * 86400000);
+    return { key, events: allEvents.filter((e) => e.date === key) };
+  });
+  const picked = strip.find((d) => d.key === pickedDay) ?? null;
+  // Active programs (not closed) by program area, largest first.
+  const active = programs.filter((r) => opportunityStatus(r, now) !== "closed");
+  const areas = opportunityKinds
+    .filter(([id]) => id !== "all")
+    .map(([id, ko, en]) => ({
+      id,
+      label: t(ko, en),
+      count: active.filter((r) => opportunityKind(r) === id).length,
+    }))
+    .filter((a) => a.count > 0)
+    .sort((a, b) => b.count - a.count);
+  const areaMax = Math.max(1, ...areas.map((a) => a.count));
+  const areaLabel = (record: (typeof programs)[number]) => {
+    const id = opportunityKind(record);
+    const found = opportunityKinds.find((k) => k[0] === id)!;
+    return { id, label: t(found[1], found[2]) };
+  };
+
+  const programRow = (r: (typeof programs)[number]) => {
+    const d = r.deadline ? daysUntil(r.deadline.slice(0, 10)) : null;
+    const area = areaLabel(r);
+    return (
+      <button className="briefing-program-row" key={r.id} onClick={() => onSelect(r.id)}>
+        <span className={`briefing-due ${d !== null && d <= 3 ? "urgent" : ""}`}>
+          <strong>
+            {d === null ? t("확인", "Check") : d === 0 ? t("오늘", "Today") : `D−${d}`}
+          </strong>
+          <time>{formatDate(r.deadline, lang)}</time>
+        </span>
+        <span className="briefing-program-name">
+          <strong>{r.title}</strong>
+          <small>
+            <i className={`area-dot ${area.id}`} />
+            {area.label} · {r.agency}
+          </small>
+        </span>
+        <ArrowUpRight size={16} />
+      </button>
+    );
+  };
+
+  const more = (href: string) => (
+    <Link href={href} className="dash-more">
+      {t("전체 보기", "View all")}
+      <ArrowUpRight size={13} />
+    </Link>
+  );
+
   return (
-    <section className="briefing-dashboard">
-      <div className="briefing-date">
-        <time>
-          {new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-US", {
-            dateStyle: "full",
-            timeZone: "Asia/Seoul",
-          }).format(new Date(now))}
-        </time>
-      </div>
+    <section className="dash">
+      <header className="dash-hero">
+        <div>
+          <time dateTime={today}>
+            {new Intl.DateTimeFormat(locale, {
+              dateStyle: "full",
+              timeZone: "Asia/Seoul",
+            }).format(new Date(now))}
+          </time>
+          <h2>
+            {due.length
+              ? t(`7일 안에 마감하는 공고가 ${due.length}건 있습니다`, `${due.length} programs close within 7 days`)
+              : t("7일 안에 마감하는 공고가 없습니다", "Nothing closes within 7 days")}
+          </h2>
+        </div>
+        <nav aria-label={t("바로 가기", "Shortcuts")}>
+          <Link href="/opportunities">
+            <CalendarDays size={15} />
+            {t("일정 달력", "Calendar")}
+          </Link>
+          <Link href="/support">
+            <Sparkles size={15} />
+            {t("맞춤 리포트", "Support report")}
+          </Link>
+          <Link href="/weekly">
+            <FileText size={15} />
+            {t("주간 동향", "Weekly trends")}
+          </Link>
+        </nav>
+      </header>
       {collectorStale && (
         <p className="briefing-warning" role="status">
           {t(
@@ -131,14 +229,18 @@ export function HomeWorkspace({
           <Link href="/sources">{t("수집 소스 확인", "Check sources")}</Link>
         </p>
       )}
-      <div className="briefing-stats briefing-stats-three">
+      <div className="briefing-stats dash-stats">
         {stats.map((s, index) => (
           <button
             key={s.label}
+            className={`tone-${s.tone}`}
             aria-expanded={statDetail === index}
             aria-controls="dashboard-stat-detail"
             onClick={() => setStatDetail(statDetail === index ? null : index)}
           >
+            <i>
+              <s.Icon size={20} />
+            </i>
             <span>{s.label}</span>
             <strong>{s.value}</strong>
             <small>{s.note}</small>
@@ -148,7 +250,7 @@ export function HomeWorkspace({
       {detail && (
         <section
           id="dashboard-stat-detail"
-          className="dashboard-stat-detail"
+          className="dash-card dashboard-stat-detail"
           aria-label={detail.label}
         >
           <header>
@@ -163,86 +265,76 @@ export function HomeWorkspace({
                 )}
               </p>
             </div>
-            <button onClick={() => setStatDetail(null)}>
-              {t("닫기", "Close")}
-            </button>
+            <button onClick={() => setStatDetail(null)}>{t("닫기", "Close")}</button>
           </header>
           <div className="briefing-programs">
-            {detail.items.map((record) => (
-              <button
-                key={record.id}
-                className="briefing-program-row"
-                onClick={() => onSelect(record.id)}
-              >
-                <span className="briefing-due">
-                  <strong>
-                    {record.deadline
-                      ? daysUntil(record.deadline.slice(0, 10)) === 0
-                        ? t("오늘", "Today")
-                        : `D−${daysUntil(record.deadline.slice(0, 10))}`
-                      : t("신규", "New")}
-                  </strong>
-                  <time>{formatDate(record.deadline, lang)}</time>
-                </span>
-                <span className="briefing-program-name">
-                  <strong>{record.title}</strong>
-                  <small>{record.agency}</small>
-                </span>
-                <ArrowUpRight size={16} />
-              </button>
-            ))}
+            {detail.items.map(programRow)}
             {!detail.items.length && (
               <p className="inline-empty">
                 {t("해당하는 공고가 없습니다.", "No matching opportunities.")}
               </p>
             )}
           </div>
-          <Link className="briefing-more" href={detail.href}>
+          <Link className="dash-more" href={detail.href}>
             {t("전체 화면에서 보기", "Open full view")}
             <ArrowUpRight size={13} />
           </Link>
         </section>
       )}
-      <div className="briefing-columns">
-        <div className="briefing-main">
-          <section className="briefing-section">
+
+      <section className="dash-card dash-strip" aria-label={t("2주 일정", "Next two weeks")}>
+        <header>
+          <h2>{t("2주 일정", "Next two weeks")}</h2>
+          {more("/opportunities")}
+        </header>
+        <div>
+          {strip.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              className={`${d.key === today ? "is-today " : ""}${d.events.length ? "has-events" : ""}`}
+              aria-pressed={pickedDay === d.key}
+              aria-label={`${day(d.key, { month: "long", day: "numeric" })}, ${d.events.length}${t("건", " items")}`}
+              onClick={() => setPickedDay(pickedDay === d.key ? null : d.key)}
+            >
+              <span>{day(d.key, { weekday: "short" })}</span>
+              <strong>{Number(d.key.slice(-2))}</strong>
+              <em>
+                {d.events.slice(0, 3).map((e) => (
+                  <i key={e.id} className={e.kind} />
+                ))}
+              </em>
+            </button>
+          ))}
+        </div>
+        {picked && (
+          <ul>
+            {picked.events.map((e) => (
+              <li key={e.id}>
+                <button onClick={() => onSelect(e.recordId)}>
+                  <b className={e.kind}>{e.label}</b>
+                  <span>{e.record.title}</span>
+                </button>
+              </li>
+            ))}
+            {!picked.events.length && (
+              <li className="inline-empty">{t("확인된 일정이 없습니다.", "No verified dates.")}</li>
+            )}
+          </ul>
+        )}
+      </section>
+
+      <div className="dash-grid">
+        <div className="dash-main">
+          <section className="dash-card">
             <header>
               <div>
                 <h2>{t("먼저 확인할 모집", "Applications to review")}</h2>
-                <p>
-                  {t(
-                    "가까운 기한부터 검토합니다",
-                    "Ordered by application deadline",
-                  )}
-                </p>
+                <p>{t("가까운 기한부터 검토합니다", "Ordered by application deadline")}</p>
               </div>
-              <Link href="/opportunities">
-                {t("전체 보기", "View all")}
-                <ArrowUpRight size={14} />
-              </Link>
+              {more("/opportunities")}
             </header>
-            <div className="briefing-programs">
-              {open.slice(0, 5).map((r) => {
-                const d = daysUntil(r.deadline!.slice(0, 10));
-                return (
-                  <button
-                    className="briefing-program-row"
-                    key={r.id}
-                    onClick={() => onSelect(r.id)}
-                  >
-                    <span className={`briefing-due ${d <= 3 ? "urgent" : ""}`}>
-                      <strong>{d === 0 ? t("오늘", "Today") : `D−${d}`}</strong>
-                      <time>{formatDate(r.deadline, lang)}</time>
-                    </span>
-                    <span className="briefing-program-name">
-                      <strong>{r.title}</strong>
-                      <small>{r.agency}</small>
-                    </span>
-                    <ArrowUpRight size={16} />
-                  </button>
-                );
-              })}
-            </div>
+            <div className="briefing-programs">{open.slice(0, 5).map(programRow)}</div>
             {!open.length && (
               <p className="inline-empty">
                 {t(
@@ -253,57 +345,120 @@ export function HomeWorkspace({
             )}
           </section>
           {savedPrograms.length > 0 && (
-            <section className="briefing-section">
+            <section className="dash-card">
               <header>
                 <div>
                   <h2>{t("관심 공고", "Saved programs")}</h2>
-                  <p>
-                    {t(
-                      "별표로 저장한 공고의 마감을 놓치지 않게 모았습니다",
-                      "Deadlines of the programs you starred",
-                    )}
-                  </p>
+                  <p>{t("별표로 저장한 공고의 마감을 놓치지 않게 모았습니다", "Deadlines of the programs you starred")}</p>
                 </div>
-                <Link href="/watchlist">
-                  {t("전체 보기", "View all")}
-                  <ArrowUpRight size={14} />
-                </Link>
+                {more("/watchlist")}
               </header>
-              <div className="briefing-programs">
-                {savedPrograms.map((r) => {
-                  const d = r.deadline
-                    ? daysUntil(r.deadline.slice(0, 10))
-                    : null;
-                  return (
-                    <button
-                      className="briefing-program-row"
-                      key={r.id}
-                      onClick={() => onSelect(r.id)}
-                    >
-                      <span
-                        className={`briefing-due ${d !== null && d <= 3 ? "urgent" : ""}`}
-                      >
-                        <strong>
-                          {d === null
-                            ? t("확인", "Check")
-                            : d === 0
-                              ? t("오늘", "Today")
-                              : `D−${d}`}
-                        </strong>
-                        <time>{formatDate(r.deadline, lang)}</time>
-                      </span>
-                      <span className="briefing-program-name">
-                        <strong>{r.title}</strong>
-                        <small>{r.agency}</small>
-                      </span>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="briefing-programs">{savedPrograms.map(programRow)}</div>
             </section>
           )}
-          <section className="briefing-section">
+          <div className="dash-duo">
+            <section className="dash-card">
+              <header>
+                <div>
+                  <h2>{t("경쟁사 최근 동향", "Recent competitor updates")}</h2>
+                </div>
+                {more("/competitors")}
+              </header>
+              {competitorNews.map((r) => (
+                <button className="briefing-news-row" key={r.id} onClick={() => onSelect(r.id)}>
+                  <span>
+                    <strong>{r.title}</strong>
+                    <small>
+                      {companyName.get(r.companyId!) ?? r.agency} · {formatDate(r.publishedAt ?? r.collectedAt, lang)}
+                    </small>
+                  </span>
+                </button>
+              ))}
+              {!competitorNews.length && (
+                <p className="inline-empty">{t("새 동향이 없습니다.", "No new updates.")}</p>
+              )}
+            </section>
+            <section className="dash-card">
+              <header>
+                <div>
+                  <h2>{t("국내 보안 뉴스", "Korean security news")}</h2>
+                </div>
+                {more("/news")}
+              </header>
+              {news.map((r) => (
+                <button className="briefing-news-row" key={r.id} onClick={() => onSelect(r.id)}>
+                  <span>
+                    <strong>{r.title}</strong>
+                    <small>
+                      {r.agency} · {formatDate(r.publishedAt, lang)}
+                    </small>
+                  </span>
+                </button>
+              ))}
+              {!news.length && (
+                <p className="inline-empty">
+                  {t("표시할 국내 보안 기사가 없습니다.", "No Korean security news.")}
+                </p>
+              )}
+            </section>
+          </div>
+        </div>
+        <aside className="dash-aside">
+          <section className="dash-card">
+            <header>
+              <div>
+                <h2>{t("앞으로 4주", "Next four weeks")}</h2>
+                <p>{t("마감·행사·예정 심사", "Deadlines, events & planned reviews")}</p>
+              </div>
+            </header>
+            <div className="briefing-agenda">
+              {events.map((e) => (
+                <button
+                  className={`briefing-deadline-row ${e.kind}`}
+                  key={e.id}
+                  onClick={() => onSelect(e.recordId)}
+                >
+                  <time dateTime={e.date}>
+                    <strong>{Number(e.date.slice(-2))}</strong>
+                    <span>{day(e.date, { month: "short" })}</span>
+                  </time>
+                  <span>
+                    <small>
+                      {e.label}
+                      {e.certainty === "tentative" ? t(" · 예정", " · Tentative") : ""}
+                      {e.time ? ` · ${e.time}` : ""}
+                    </small>
+                    <strong>{e.record.title}</strong>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {!events.length && (
+              <p className="inline-empty">{t("확인된 일정이 없습니다.", "No verified dates.")}</p>
+            )}
+          </section>
+          {areas.length > 0 && (
+            <section className="dash-card">
+              <header>
+                <div>
+                  <h2>{t("분야별 진행 공고", "Active programs by area")}</h2>
+                  <p>{t(`마감 전·기간 확인 ${active.length}건`, `${active.length} not yet closed`)}</p>
+                </div>
+              </header>
+              <ul className="dash-areas">
+                {areas.map((a) => (
+                  <li key={a.id}>
+                    <span>{a.label}</span>
+                    <i>
+                      <b className={a.id} style={{ width: `${(a.count / areaMax) * 100}%` }} />
+                    </i>
+                    <em>{a.count}</em>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section className="dash-card">
             <header>
               <div>
                 <h2>{t("최신 분석 보고서", "Latest analysis report")}</h2>
@@ -315,10 +470,7 @@ export function HomeWorkspace({
                     : ""}
                 </p>
               </div>
-              <Link href="/reports">
-                {t("전체 보기", "View all")}
-                <ArrowUpRight size={14} />
-              </Link>
+              {more("/reports")}
             </header>
             {report ? (
               <Link className="briefing-report" href="/reports">
@@ -329,131 +481,8 @@ export function HomeWorkspace({
                 </small>
               </Link>
             ) : (
-              <p className="inline-empty">
-                {t("아직 보고서가 없습니다.", "No reports yet.")}
-              </p>
+              <p className="inline-empty">{t("아직 보고서가 없습니다.", "No reports yet.")}</p>
             )}
-          </section>
-          <section className="briefing-section">
-            <header>
-              <div>
-                <h2>{t("경쟁사 최근 동향", "Recent competitor updates")}</h2>
-                <p>
-                  {t(
-                    "추적 중인 기업의 새 자료·기사",
-                    "New documents and articles from tracked companies",
-                  )}
-                </p>
-              </div>
-              <Link href="/competitors">
-                {t("전체 보기", "View all")}
-                <ArrowUpRight size={14} />
-              </Link>
-            </header>
-            {competitorNews.map((r) => (
-              <button
-                className="briefing-news-row"
-                key={r.id}
-                onClick={() => onSelect(r.id)}
-              >
-                <span>
-                  <strong>{r.title}</strong>
-                  <small>{companyName.get(r.companyId!) ?? r.agency}</small>
-                </span>
-                <time>{formatDate(r.publishedAt ?? r.collectedAt, lang)}</time>
-              </button>
-            ))}
-            {!competitorNews.length && (
-              <p className="inline-empty">
-                {t("새 동향이 없습니다.", "No new updates.")}
-              </p>
-            )}
-          </section>
-          <section className="briefing-section">
-            <header>
-              <div>
-                <h2>{t("국내 보안 뉴스", "Korean security news")}</h2>
-              </div>
-              <Link href="/news">
-                {t("전체 보기", "View all")}
-                <ArrowUpRight size={14} />
-              </Link>
-            </header>
-            {news.map((r) => (
-              <button
-                className="briefing-news-row"
-                key={r.id}
-                onClick={() => onSelect(r.id)}
-              >
-                <span>
-                  <strong>{r.title}</strong>
-                  <small>{r.agency}</small>
-                </span>
-                <time>{formatDate(r.publishedAt, lang)}</time>
-              </button>
-            ))}
-            {!news.length && (
-              <p className="inline-empty">
-                {t(
-                  "표시할 국내 보안 기사가 없습니다.",
-                  "No Korean security news.",
-                )}
-              </p>
-            )}
-          </section>
-        </div>
-        <aside className="briefing-aside">
-          <section className="briefing-section">
-            <header>
-              <div>
-                <h2>{t("앞으로 4주", "Next four weeks")}</h2>
-                <p>
-                  {t(
-                    "마감·행사·예정 심사",
-                    "Deadlines, events & planned reviews",
-                  )}
-                </p>
-              </div>
-              <CalendarDays size={17} />
-            </header>
-            <div className="briefing-agenda">
-              {events.map((e) => (
-                <button
-                  className="briefing-deadline-row"
-                  key={e.id}
-                  onClick={() => onSelect(e.recordId)}
-                >
-                  <time dateTime={e.date}>
-                    <strong>{Number(e.date.slice(-2))}</strong>
-                    <span>
-                      {new Intl.DateTimeFormat(
-                        lang === "ko" ? "ko-KR" : "en-US",
-                        { month: "short", timeZone: "Asia/Seoul" },
-                      ).format(new Date(e.date + "T00:00:00+09:00"))}
-                    </span>
-                  </time>
-                  <span>
-                    <small>
-                      {e.label}
-                      {e.certainty === "tentative"
-                        ? t(" · 예정", " · Tentative")
-                        : ""}
-                      {e.time ? ` · ${e.time}` : ""}
-                    </small>
-                    <strong>{e.record.title}</strong>
-                  </span>
-                </button>
-              ))}
-            </div>
-            {!events.length && (
-              <p className="inline-empty">
-                {t("확인된 일정이 없습니다.", "No verified dates.")}
-              </p>
-            )}
-            <Link className="briefing-more" href="/opportunities">
-              {t("달력으로 보기", "Open calendar")}
-              <ArrowUpRight size={13} />
-            </Link>
           </section>
         </aside>
       </div>

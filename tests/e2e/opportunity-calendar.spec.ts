@@ -114,6 +114,8 @@ test("schedule input rejects impossible dates and persists separate deadline and
 test("reference layout keeps local search, saved filters and mobile navigation usable", async ({
   page,
 }) => {
+  // Fixtures carry a fixed 2026-12-10 deadline, so pin the browser clock before it.
+  await page.clock.setFixedTime(new Date("2026-12-04T00:00:00Z"));
   await page.goto("/opportunities");
   await page.getByRole("button", { name: "카드", exact: true }).click();
   await page
