@@ -18,6 +18,16 @@ import {
 } from "@/lib/intelligence-index";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
+const letters = (text: string) =>
+  text.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, "");
+
+/** The collected summary, or the outlet's preview text when it only repeats the title. */
+function cardExcerpt(r: Intelligence) {
+  if (r.summary && !letters(r.summary).startsWith(letters(r.title)))
+    return r.summary;
+  return r.preview?.text;
+}
+
 export function CardList({
   records,
   sources,
@@ -169,6 +179,28 @@ export function CardList({
       <div className="intelligence-cards">
         {rows.map(({ lead: r, others }) => (
           <article className="intelligence-card" key={r.id}>
+            {view === "news" && (
+              <button
+                type="button"
+                className="card-media"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => onSelect(r.id)}
+              >
+                <span>{r.agency}</span>
+                {r.preview?.image && (
+                  // Linked, not copied: next/image would store the outlet's picture.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={r.preview.image}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => e.currentTarget.remove()}
+                  />
+                )}
+              </button>
+            )}
             <div className="intelligence-card-meta">
               <span className="card-country">
                 {r.country === "KR" ? t("국내", "Korea") : t("해외", "Global")}
@@ -204,13 +236,7 @@ export function CardList({
                   : r.title}
               </strong>
             </button>
-            {r.summary &&
-              !r.summary
-                .normalize("NFKC")
-                .replace(/[^\p{L}\p{N}]/gu, "")
-                .startsWith(
-                  r.title.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, ""),
-                ) && <p className="card-excerpt">{r.summary}</p>}
+            {cardExcerpt(r) && <p className="card-excerpt">{cardExcerpt(r)}</p>}
             {view === "news" && isIncident(r) && (
               <div className="incident-label">
                 <AlertTriangle size={12} />

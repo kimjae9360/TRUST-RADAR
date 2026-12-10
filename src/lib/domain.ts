@@ -21,6 +21,11 @@ export type Version = {
   observedAt: string;
   snapshot?: Incoming;
 };
+export type NewsPreview = {
+  url: string;
+  image?: string;
+  text?: string;
+};
 export type Intelligence = {
   id: string;
   title: string;
@@ -49,6 +54,7 @@ export type Intelligence = {
   sourceIds?: string[];
   schedule?: OpportunitySchedule[];
   exhibition?: { startDate: string; endDate: string; venue: string };
+  preview?: NewsPreview;
   checklist?: { id: string; label: string; done: boolean }[];
 };
 export type Incoming = Pick<

@@ -224,6 +224,8 @@ test("company profiles connect public documents and company filters", async ({
   page,
 }) => {
   await page.goto("/competitors");
+  await expect(page.locator(".company-cards > li")).toHaveCount(9);
+  await page.getByRole("button", { name: "리스트형" }).click();
   await expect(page.locator(".company-directory table")).toBeVisible();
   await expect(page.locator(".company-directory tbody tr")).toHaveCount(9);
   await page.getByRole("tab", { name: /해외 기업/ }).click();

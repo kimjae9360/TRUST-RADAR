@@ -10,6 +10,7 @@ import {
 import { mutateState } from "@/lib/server/store";
 import {ensureDailyReport} from '@/lib/server/daily-report';
 import { addDeadlineAlerts } from "@/lib/alerts";
+import { addNewsPreviews } from "@/lib/server/news-previews";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 export async function GET(request: Request) {
@@ -28,12 +29,14 @@ export async function GET(request: Request) {
     });
     const results = await collectDue(actor);
     const companies = await monitorDue(actor);
+    // A missing picture must never fail the collection cycle.
+    const previews = await addNewsPreviews(actor).catch(() => 0);
     await mutateState(actor.local, (s) => {
       addDeadlineAlerts(s);
       const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date()));
       if(hour>=9)ensureDailyReport(s);
     });
-    return Response.json({ results, companies });
+    return Response.json({ results, companies, previews });
   } catch (e) {
     return errorResponse(e);
   }

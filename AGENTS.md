@@ -45,3 +45,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 2026-12-10 (owner): 홈·사업 기회에는 정보보안 공고도 보인다(타 지역·교육·공모전 제외). 알림은 새 지원 공고와 마감 임박만 만든다. 로그인 1분 뒤 윈도우 예약 작업 `TrustRadar-AutoStart` 가 `Ensure-TrustRadar.ps1` 로 앱과 수집기를 켠다.
 - 2026-12-10 (owner): 정해진 곳의 반복 수집·업로드는 앱 수집 프로그램이 하고, Codex는 새 출처와 프로그램이 못 읽는 곳을 맡는다. 과기정통부·NIPA·K-Startup·IRIS(IITP 과제 포함)는 `src/lib/server/agency-boards.ts` 로 수집한다.
 - 2026-12-10 (owner, 위의 메뉴 목록을 대체): 주 메뉴는 대시보드, 사업 기회, 뉴스, 경쟁사, 주간 동향, 자료, 설정(하단). 경쟁사 메뉴는 국내·해외 기업 정보만 보여주고, 경쟁사 관련 기사·발표는 뉴스의 `경쟁사 동향` 탭(`/news?tab=competitor`)에 둔다. 뉴스에는 `변경 사항` 탭을 두지 않는다.
+- News card pictures and company logos are linked from the outlet or company site, never downloaded or stored. Previews match headlines against outlet RSS feeds (`src/lib/server/news-previews.ts`) and follow robots rules; do not decode Google News redirect links.
