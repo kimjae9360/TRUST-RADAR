@@ -519,6 +519,21 @@ sources.push(
       "공식 지정 페이지를 매일 확인. 행사일과 모집 마감을 구분하며 날짜·장소를 읽지 못하면 오류로 표시. 부스비·무료 참가를 추정하지 않음. 현재 회차만 연결, 차기 미공고 일정은 별도 추적.",
   })),
 );
+sources.push({
+  ...source(
+    "kisa-notices",
+    "KISA 공지사항 (설명회·모집)",
+    "KR",
+    "https://www.kisa.or.kr/rss/401",
+    "불필요 · 공식 RSS",
+    "보안 사업설명회·세미나·지원사업 모집 공지",
+    "kisa-notice",
+    "https://www.kisa.or.kr/702",
+  ),
+  intervalMinutes: 30,
+  policy:
+    "KISA가 구독용으로 공개한 RSS를 30분 간격으로 확인. 제목·링크·게시일만 제공되므로 행사일·마감은 제목에 적힌 경우에만 기록.",
+});
 for (const s of sources) if (stoppedSources.includes(s.id)) s.enabled = false;
 sources.push(
   ...[

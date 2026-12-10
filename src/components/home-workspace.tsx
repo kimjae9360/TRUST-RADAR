@@ -5,6 +5,9 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Sparkles,
   Timer,
@@ -19,7 +22,12 @@ import {
   relevantOpportunity,
   uniqueOpportunityRecords,
 } from "@/lib/intelligence-index";
-import { opportunityEvents, koreanDayKey } from "@/lib/opportunity-calendar";
+import {
+  calendarDays,
+  koreanDayKey,
+  opportunityEvents,
+  shiftMonth,
+} from "@/lib/opportunity-calendar";
 import { isDomesticExhibition } from "@/lib/exhibitions";
 import { useLocale } from "./context";
 
@@ -37,6 +45,9 @@ export function HomeWorkspace({
   const [statDetail, setStatDetail] = useState<number | null>(null);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const today = koreanDayKey(now);
+  // The two-week strip can be opened into a month calendar.
+  const [expanded, setExpanded] = useState(false);
+  const [month, setMonth] = useState(today.slice(0, 7));
   const programs = uniqueOpportunityRecords(
     state.records.filter(relevantOpportunity),
   );
@@ -82,14 +93,6 @@ export function HomeWorkspace({
   const collectorStale =
     !!state.lastSchedulerAt &&
     now - Date.parse(state.lastSchedulerAt) > 3 * 3600000;
-  const events = opportunityEvents(programs)
-    .filter(
-      (e) =>
-        e.date >= today &&
-        daysUntil(e.date) <= 28 &&
-        (!e.time || Date.parse(`${e.date}T${e.time}:00+09:00`) >= now),
-    )
-    .slice(0, 6);
   const news = state.records
     .filter(domesticSecurityNews)
     .sort((a, b) =>
@@ -140,7 +143,16 @@ export function HomeWorkspace({
     const key = koreanDayKey(now + i * 86400000);
     return { key, events: allEvents.filter((e) => e.date === key) };
   });
-  const picked = strip.find((d) => d.key === pickedDay) ?? null;
+  const monthDays = expanded
+    ? calendarDays(month).map((key) => ({
+        key,
+        events: allEvents.filter((e) => e.date === key),
+      }))
+    : [];
+  // Drop the sixth row when it belongs entirely to the next month.
+  if (monthDays.length && !monthDays[35].key.startsWith(month)) monthDays.length = 35;
+  const picked =
+    (expanded ? monthDays : strip).find((d) => d.key === pickedDay) ?? null;
   // Active programs (not closed) by program area, largest first.
   const active = programs.filter((r) => opportunityStatus(r, now) !== "closed");
   const areas = opportunityKinds
@@ -153,6 +165,34 @@ export function HomeWorkspace({
     .filter((a) => a.count > 0)
     .sort((a, b) => b.count - a.count);
   const areaMax = Math.max(1, ...areas.map((a) => a.count));
+  // Exhibitions and briefings still to come, nearest first.
+  // A review or move-in date of a support program is not a gathering.
+  const gatherings = programs
+    .filter(
+      (r) =>
+        r.exhibition ||
+        /설명회|박람회|전시회|콘퍼런스|컨퍼런스|세미나|포럼|공유회|데모\s*데이/.test(r.title),
+    )
+    .flatMap((record) => {
+      const next = allEvents.find(
+        (e) => e.recordId === record.id && e.kind === "event" && e.date >= today,
+      );
+      const show = record.exhibition;
+      if (show && show.endDate >= today)
+        return [
+          {
+            record,
+            date: show.startDate > today ? show.startDate : today,
+            time: next?.time,
+            venue: show.venue,
+          },
+        ];
+      return next
+        ? [{ record, date: next.date, time: next.time, venue: "" }]
+        : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
   const areaLabel = (record: (typeof programs)[number]) => {
     const id = opportunityKind(record);
     const found = opportunityKinds.find((k) => k[0] === id)!;
@@ -168,7 +208,9 @@ export function HomeWorkspace({
           <strong>
             {d === null ? t("확인", "Check") : d === 0 ? t("오늘", "Today") : `D−${d}`}
           </strong>
-          <time>{formatDate(r.deadline, lang)}</time>
+          <time dateTime={r.deadline ?? undefined}>
+            {r.deadline ? r.deadline.slice(5, 10).replace("-", ".") : ""}
+          </time>
         </span>
         <span className="briefing-program-name">
           <strong>{r.title}</strong>
@@ -212,7 +254,7 @@ export function HomeWorkspace({
           </Link>
           <Link href="/support">
             <Sparkles size={15} />
-            {t("지원 리포트", "Support report")}
+            {t("우리 회사 추천", "For us")}
           </Link>
           <Link href="/weekly">
             <FileText size={15} />
@@ -282,12 +324,123 @@ export function HomeWorkspace({
         </section>
       )}
 
-      <section className="dash-card dash-strip" aria-label={t("2주 일정", "Next two weeks")}>
+      <div className="dash-pair">
+          <section className="dash-card">
+            <header>
+              <div>
+                <h2>{t("먼저 확인할 모집", "Applications to review")}</h2>
+                <p>{t("가까운 기한부터 검토합니다", "Ordered by application deadline")}</p>
+              </div>
+              {more("/opportunities")}
+            </header>
+            <div className="briefing-programs">{open.slice(0, 5).map(programRow)}</div>
+            {!open.length && (
+              <p className="inline-empty">
+                {t(
+                  "마감일이 확인된 모집이 없습니다. 기간 미확인 공고는 사업 기회에서 확인하세요.",
+                  "No verified upcoming deadlines. Review undated programs in Opportunities.",
+                )}
+              </p>
+            )}
+          </section>
+          <section className="dash-card">
+            <header>
+              <div>
+                <h2>{t("박람회·설명회", "Events & briefings")}</h2>
+                <p>{t("다가오는 행사 일정", "Upcoming dates")}</p>
+              </div>
+              {more("/opportunities")}
+            </header>
+            <div className="briefing-agenda">
+              {gatherings.map((g) => (
+                <button
+                  className="briefing-deadline-row event"
+                  key={g.record.id}
+                  onClick={() => onSelect(g.record.id)}
+                >
+                  <time dateTime={g.date}>
+                    <strong>{Number(g.date.slice(-2))}</strong>
+                    <span>{day(g.date, { month: "short" })}</span>
+                  </time>
+                  <span>
+                    <strong>{g.record.title}</strong>
+                    <small>
+                      {daysUntil(g.date) === 0 ? t("오늘", "Today") : `D−${daysUntil(g.date)}`}
+                      {g.time ? ` · ${g.time}` : ""}
+                      {` · ${g.venue || g.record.agency}`}
+                    </small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {!gatherings.length && (
+              <p className="inline-empty">{t("예정된 행사가 없습니다.", "No upcoming events.")}</p>
+            )}
+          </section>
+      </div>
+
+      <section className="dash-card dash-strip" aria-label={t("일정", "Schedule")}>
         <header>
-          <h2>{t("2주 일정", "Next two weeks")}</h2>
-          {more("/opportunities")}
+          <h2>
+            {expanded
+              ? day(month + "-01", { year: "numeric", month: "long" })
+              : t("2주 일정", "Next two weeks")}
+          </h2>
+          <div className="dash-strip-tools">
+            {expanded && (
+              <span>
+                <button type="button" aria-label={t("이전 달", "Previous month")} onClick={() => setMonth(shiftMonth(month, -1))}>
+                  <ChevronLeft size={15} />
+                </button>
+                <button type="button" onClick={() => setMonth(today.slice(0, 7))}>
+                  {t("이번 달", "This month")}
+                </button>
+                <button type="button" aria-label={t("다음 달", "Next month")} onClick={() => setMonth(shiftMonth(month, 1))}>
+                  <ChevronRight size={15} />
+                </button>
+              </span>
+            )}
+            <button
+              type="button"
+              className="dash-expand"
+              aria-expanded={expanded}
+              onClick={() => {
+                setExpanded(!expanded);
+                setPickedDay(null);
+              }}
+            >
+              {expanded ? t("접기", "Collapse") : t("달력 펼치기", "Month view")}
+              <ChevronDown size={14} />
+            </button>
+            {more("/opportunities")}
+          </div>
         </header>
-        <div>
+        {expanded ? (
+          <div className="dash-month">
+            {monthDays.slice(0, 7).map((d) => (
+              <b key={d.key}>{day(d.key, { weekday: "short" })}</b>
+            ))}
+            {monthDays.map((d) => (
+              <button
+                key={d.key}
+                type="button"
+                className={`${d.key === today ? "is-today " : ""}${d.key.startsWith(month) ? "" : "is-outside"}`}
+                aria-pressed={pickedDay === d.key}
+                aria-label={`${day(d.key, { month: "long", day: "numeric" })}, ${d.events.length}${t("건", " items")}`}
+                onClick={() => setPickedDay(pickedDay === d.key ? null : d.key)}
+              >
+                <strong>{Number(d.key.slice(-2))}</strong>
+                {d.events.slice(0, 2).map((e) => (
+                  <span key={e.id} className={e.kind}>
+                    {e.record.title}
+                  </span>
+                ))}
+                {d.events.length > 2 && <small>+{d.events.length - 2}</small>}
+              </button>
+            ))}
+          </div>
+        ) : (
+        <div className="dash-days">
           {strip.map((d) => (
             <button
               key={d.key}
@@ -307,6 +460,7 @@ export function HomeWorkspace({
             </button>
           ))}
         </div>
+        )}
         {picked && (
           <ul>
             {picked.events.map((e) => (
@@ -326,24 +480,6 @@ export function HomeWorkspace({
 
       <div className="dash-grid">
         <div className="dash-main">
-          <section className="dash-card">
-            <header>
-              <div>
-                <h2>{t("먼저 확인할 모집", "Applications to review")}</h2>
-                <p>{t("가까운 기한부터 검토합니다", "Ordered by application deadline")}</p>
-              </div>
-              {more("/opportunities")}
-            </header>
-            <div className="briefing-programs">{open.slice(0, 5).map(programRow)}</div>
-            {!open.length && (
-              <p className="inline-empty">
-                {t(
-                  "마감일이 확인된 모집이 없습니다. 기간 미확인 공고는 사업 기회에서 확인하세요.",
-                  "No verified upcoming deadlines. Review undated programs in Opportunities.",
-                )}
-              </p>
-            )}
-          </section>
           {savedPrograms.length > 0 && (
             <section className="dash-card">
               <header>
@@ -404,39 +540,6 @@ export function HomeWorkspace({
           </div>
         </div>
         <aside className="dash-aside">
-          <section className="dash-card">
-            <header>
-              <div>
-                <h2>{t("앞으로 4주", "Next four weeks")}</h2>
-                <p>{t("마감·행사·예정 심사", "Deadlines, events & planned reviews")}</p>
-              </div>
-            </header>
-            <div className="briefing-agenda">
-              {events.map((e) => (
-                <button
-                  className={`briefing-deadline-row ${e.kind}`}
-                  key={e.id}
-                  onClick={() => onSelect(e.recordId)}
-                >
-                  <time dateTime={e.date}>
-                    <strong>{Number(e.date.slice(-2))}</strong>
-                    <span>{day(e.date, { month: "short" })}</span>
-                  </time>
-                  <span>
-                    <small>
-                      {e.label}
-                      {e.certainty === "tentative" ? t(" · 예정", " · Tentative") : ""}
-                      {e.time ? ` · ${e.time}` : ""}
-                    </small>
-                    <strong>{e.record.title}</strong>
-                  </span>
-                </button>
-              ))}
-            </div>
-            {!events.length && (
-              <p className="inline-empty">{t("확인된 일정이 없습니다.", "No verified dates.")}</p>
-            )}
-          </section>
           {areas.length > 0 && (
             <section className="dash-card">
               <header>

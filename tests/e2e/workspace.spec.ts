@@ -69,7 +69,7 @@ test("all navigation routes render without browser exceptions", async ({
     ["watchlist", "설정"],
     ["pipeline", "지원 현황"],
     ["reports", "자료"],
-    ["support", "지원 리포트"],
+    ["support", "사업 기회"],
     ["weekly", "주간 동향"],
     ["notifications", "설정"],
     ["sources", "설정"],
@@ -396,9 +396,10 @@ test("only relevant domestic programs enter opportunities and calendar days show
     "IBK창공 다음 회차",
   );
   await page.goto("/");
-  await expect(page.locator(".briefing-deadline-row").first()).toContainText(
-    "제로트러스트 자료",
-  );
-  await page.locator(".briefing-deadline-row").first().click();
+  const row = page
+    .locator(".dash-pair .briefing-program-row")
+    .filter({ hasText: "제로트러스트 자료" });
+  await expect(row.first()).toBeVisible();
+  await row.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });

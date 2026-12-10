@@ -9,6 +9,7 @@ import { ApiError, type Actor } from "./auth";
 import { grants } from "./grants";
 import { opportunityBoard } from "./opportunity-boards";
 import { collectExhibition } from "./exhibitions";
+import { kisaNotices } from "../kisa-notices";
 import {
   companyNewsLinks,
   companyNewsTitleMatches,
@@ -344,6 +345,7 @@ export async function fetchSource(source: Source): Promise<Incoming[]> {
   const urls = {
     nist: "https://csrc.nist.gov/CSRC/media/feeds/pubs/drafts-open-for-comment.xml",
     cisa: "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    "kisa-notice": "https://www.kisa.or.kr/rss/401",
   };
   if (source.connector === "none")
     throw new ApiError(422, "연결되지 않은 데이터 소스입니다.");
@@ -356,6 +358,14 @@ export async function fetchSource(source: Source): Promise<Incoming[]> {
   source.etag = response.etag ?? source.etag;
   source.modified = response.modified ?? source.modified;
   if (response.notModified) return [];
+  // KISA writes http links in its feed; the site itself serves https.
+  if (source.connector === "kisa-notice")
+    return kisaNotices(
+      parseRss(
+        response.text.replaceAll("http://www.kisa.or.kr/", "https://www.kisa.or.kr/"),
+        source,
+      ),
+    );
   const items = parseRss(response.text, source);
   if (source.connector === "nist") {
     const url = "https://csrc.nist.gov/pubs/sp/800/207/final";

@@ -6,6 +6,8 @@ test("support and weekly reports render and download", async ({ page }) => {
     ["/weekly", /Word로 받기/, ".docx"],
   ] as const) {
     await page.goto(path);
+    if (path === "/support")
+      await expect(page.getByRole("tab", { name: "우리 회사 추천" })).toHaveAttribute("aria-selected", "true");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page.getByRole("button", { name: button }).click(),

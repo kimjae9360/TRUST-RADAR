@@ -276,6 +276,6 @@ export function supportKakaoText(report: SupportReport) {
     "⭐ 추천 TOP 3",
     ...report.top.map((x, i) => `${i + 1}. ${short(x)} (마감 ${md(x)})`),
     "",
-    "상세는 TRUST RADAR > 지원 리포트",
+    "상세는 TRUST RADAR > 사업 기회 > 우리 회사 추천",
   ].join("\n");
 }

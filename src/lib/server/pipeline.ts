@@ -40,6 +40,9 @@ export function ingest(
       snapshot: structuredClone({ ...item, url }),
     };
     if (previous) {
+      // A title-only feed must not replace a record another source filled in.
+      const titleOnly =
+        item.sourceId === "kisa-notices" && previous.sourceId !== "kisa-notices";
       previous.lastSeenAt = now;
       previous.sourceIds = [
         ...new Set([
@@ -49,6 +52,7 @@ export function ingest(
       ];
       if (item.topic === "unverified-company-candidate")
         previous.topic = item.topic;
+      if (titleOnly) continue;
       if (
         previous.hash === hash ||
         hashText(JSON.stringify(evidence(previous))) === hash

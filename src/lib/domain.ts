@@ -85,6 +85,7 @@ export type Source = {
     | "grants"
     | "nist"
     | "cisa"
+    | "kisa-notice"
     | "bizinfo"
     | "company-rss"
     | "company-page"

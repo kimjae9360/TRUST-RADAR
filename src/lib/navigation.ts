@@ -140,7 +140,7 @@ export const navigation = [
 ];
 export type View = (typeof navigation)[number]["id"];
 /**
- * The sidebar has seven entries. Screens that belong together share one entry and
+ * The sidebar has six entries. Screens that belong together share one entry and
  * switch with tabs under the page title, so routes stay the same.
  */
 export const sidebarGroups = [
@@ -158,7 +158,7 @@ export const sidebarGroups = [
     en: "Opportunities",
     href: "/opportunities",
     icon: BriefcaseBusiness,
-    views: ["opportunities"],
+    views: ["opportunities", "support"],
   },
   {
     id: "market",
@@ -167,14 +167,6 @@ export const sidebarGroups = [
     href: "/competitors",
     icon: Building2,
     views: ["competitors", "news"],
-  },
-  {
-    id: "support",
-    ko: "지원 리포트",
-    en: "Support report",
-    href: "/support",
-    icon: Sparkles,
-    views: ["support"],
   },
   {
     id: "weekly",

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -33,6 +33,8 @@ export function OpportunityWorkspace({
   onSelect,
   onSave,
   canWrite,
+  initialTab = "open",
+  recommended,
 }: {
   state: Workspace;
   search: string;
@@ -42,10 +44,13 @@ export function OpportunityWorkspace({
   action?: (v: Record<string, unknown>) => void;
   canWrite: boolean;
   canAdmin?: boolean;
+  initialTab?: "open" | "support";
+  /** The company support report, shown as one of the tabs. */
+  recommended: ReactNode;
 }) {
   const { t, lang } = useLocale();
   const params = useSearchParams();
-  const [tab, setTab] = useState("open");
+  const [tab, setTab] = useState<string>(initialTab);
   const [kind, setKind] = useState(
     params.get("kind") === "exhibition" ? "exhibition" : "all",
   );
@@ -103,6 +108,7 @@ export function OpportunityWorkspace({
       >
         {[
           ["open", "모집 중", "Open"],
+          ["support", "우리 회사 추천", "For us"],
           ["closed", "종료", "Closed"],
           ["reference", "기관·다음 모집", "Institutions & next rounds"],
         ].map(([id, ko, en]) => (
@@ -119,7 +125,9 @@ export function OpportunityWorkspace({
           </button>
         ))}
       </div>
-      {tab === "reference" ? (
+      {tab === "support" ? (
+        recommended
+      ) : tab === "reference" ? (
         <>
           <h2 className="reference-heading">
             {t("다음 모집·결과 추적", "Upcoming rounds & results")}

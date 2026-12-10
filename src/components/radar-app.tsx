@@ -242,7 +242,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const pending = collect.isPending || mutate.isPending;
   const group = groupOf(view);
   const pageTitle =
-    group && sectionTabs[group.id]
+    group && group.views.length > 1
       ? t(group.ko, group.en)
       : t(current.ko, current.en);
   const overviewTab = search ? "all" : "summary";
@@ -319,6 +319,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             "overview",
             "sources",
             "opportunities",
+            "support",
             "investment",
             "policy",
             "technology",
@@ -476,9 +477,14 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             canWrite={canWrite}
           />
         </Suspense>
-      ) : view === "opportunities" ? (
+      ) : view === "opportunities" || view === "support" ? (
         <Suspense fallback={null}>
           <OpportunityWorkspace
+            key={view}
+            initialTab={view === "support" ? "support" : "open"}
+            recommended={
+              <SupportReportWorkspace state={query.data.state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
+            }
             state={state}
             search={search}
             now={now || query.dataUpdatedAt}
@@ -491,8 +497,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             canAdmin={canAdmin}
           />
         </Suspense>
-      ) : view === "support" ? (
-        <SupportReportWorkspace state={query.data.state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
       ) : view === "weekly" ? (
         <WeeklyReportWorkspace state={state} now={now || query.dataUpdatedAt} onSelect={setSelected} />
       ) : view === "certifications" ? (
