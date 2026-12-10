@@ -1908,3 +1908,11 @@
 :root[data-theme] .company-cards {
   min-width: 0;
 }
+
+/* The whole day cell is clickable. */
+:root[data-theme] .opportunity-calendar-table tbody td {
+  cursor: pointer;
+}
+:root[data-theme] .opportunity-calendar-table tbody td:hover:not(.selected-day) {
+  background: var(--hover);
+}

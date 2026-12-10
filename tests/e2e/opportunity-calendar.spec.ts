@@ -181,3 +181,12 @@ test("opportunity detail has no stage chips, checklist works, closed tab is date
   await page.getByRole("tab", { name: "종료", exact: true }).click();
   await expect(page.locator(".closed-note")).toContainText("마감일로만 구분");
 });
+
+test("clicking anywhere in a day cell selects that day", async ({ page }) => {
+  await page.goto("/opportunities?view=calendar");
+  const cell = page.locator(".opportunity-calendar-table tbody td").nth(24);
+  await expect(cell).not.toHaveClass(/selected-day/);
+  const box = (await cell.boundingBox())!;
+  await cell.click({ position: { x: box.width - 8, y: box.height - 8 } });
+  await expect(cell).toHaveClass(/selected-day/);
+});

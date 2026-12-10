@@ -213,6 +213,8 @@ export function OpportunityCalendar({
                         <td
                           key={day}
                           className={`${!day.startsWith(month) ? "outside-month " : ""}${day === selected ? "selected-day " : ""}${day < today ? "past-day" : ""}`}
+                          // Anywhere in the cell picks the day. The number stays the keyboard control.
+                          onClick={() => choose(day)}
                         >
                           <button
                             className={`calendar-day-number ${day === today ? "is-today" : ""}`}
