@@ -405,3 +405,18 @@ test("only relevant domestic programs enter opportunities and calendar days show
   await row.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("the bell lists alerts in place and links to the full list", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^알림/ }).click();
+  const panel = page.getByRole("region", { name: "최근 알림" });
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await page.getByRole("button", { name: /^알림/ }).click();
+  await panel.getByRole("link", { name: /전체 알림 보기/ }).click();
+  await expect(page).toHaveURL(/\/notifications$/);
+});

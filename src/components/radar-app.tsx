@@ -314,7 +314,11 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       view={view}
       search={search}
       setSearch={setSearch}
-      unread={state.notifications.filter((n) => !n.read).length}
+      notifications={state.notifications}
+      onOpenNotification={setSelected}
+      onReadAll={
+        canWrite ? () => action({ action: "notifications-read" }) : undefined
+      }
     >
       <div className="page-heading">
         <div>

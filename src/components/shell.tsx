@@ -9,18 +9,21 @@ import {
   Menu,
   X,
   Settings2,
-  Bell,
 } from "lucide-react";
 
 import { sidebarGroups, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
+import { NotificationBell } from "./notification-bell";
+import type { Workspace } from "@/lib/domain";
 
 export function Shell({
   view,
   search,
   setSearch,
-  unread = 0,
+  notifications,
+  onOpenNotification,
+  onReadAll,
   children,
 }: {
   view: string;
@@ -28,7 +31,9 @@ export function Shell({
   setSearch: (s: string) => void;
   local?: boolean;
   publicMode?: boolean;
-  unread?: number;
+  notifications: Workspace["notifications"];
+  onOpenNotification: (recordId: string) => void;
+  onReadAll?: () => void;
   children: React.ReactNode;
 }) {
   const { t, lang, setLang, dark, setDark } = useLocale();
@@ -144,21 +149,11 @@ export function Shell({
             </label>
           </div>
           <div className="header-tools">
-            <Link
-              href="/notifications"
-              className="bell-link"
-              aria-label={
-                unread
-                  ? t(
-                      `알림 ${unread}건 읽지 않음`,
-                      `${unread} unread notifications`,
-                    )
-                  : t("알림", "Notifications")
-              }
-            >
-              <Bell size={17} />
-              {unread ? <b>{unread > 99 ? "99+" : unread}</b> : null}
-            </Link>
+            <NotificationBell
+              notifications={notifications}
+              onOpen={onOpenNotification}
+              onReadAll={onReadAll}
+            />
             <button
               onClick={() => setLang(lang === "ko" ? "en" : "ko")}
               className="language"
