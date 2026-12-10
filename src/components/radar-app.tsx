@@ -8,6 +8,7 @@ import {
   Loader2,
 } from "lucide-react";
 import type { Workspace } from "@/lib/domain";
+import { fitVerdict } from "@/lib/intelligence-index";
 import { relevantRecord } from "@/lib/domain";
 import { navigation, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
@@ -203,6 +204,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       })),
   };
   const local = mode === "local";
+  const showIr = mode !== "public" || !!query.data.permissions?.irWrite;
   const canWrite = actor.role !== "viewer";
   const canAdmin = actor.role === "admin";
   const action = (body: Record<string, unknown>) =>
@@ -406,7 +408,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           </button>
         </div>
       )}
-      <SectionTabs view={view} />
+      <SectionTabs view={view} showIr={showIr} />
       {view === "companies" && (
         <div className="view-tabs company-tabs">
           {[
@@ -453,6 +455,10 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           search={search}
           onSelect={setSelected}
         />
+      ) : view === "decks" && !showIr ? (
+        <p className="inline-empty">
+          {t("IR 자료는 사내에서만 볼 수 있습니다.", "IR materials are available internally only.")}
+        </p>
       ) : view === "decks" ? (
         <Suspense fallback={null}>
           <IRDeckWorkspace
@@ -488,6 +494,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             }
             action={action}
             canWrite={canWrite}
+            showIr={showIr}
             canAdmin={canAdmin}
           />
         </Suspense>
@@ -591,6 +598,8 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             action({ action: "record", id: detail.id, patch })
           }
           canWrite={canWrite}
+          showIr={showIr}
+          fit={fitVerdict(detail, state.settings.businessProfile, now || query.dataUpdatedAt)}
         />
       )}
     </Shell>

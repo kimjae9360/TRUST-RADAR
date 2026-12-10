@@ -17,6 +17,9 @@ export function mergeCollectedRows(
       ? ["saved", "stage", "owner", "notes", "participation", "checklist"]
       : ["previewDocumentId"])
       if (key in existing) keep[key] = existing[key];
+    // The PC app is where 지원함/안 함 is chosen; keep an online choice only when the PC has none.
+    if ((value as { decision?: string }).decision === undefined && existing.decision !== undefined)
+      keep.decision = existing.decision;
     rows[index] = { ...value, ...keep };
   }
   return rows.length;

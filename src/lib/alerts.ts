@@ -51,6 +51,7 @@ export function addDeadlineAlerts(state: Workspace, now = Date.now()) {
     state.records.filter((r) => r.saved || relevantOpportunity(r)),
   ).forEach((r) => {
     if (!r.deadline || isDomesticExhibition(r)) return;
+    if (r.decision === "applied" || r.decision === "skipped") return;
     if (opportunityStatus(r, now) === "closed") return;
     const days = Math.round(
       (Date.parse(r.deadline.slice(0, 10) + "T00:00:00Z") - today) / 86400000,

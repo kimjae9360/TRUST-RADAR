@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { isValidElement, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -49,6 +49,8 @@ function Inline({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 export function ReportBody({ body }: { body: string }) {
+  const { t } = useLocale();
+  const [all, setAll] = useState(false);
   const lines = body.split("\n");
   const blocks: ReactNode[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -132,7 +134,23 @@ export function ReportBody({ body }: { body: string }) {
       </p>,
     );
   }
-  return <div className="report-document-body">{blocks}</div>;
+  // A long report opens on its first section; the other "##" headings unfold on click.
+  const starts = blocks.flatMap((b, i) => (isValidElement(b) && b.type === "h3" ? [i] : []));
+  if (starts.length < 3) return <div className="report-document-body">{blocks}</div>;
+  return (
+    <div className="report-document-body">
+      {blocks.slice(0, starts[0])}
+      <button type="button" className="report-expand" onClick={() => setAll(!all)}>
+        {all ? t("모두 접기", "Collapse all") : t("모두 펼치기", "Expand all")}
+      </button>
+      {starts.map((at, n) => (
+        <details key={at} open={all || n === 0}>
+          <summary>{blocks[at]}</summary>
+          {blocks.slice(at + 1, starts[n + 1])}
+        </details>
+      ))}
+    </div>
+  );
 }
 function ExecutionNotes({
   report,
@@ -352,7 +370,7 @@ export function ReportsWorkspace({
                       )}
                 </p>
               </div>
-              <ReportBody body={report.body} />
+              <ReportBody key={report.id} body={report.body} />
             </article>
             {strategy && (
               <ExecutionNotes

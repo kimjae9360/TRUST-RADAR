@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  authorize,
   sameOrigin,
   errorResponse,
   ApiError,
@@ -17,7 +16,7 @@ import {
 import { isCalendarDay } from "@/lib/opportunity-calendar";
 import { relevantOpportunity } from "@/lib/intelligence-index";
 import { deckProviders, deckGenerationEnabled } from "@/lib/server/deck-ai";
-import { authorizeIr, publicIrEditingEnabled } from "@/lib/server/ir-access";
+import { authorizeIr } from "@/lib/server/ir-access";
 export const runtime = "nodejs";
 const base = z.object({
   id: z.string().uuid(),
@@ -70,13 +69,13 @@ const inputSchema = z.discriminatedUnion("action", [
 ]);
 export async function GET(request: Request) {
   try {
-    const actor = await authorize(request);
+    const actor = await authorizeIr(request);
     const state = await readState(actor.local);
     const provider = process.env.IR_AI_PROVIDER ?? "disabled";
     const model = process.env.IR_AI_MODEL ?? "";
     return Response.json(
       {
-        readOnly: Boolean(actor.public) && !publicIrEditingEnabled(),
+        readOnly: false,
         publicMode:Boolean(actor.public),
         generationProviders: deckProviders(),
         generationEnabled: deckGenerationEnabled(),

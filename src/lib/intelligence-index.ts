@@ -422,27 +422,61 @@ export function relevantOpportunity(r: Intelligence) {
       isDomesticExhibition(r))
   );
 }
+type Profile = Workspace["settings"]["businessProfile"];
+/** A regional intake named without brackets, like "부산 6기". 경기 is left out: it also means the economy. */
+const otherRegionIntake =
+  /(?:부산|대구|인천|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)\s*(?:\d+\s*기|입주|지역|센터|캠퍼스)/;
+/** The longest business-age limit a notice states, in years; null when it states none. */
+function statedAgeLimit(r: Intelligence) {
+  const text = `${r.title} ${r.eligibility ?? ""} ${r.summary}`;
+  const years = [
+    ...text.matchAll(/(?:창업|설립|업력|개업)[^\d]{0,12}(\d{1,2})\s*년\s*(?:이내|이하|미만)/g),
+    ...text.matchAll(/(\d{1,2})\s*년\s*(?:이내|이하|미만)[^.\n\d]{0,8}(?:창업|스타트업|법인|중소기업)/g),
+  ].map((m) => Number(m[1]));
+  if (years.length) return Math.max(...years);
+  if (/예비\s*창업\s*(?:패키지|자)/.test(r.title) && !/기\s*창업|창업\s*기업/.test(r.title)) return 0;
+  return /초기\s*창업\s*패키지/.test(r.title) ? 3 : null;
+}
+function overAge(limit: number, r: Intelligence, startedAt: string, now: number) {
+  const end = new Date(startedAt + "T00:00:00+09:00");
+  end.setFullYear(end.getFullYear() + limit);
+  return (r.publishedAt ? Date.parse(r.publishedAt) : now) > end.getTime();
+}
+/**
+ * What the company profile alone can settle: business age and a notice for another region.
+ * It never says "you can apply"; the other conditions are only in the notice itself.
+ */
+export function fitVerdict(r: Intelligence, profile: Profile, now: number) {
+  if (!profile || isDomesticExhibition(r)) return null;
+  const limit = statedAgeLimit(r);
+  if (limit !== null && overAge(limit, r, profile.startedAt, now)) return "age" as const;
+  const elsewhere = otherRegionPattern.test(r.title) || otherRegionIntake.test(r.title);
+  if (profile.region.startsWith("서울") && elsewhere) return "region" as const;
+  return limit === null ? ("check" as const) : ("match" as const);
+}
+export const fitNames = {
+  age: ["업력 안 맞음", "Too old to apply"],
+  region: ["다른 지역 대상", "Other region"],
+  check: ["자격 확인 필요", "Check eligibility"],
+  match: ["업력 조건 맞음", "Age limit met"],
+} as const;
 export function applicationReview(
   r: Intelligence,
-  profile: Workspace["settings"]["businessProfile"],
+  profile: Profile,
   now: number,
 ) {
   const notes: string[] = [];
   const text = r.title + " " + (r.eligibility ?? "") + " " + r.summary;
   if (!profile) return ["회사 정보 등록 후 업력·소재지·중복수혜 확인"];
-  const ageLimit = text.match(
-    /(?:창업|설립|업력|개업)[^\d]{0,12}([357])\s*년\s*(?:이내|이하)/,
-  );
-  if (ageLimit) {
-    const limit = new Date(profile.startedAt + "T00:00:00+09:00");
-    limit.setFullYear(limit.getFullYear() + Number(ageLimit[1]));
-    const at = r.publishedAt ? Date.parse(r.publishedAt) : now;
+  const limit = statedAgeLimit(r);
+  if (limit !== null)
     notes.push(
-      at > limit.getTime()
-        ? `${ageLimit[1]}년 업력 기준 초과 가능 · 기준일 확인`
-        : `${ageLimit[1]}년 이내 업력 조건 · 공고 기준일 재확인`,
+      !overAge(limit, r, profile.startedAt, now)
+        ? `${limit}년 이내 업력 조건 · 공고 기준일 재확인`
+        : limit
+          ? `${limit}년 업력 기준 초과 가능 · 기준일 확인`
+          : "예비창업자 대상 · 이미 설립한 법인은 해당 여부 확인",
     );
-  }
   if (profile.officeSupport && /입주|사무공간|오피스|큐브/.test(text))
     notes.push("기존 입주 지원과 중복수혜 제한 확인");
   if (/수요(?:처|기업)|이용신청 기업|테스트베드 참여기업/.test(text))

@@ -7,7 +7,7 @@ export function dailyReportDraft(state:Workspace,at=new Date()){
  const date=koreanDate(at),now=at.getTime(),since=now-86400000;
  const recent=(r:Intelligence)=>Date.parse(r.publishedAt??r.collectedAt)>=since&&Date.parse(r.publishedAt??r.collectedAt)<=now;
  const news=state.records.filter(domesticSecurityNews).filter(recent).sort((a,b)=>(b.publishedAt??b.collectedAt).localeCompare(a.publishedAt??a.collectedAt)).slice(0,12);
- const opportunities=state.records.filter(relevantOpportunity).filter(r=>opportunityStatus(r,now)!=='closed').sort((a,b)=>(a.deadline??'9999').localeCompare(b.deadline??'9999')).slice(0,12);
+ const opportunities=state.records.filter(relevantOpportunity).filter(r=>r.decision!=='skipped').filter(r=>opportunityStatus(r,now)!=='closed').sort((a,b)=>(a.deadline??'9999').localeCompare(b.deadline??'9999')).slice(0,12);
  const changes=state.records.filter(r=>r.companyId&&(r.versions?.some(v=>Date.parse(v.observedAt)>=since)||Date.parse(r.collectedAt)>=since)).slice(0,12);
  const records=[...new Map([...news,...opportunities,...changes].map(r=>[r.id,r])).values()];
  const lines=[`# 제로트러스트 사업·시장 동향 보고서`,``,`${date} · SYINNOVATION · 일간 근거집계 초안`,``, `검토 범위: 최근 24시간 국내 보안 뉴스, 국내 제로트러스트·핀테크 사업, 국내·해외 기업 공식 자료. 자료 발행일과 확인일은 구분합니다.`,``,`## 1. 핵심 요약`,``, `- 확인된 국내 보안 기사 ${news.length}건, 마감 전·기간 미확인 관련 사업 ${opportunities.length}건, 최근 기업 자료·변경 ${changes.length}건.`,`- 이 문서는 출처 기반 자동 집계 초안입니다. 기사 사실 확인과 사업 적격성 판단을 마친 분석 보고서와 구분합니다.`,``,`## 2. 국내 지원·투자 기회`,``,`| 사업 | 기관 | 마감·접수기간 | 지원 전 확인 |`,`|---|---|---|---|`];

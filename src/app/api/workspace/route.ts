@@ -21,7 +21,7 @@ import { certificationGuides, certificationStages } from "@/lib/certifications";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 import { renewManagement } from "@/lib/server/management-access";
-import { publicIrEditingEnabled } from "@/lib/server/ir-access";
+import { publicIrEnabled } from "@/lib/server/ir-access";
 export async function GET(request: Request) {
   try {
     const actor = await authorize(request);
@@ -63,12 +63,13 @@ export async function GET(request: Request) {
       }));
     if (!actor.local) state.logs = state.logs.slice(0, 100);
     if (actor.role !== "admin") state.audit = [];
+    if (actor.public) for (const record of state.records) delete record.decision;
     return Response.json(
       {
         state,
         actor,
         permissions: {
-          irWrite: actor.role !== "viewer" || publicIrEditingEnabled(),
+          irWrite: actor.role !== "viewer" || publicIrEnabled(),
         },
         mode: actor.local ? "local" : actor.public ? "public" : "supabase",
       },
@@ -198,6 +199,7 @@ const action = z.discriminatedUnion("action", [
       owner: z.string().max(100).optional(),
       notes: z.string().max(10000).optional(),
       participation: z.enum(["unknown", "solo", "consortium"]).optional(),
+      decision: z.enum(["applied", "skipped", "none"]).optional(),
       checklist: z
         .array(
           z.object({

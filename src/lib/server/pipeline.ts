@@ -16,6 +16,32 @@ const evidence = (r: Incoming) => ({
   schedule: r.schedule ?? [],
   exhibition: r.exhibition,
 });
+/** Board pages print a view counter next to the post: it is not part of the notice. */
+const withoutCounters = (summary: string) =>
+  summary.replace(/\s*조회수\s*:\s*[\d,]+/g, "").replace(/ \d+(?= 최고관리자 )/g, "");
+/** Equal when only a view counter, the publish time or the order of the listed applicants moved. */
+const fingerprint = (r: Incoming) =>
+  hashText(
+    JSON.stringify(
+      evidence({
+        ...r,
+        publishedAt: "",
+        summary: withoutCounters(r.summary),
+        eligibility: r.eligibility?.split(", ").sort().join(", "),
+      }),
+    ),
+  );
+/** Drops versions that repeat an earlier one from the same source, and keeps the latest 20. */
+const compact = (versions: Workspace["records"][number]["versions"]) => {
+  const seen = new Set<string>();
+  return versions
+    .filter((v) => {
+      if (!v.snapshot) return true;
+      const key = v.snapshot.sourceId + fingerprint(v.snapshot);
+      return !seen.has(key) && Boolean(seen.add(key));
+    })
+    .slice(-20);
+};
 export function ingest(
   state: Workspace,
   items: Incoming[],
@@ -36,6 +62,7 @@ export function ingest(
       const stated = statedDeadline(item.summary, item.publishedAt);
       if (stated) item = { ...item, deadline: stated };
     }
+    item = { ...item, summary: withoutCounters(item.summary) };
     const hash = hashText(JSON.stringify(evidence(item)));
     const version = {
       hash,
@@ -58,22 +85,31 @@ export function ingest(
       if (item.topic === "unverified-company-candidate")
         previous.topic = item.topic;
       if (titleOnly) continue;
-      if (
-        previous.hash === hash ||
-        hashText(JSON.stringify(evidence(previous))) === hash
-      ) {
+      previous.versions = compact(previous.versions);
+      const print = fingerprint(item);
+      const mine = previous.versions
+        .filter((v) => v.snapshot?.sourceId === item.sourceId)
+        .map((v) => fingerprint(v.snapshot!));
+      // The last change came from another source and this one still says what it said before.
+      const unchangedSource =
+        previous.versions.at(-1)?.snapshot?.sourceId !== item.sourceId &&
+        mine.at(-1) === print;
+      if (previous.hash === hash || fingerprint(previous) === print || unchangedSource) {
+        previous.summary = withoutCounters(previous.summary);
         previous.hash = hash;
         continue;
       }
+      // A page that rotates between texts already seen is shown as is, without another version.
+      const repeat = mine.includes(print);
       const primarySource = previous.sourceId;
       Object.assign(previous, item, {
         sourceId: primarySource,
         url,
         hash,
-        collectedAt: now,
-        versions: [...previous.versions, version],
+        collectedAt: repeat ? previous.collectedAt : now,
+        versions: repeat ? previous.versions : [...previous.versions, version].slice(-20),
       });
-      changed++;
+      if (!repeat) changed++;
     } else {
       state.records.push({
         ...item,

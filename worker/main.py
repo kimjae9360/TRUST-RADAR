@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import httpx
 from extract import extract_bounded
 from cloud_sync import sync_cloud
+from backup import daily_backup
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 sys.stdout.reconfigure(encoding='utf-8')
@@ -56,6 +57,10 @@ if __name__ == '__main__':
     if len(secret) < 32:
         raise SystemExit('CRON_SECRET must contain at least 32 characters')
     while True:
+        try:
+            daily_backup()
+        except Exception as error:
+            logging.error('Backup failed: %s', error)
         try:
             run_cycle(base, secret)
             sync_cloud()

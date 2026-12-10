@@ -45,6 +45,8 @@ export type Intelligence = {
   stage: "inbox" | "review" | "pursuing" | "submitted" | "closed";
   owner: string;
   participation: "unknown" | "solo" | "consortium";
+  /** Our own choice on an open notice. Never published to public visitors. */
+  decision?: "applied" | "skipped" | "none";
   notes: string;
   budget?: string;
   eligibility?: string;

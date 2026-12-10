@@ -51,7 +51,7 @@ export function HomeWorkspace({
   const [month, setMonth] = useState(today.slice(0, 7));
   const programs = uniqueOpportunityRecords(
     state.records.filter(relevantOpportunity),
-  );
+  ).filter((r) => r.decision !== "skipped");
   const open = programs
     .filter(
       (r) => !isDomesticExhibition(r) && opportunityStatus(r, now) === "open",

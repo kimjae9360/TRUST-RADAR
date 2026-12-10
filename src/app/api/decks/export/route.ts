@@ -1,11 +1,12 @@
-import { authorize, errorResponse, ApiError } from "@/lib/server/auth";
+import { errorResponse, ApiError } from "@/lib/server/auth";
+import { authorizeIr } from "@/lib/server/ir-access";
 import { readState } from "@/lib/server/store";
 import { deckVisible, deckVersion } from "@/lib/decks";
 import { exportDeck } from "@/lib/server/deck-export";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
-    const actor = await authorize(request);
+    const actor = await authorizeIr(request);
     const params = new URL(request.url).searchParams;
     const state = await readState(actor.local);
     const deck = state.irDecks?.find(

@@ -2,7 +2,7 @@
 
 - Refresh reloads the latest stored collection data and is enabled for public readers. It must not claim that clicking it ran a source collection on Vercel. Show actual data synchronization time; source collection remains on the PC worker.
 
-- Latest owner-authorized IR exception: public visitors may upload shared PPTX/PDF, create/edit IR decks, classify recipient companies/purposes, and move decks to/from trash. Use the narrowly scoped IR authorization helper; do not grant public access to general administration or collector credentials. Shared AI limits and explicit transmission consent remain mandatory. Connected AI is enabled unless IR_DECK_AI_ENABLED=false.
+- IR is internal (owner, 2026-12-10, replaces the earlier public IR exception): public visitors see no IR tab and the deck APIs refuse them, reading included. RADAR_PUBLIC_IR=true reopens it. Local PC use and signed-in administrators are unchanged. Company documents and reports stay publicly readable for now by the owner's choice.
 - Light is the default theme (user override 2026-12-09, storage key radar-theme-v2); dark stays selectable and an explicit choice is preserved. A program is closed only when its deadline has passed — there is no "we applied" input, so no application-stage tabs or counts. Dashboard metrics expand the exact contributing records.
 
 - Latest access override: the owner requested direct access from the normal Vercel URL, without an invitation/login gate. Hosted reading is public by default unless RADAR_PUBLIC_ACCESS=false. Changes, paid AI and administration remain authenticated; keys never enter public responses.
@@ -46,3 +46,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 2026-12-10 (owner): 정해진 곳의 반복 수집·업로드는 앱 수집 프로그램이 하고, Codex는 새 출처와 프로그램이 못 읽는 곳을 맡는다. 과기정통부·NIPA·K-Startup·IRIS(IITP 과제 포함)는 `src/lib/server/agency-boards.ts` 로 수집한다.
 - 2026-12-10 (owner, 위의 메뉴 목록을 대체): 주 메뉴는 대시보드, 사업 기회, 뉴스, 경쟁사, 주간 동향, 자료, 설정(하단). 경쟁사 메뉴는 국내·해외 기업 정보만 보여주고, 경쟁사 관련 기사·발표는 뉴스의 `경쟁사 동향` 탭(`/news?tab=competitor`)에 둔다. 뉴스에는 `변경 사항` 탭을 두지 않는다.
 - News card pictures and company logos are linked from the outlet or company site, never downloaded or stored. Previews match headlines against outlet RSS feeds (`src/lib/server/news-previews.ts`) and follow robots rules; do not decode Google News redirect links.
+- 지원함/안 함 (record `decision`) is chosen in the PC app and removed from the public feed. Eligibility labels judge only business age and region; never label a notice as eligible to apply.

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import {
   X,
   ExternalLink,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/domain";
 import { categoryNames } from "@/lib/navigation";
 import { useLocale } from "./context";
+import { DecisionButtons, FitBadge } from "./decision-buttons";
 import { Button } from "./ui/button";
 import { deadlineCalendar } from "@/lib/ics";
 import { isIncident, incidentControls } from "@/lib/incident";
@@ -30,12 +32,16 @@ export function DetailPanel({
   onClose,
   onUpdate,
   canWrite,
+  showIr,
+  fit,
 }: {
   record: Intelligence;
   source?: Source;
   onClose: () => void;
   onUpdate: (patch: Partial<Intelligence>) => void;
   canWrite: boolean;
+  showIr: boolean;
+  fit: ComponentProps<typeof FitBadge>["verdict"];
 }) {
   const { t, lang } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -100,6 +106,7 @@ export function DetailPanel({
           <span className="muted">{record.country}</span>
         </div>
         <h2>{record.title}</h2>
+        {record.category === "opportunity" && <FitBadge verdict={fit} />}
         <div className="detail-actions">
           <Button asChild>
             <a href={record.url} target="_blank" rel="noopener noreferrer">
@@ -143,7 +150,7 @@ export function DetailPanel({
             {copied ? <Check size={14} /> : <Link2 size={14} />}
             {copied ? t("복사됨", "Copied") : t("원문 링크 복사", "Copy link")}
           </Button>
-          {record.category === "opportunity" && (
+          {record.category === "opportunity" && showIr && (
             <Button asChild variant="outline">
               <Link
                 href={`/decks?opportunity=${encodeURIComponent(record.id)}`}
@@ -155,6 +162,9 @@ export function DetailPanel({
             </Button>
           )}
         </div>
+        {record.category === "opportunity" && canWrite && (
+          <DecisionButtons record={record} onChange={(decision) => onUpdate({ decision })} />
+        )}
         <div className="view-tabs compact">
           <button
             className={tab === "detail" ? "selected" : ""}

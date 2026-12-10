@@ -18,11 +18,13 @@ import {
   opportunityKind,
   opportunityStatus,
   applicationReview,
+  fitVerdict,
   relevantOpportunity,
   uniqueOpportunityRecords,
 } from "@/lib/intelligence-index";
 import { programDirectory, nextProgramWatch } from "@/lib/program-directory";
 import { useLocale } from "./context";
+import { DecisionButtons, FitBadge } from "./decision-buttons";
 import { Button } from "./ui/button";
 import { OpportunityCalendar } from "./opportunity-calendar";
 import { koreanDayKey } from "@/lib/opportunity-calendar";
@@ -36,8 +38,10 @@ export function OpportunityWorkspace({
   onSelect,
   onSave,
   canWrite,
+  showIr,
   initialTab = "open",
   recommended,
+  action,
 }: {
   state: Workspace;
   search: string;
@@ -46,6 +50,7 @@ export function OpportunityWorkspace({
   onSave: (r: Intelligence) => void;
   action?: (v: Record<string, unknown>) => void;
   canWrite: boolean;
+  showIr: boolean;
   canAdmin?: boolean;
   initialTab?: "open" | "support";
   /** The company support report, shown as one of the tabs. */
@@ -64,6 +69,7 @@ export function OpportunityWorkspace({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("deadline");
   const [savedOnly, setSavedOnly] = useState(false);
+  const [showSkipped, setShowSkipped] = useState(false);
   const [hideExhibitions, setHideExhibitions] = useState(false);
   const profile = state.settings.businessProfile;
   const today = koreanDayKey(now);
@@ -73,7 +79,7 @@ export function OpportunityWorkspace({
   // An application window that has passed is closed. There is no field for "we applied or not",
   // so closing is decided only by the deadline date.
   const statusFilter = tab === "closed" ? "closed" : status;
-  const rows = allRelevant
+  const matching = allRelevant
     .filter(
       (r) =>
         `${r.title} ${r.agency} ${r.summary}`
@@ -101,6 +107,8 @@ export function OpportunityWorkspace({
               a.publishedAt ?? a.collectedAt,
             ),
     );
+  const skipped = matching.filter((r) => r.decision === "skipped").length;
+  const rows = showSkipped ? matching : matching.filter((r) => r.decision !== "skipped");
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 9) - 1));
   return (
     <div className="opportunity-workspace">
@@ -339,6 +347,19 @@ export function OpportunityWorkspace({
                 />
                 {t("관심 공고만", "Saved only")}
               </label>
+              {skipped > 0 && (
+                <label className="saved-program-filter">
+                  <input
+                    type="checkbox"
+                    checked={showSkipped}
+                    onChange={(e) => {
+                      setShowSkipped(e.target.checked);
+                      setPage(0);
+                    }}
+                  />
+                  {t(`안 함 ${skipped}건 보기`, `Show skipped (${skipped})`)}
+                </label>
+              )}
               <button
                 className="filter-reset"
                 onClick={() => {
@@ -402,6 +423,7 @@ export function OpportunityWorkspace({
                     <article className={`program-card ${opportunityKind(r)}`} key={r.id}>
                       <div className="program-card-heading">
                         <span className="tag">{t(label[1], label[2])}</span>
+                        <FitBadge verdict={fitVerdict(r, profile, now)} />
                         {daysLeft !== null && daysLeft >= 0 && (
                           <span
                             className={`program-dday ${daysLeft <= 3 ? "urgent" : ""}`}
@@ -461,12 +483,22 @@ export function OpportunityWorkspace({
                             <p key={n}>{n}</p>
                           ))}
                       </div>
+                      {canWrite && (
+                        <DecisionButtons
+                          record={r}
+                          onChange={(decision) =>
+                            action?.({ action: "record", id: r.id, patch: { decision } })
+                          }
+                        />
+                      )}
                       <footer>
-                        <Link
-                          href={`/decks?opportunity=${encodeURIComponent(r.id)}`}
-                        >
-                          {t("제출자료 준비", "Prepare pitch materials")}
-                        </Link>
+                        {showIr && (
+                          <Link
+                            href={`/decks?opportunity=${encodeURIComponent(r.id)}`}
+                          >
+                            {t("제출자료 준비", "Prepare pitch materials")}
+                          </Link>
+                        )}
                         <button onClick={() => onSelect(r.id)}>
                           {t("요건·제출서류", "Requirements & documents")}
                           <ArrowUpRight size={13} />

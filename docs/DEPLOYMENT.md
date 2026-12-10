@@ -63,4 +63,4 @@ SQLite DB의 실행 중 백업은 SQLite backup API 또는 종료 후 `data/rada
 수집은 PC에서 진행하며 RADAR_SYNC_URL로 Supabase에 전달합니다. PC 종료·절전 시 중단됩니다. 데이터 수집마다 GitHub 푸시나 Vercel 재배포를 하지 않습니다. 클라우드의 관심 표시·담당자·메모·제출 상태와 IR 수정은 수집 동기화가 덮어쓰지 않습니다.
 서버 키는 Vercel 환경변수에만 설정합니다. OPENAI_API_KEY, ANTHROPIC_API_KEY, PEXELS_API_KEY 값을 사이트나 Git에 넣지 않습니다. AI 전체 덱 생성은 IR_DECK_AI_ENABLED=true 설정과 화면의 개별 동의가 모두 필요하며 제공자 요금이 적용됩니다. 실제 유료 API 호출 검증은 별도입니다. Pexels 키 존재 여부만 확인하며 사진 검색/삽입은 아직 연결하지 않았습니다.
 현재 초대 방식에는 앞 절의 Supabase Auth 사용자 생성 단계가 필요하지 않습니다. workspace_state 및 documents 버킷은 공개하지 않고 서비스 역할로만 서버가 접근합니다. 수집기 연결키 변경 시 RADAR_SYNC_KEY_HASH에 로컬 CRON_SECRET의 SHA256을 설정합니다. 저장소의 초기 연결 지문은 키 원문이 아닙니다.
-
+2026-12-10 소유자 결정: IR은 사내 전용으로 되돌립니다. 위의 공개 IR 수정 설명은 더 이상 적용되지 않으며, `RADAR_PUBLIC_IR=true`를 설정해야만 다시 열립니다. 문서·보고서 공개 열람은 당분간 유지합니다.

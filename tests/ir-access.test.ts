@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllEnvs());
 it("allows explicitly configured public IR work without opening general management", async () => {
   vi.stubEnv("RADAR_LOCAL_PREVIEW", "false");
   vi.stubEnv("RADAR_PUBLIC_ACCESS", "true");
-  vi.stubEnv("RADAR_PUBLIC_IR_EDIT", "true");
+  vi.stubEnv("RADAR_PUBLIC_IR", "true");
   const request = new Request("https://radar.example/api/decks");
   expect(await authorizeIr(request, true)).toMatchObject({
     role: "analyst",
@@ -14,8 +14,15 @@ it("allows explicitly configured public IR work without opening general manageme
     id: "public-ir-operator",
   });
   await expect(authorize(request, true, true)).rejects.toThrow();
-  vi.stubEnv("RADAR_PUBLIC_IR_EDIT", "false");
+  vi.stubEnv("RADAR_PUBLIC_IR", "");
   await expect(authorizeIr(request, true)).rejects.toThrow();
+});
+it("hides IR from public visitors by default, reading included", async () => {
+  vi.stubEnv("RADAR_LOCAL_PREVIEW", "false");
+  vi.stubEnv("RADAR_PUBLIC_ACCESS", "true");
+  vi.stubEnv("RADAR_PUBLIC_IR", "");
+  const request = new Request("https://radar.example/api/decks");
+  await expect(authorizeIr(request)).rejects.toThrow();
 });
 it("enables connected generation unless explicitly disabled, without making a paid call", () => {
   vi.stubEnv("OPENAI_API_KEY", "test-only-key");
