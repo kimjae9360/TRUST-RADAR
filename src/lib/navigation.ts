@@ -140,14 +140,14 @@ export const navigation = [
 ];
 export type View = (typeof navigation)[number]["id"];
 /**
- * The sidebar has six entries. Screens that belong together share one entry and
+ * The sidebar has seven entries, most important first. Screens that belong together share one entry and
  * switch with tabs under the page title, so routes stay the same.
  */
 export const sidebarGroups = [
   {
     id: "home",
-    ko: "홈",
-    en: "Home",
+    ko: "대시보드",
+    en: "Dashboard",
     href: "/",
     icon: Inbox,
     views: ["overview"],
@@ -161,12 +161,20 @@ export const sidebarGroups = [
     views: ["opportunities", "support"],
   },
   {
-    id: "market",
-    ko: "시장·경쟁",
-    en: "Market",
+    id: "news",
+    ko: "뉴스",
+    en: "News",
+    href: "/news",
+    icon: Newspaper,
+    views: ["news"],
+  },
+  {
+    id: "competitors",
+    ko: "경쟁사",
+    en: "Competitors",
     href: "/competitors",
     icon: Building2,
-    views: ["competitors", "news"],
+    views: ["competitors"],
   },
   {
     id: "weekly",
@@ -202,10 +210,6 @@ export const sidebarGroups = [
 ] as const;
 /** Tabs shown under the page title when a sidebar entry holds several screens. */
 export const sectionTabs: Record<string, [string, string, string][]> = {
-  market: [
-    ["competitors", "경쟁사", "Competitors"],
-    ["news", "뉴스", "News"],
-  ],
   library: [
     ["documents", "자료실", "Documents"],
     ["reports", "보고서", "Reports"],

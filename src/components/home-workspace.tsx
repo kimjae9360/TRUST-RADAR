@@ -503,7 +503,7 @@ export function HomeWorkspace({
                 <div>
                   <h2>{t("경쟁사 최근 동향", "Recent competitor updates")}</h2>
                 </div>
-                {more("/competitors")}
+                {more("/news?tab=competitor")}
               </header>
               {competitorNews.map((r) => (
                 <button className="briefing-news-row" key={r.id} onClick={() => onSelect(r.id)}>

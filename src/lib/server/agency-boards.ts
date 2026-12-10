@@ -133,7 +133,96 @@ export function parseMsitDetail(
   });
 }
 
+type IrisRow = {
+  ancmId?: string;
+  ancmTl?: string;
+  ancmNo?: string;
+  ancmDe?: string;
+  sorgnNm?: string;
+  blngGovdSeNm?: string;
+  rcveStrDe?: string;
+  rcveEndDe?: string;
+};
+
+/** IRIS lists the R&D calls of every research agency, IITP included. */
+export function parseIris(rows: IrisRow[], source: Source): Incoming[] {
+  return rows.flatMap((row) => {
+    const title = clean(row.ancmTl ?? "");
+    if (!row.ancmId || !/^\d+$/.test(row.ancmId) || !title || NOT_OPEN.test(title))
+      return [];
+    // The address the site itself offers for sharing a notice.
+    const url = `https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=${row.ancmId}&ancmPrg=ancmIng`;
+    const start = day(row.rcveStrDe?.replace(/\./g, "-")),
+      end = day(row.rcveEndDe?.replace(/\./g, "-"));
+    return [
+      {
+        ...record(source, row.sorgnNm || "IRIS", {
+          title,
+          url,
+          summary: [
+            start && end ? `접수기간 ${start} ~ ${end}` : "",
+            row.sorgnNm,
+            row.blngGovdSeNm,
+            row.ancmNo ? "공고번호 " + row.ancmNo : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          publishedAt: published(row.ancmDe),
+          deadline: end,
+        }),
+        ...(start
+          ? {
+              schedule: [
+                {
+                  date: start,
+                  kind: "application-open" as const,
+                  label: "접수 시작",
+                  certainty: "confirmed" as const,
+                  sourceUrl: url,
+                },
+              ],
+            }
+          : {}),
+      },
+    ];
+  });
+}
+
+/** Open and upcoming calls, a few pages at most. */
+async function irisRows(list: string) {
+  const rows: IrisRow[] = [];
+  for (const [status, limit] of [
+    ["ancmIng", 3],
+    ["ancmPre", 2],
+  ] as const) {
+    for (let page = 1; page <= limit; page++) {
+      const response = await boundedFetch(
+        list,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            pageIndex: String(page),
+            ancmPrg: status,
+          }).toString(),
+        },
+        1_000_000,
+      );
+      const data = JSON.parse(response.text);
+      if (!Array.isArray(data.listBsnsAncmBtinSitu))
+        throw new Error("IRIS 공고 목록 형식 확인 필요");
+      rows.push(...data.listBsnsAncmBtinSitu);
+      if (page >= Number(data.paginationInfo?.totalPageCount ?? 1)) break;
+    }
+  }
+  return rows;
+}
+
 const boards: Record<string, { origin: string; list: string }> = {
+  iris: {
+    origin: "https://www.iris.go.kr",
+    list: "https://www.iris.go.kr/contents/retrieveBsnsAncmBtinSituList.do",
+  },
   msit: {
     origin: "https://www.msit.go.kr",
     list: "https://www.msit.go.kr/bbs/list.do?sCode=user&mPid=121&mId=311",
@@ -152,9 +241,14 @@ export async function agencyBoard(source: Source): Promise<Incoming[]> {
     .text;
   if (/^disallow:\s*\/(?:\s|$)/im.test(rules))
     throw new Error("robots 수집 제한");
-  const page = (await boundedFetch(board.list, {}, 3_000_000)).text;
+  const page =
+    source.id === "iris"
+      ? ""
+      : (await boundedFetch(board.list, {}, 3_000_000)).text;
   let found: Incoming[] = [];
-  if (source.id === "nipa") found = parseNipa(page, source);
+  if (source.id === "iris")
+    found = parseIris(await irisRows(board.list), source);
+  else if (source.id === "nipa") found = parseNipa(page, source);
   else if (source.id === "kstartup") found = parseKStartup(page, source);
   else
     for (const item of parseMsitList(page).slice(0, 10)) {

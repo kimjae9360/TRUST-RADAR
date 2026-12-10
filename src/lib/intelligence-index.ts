@@ -358,6 +358,19 @@ function sameNotice(title: string) {
     .replace(/[^\p{L}\p{N}]/gu, "");
   return key.length >= 25 ? "title:" + key : null;
 }
+/** Announcements and articles about a tracked company; profile and product pages are not news. */
+export function competitorNews(r: Intelligence) {
+  return (
+    r.category !== "opportunity" &&
+    (r.category === "competitor" || Boolean(r.companyId)) &&
+    ![
+      "company-profile",
+      "registered-public-document",
+      "unverified-company-candidate",
+    ].includes(r.topic ?? "") &&
+    Boolean(r.publishedAt || r.sourceId === "manual-research")
+  );
+}
 export function uniqueOpportunityRecords(records: Intelligence[]) {
   const groups = new Map<string, Intelligence>();
   const weight = (r: Intelligence) =>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseIris,
   parseKStartup,
   parseMsitDetail,
   parseMsitList,
@@ -13,7 +14,7 @@ const source = (id: string) => sources.find((s) => s.id === id)!;
 
 describe("agency boards", () => {
   it("are switched on in the catalog", () => {
-    for (const id of ["msit", "nipa", "kstartup"])
+    for (const id of ["msit", "nipa", "kstartup", "iris"])
       expect(source(id)).toMatchObject({
         connector: "opportunity-board",
         enabled: true,
@@ -66,6 +67,20 @@ describe("agency boards", () => {
       publishedAt: "2026-12-04T00:00:00+09:00",
       deadline: "2027-01-04",
     });
+  });
+
+  it("reads IRIS calls with their application period", () => {
+    const [row] = parseIris(
+      [{ ancmId: "000123", ancmTl: "정보보호 원천기술개발 신규과제 공고", ancmDe: "2026-12-01", sorgnNm: "정보통신기획평가원", rcveStrDe: "2026.12.05", rcveEndDe: "2027.01.05" }],
+      source("iris"),
+    );
+    expect(row).toMatchObject({
+      agency: "정보통신기획평가원",
+      deadline: "2027-01-05",
+      publishedAt: "2026-12-01T00:00:00+09:00",
+    });
+    expect(row.url).toContain("ancmId=000123");
+    expect(row.schedule?.[0]).toMatchObject({ date: "2026-12-05", kind: "application-open" });
   });
 
   it("shows one notice posted by two agencies once, keeping the dated one", () => {

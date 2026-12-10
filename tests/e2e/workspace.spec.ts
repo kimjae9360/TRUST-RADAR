@@ -55,11 +55,11 @@ test("all navigation routes render without browser exceptions", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   const pages = [
     ["", "대시보드"],
-    ["news", "시장·경쟁"],
+    ["news", "뉴스"],
     ["research", "정책·기관"],
     ["manage", "설정"],
     ["opportunities", "사업 기회"],
-    ["competitors", "시장·경쟁"],
+    ["competitors", "경쟁사"],
     ["investment", "투자 · IR"],
     ["policy", "정책 · 규제"],
     ["technology", "기술 · 특허"],
@@ -199,9 +199,11 @@ test("theme, English and narrow viewport remain usable", async ({ page }) => {
 test("news cards expose source evidence and incident review without prevention claims", async ({
   page,
 }) => {
-  await page.goto("/news");
+  await page.goto("/news?tab=competitor");
   await expect(page.locator(".intelligence-card")).toHaveCount(5);
-  await page.getByRole("button", { name: "보안사고", exact: true }).click();
+  await page.getByRole("button", { name: /^전체/ }).click();
+  await expect(page.locator(".intelligence-card")).toHaveCount(9);
+  await page.getByRole("button", { name: "보안 사고", exact: true }).click();
   await expect(page.locator(".intelligence-card")).toHaveCount(1);
   await page.locator(".record-title").first().click();
   await expect(page.locator(".incident-review")).toContainText(

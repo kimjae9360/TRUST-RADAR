@@ -3,7 +3,7 @@ import Link from "next/link";
 import { groupOf, sectionTabs } from "@/lib/navigation";
 import { useLocale } from "./context";
 
-/** Tabs for screens that share one sidebar entry (market: companies + news, library: documents + reports + IR decks). */
+/** Tabs for screens that share one sidebar entry (library: documents + reports + IR decks, settings). */
 export function SectionTabs({ view }: { view: string }) {
   const { t } = useLocale();
   const group = groupOf(view);

@@ -536,7 +536,7 @@ sources.push({
 });
 for (const s of sources) if (stoppedSources.includes(s.id)) s.enabled = false;
 // Sites first listed for manual checking that now have a collector.
-export const connectedBoards = ["msit", "nipa", "kstartup"];
+export const connectedBoards = ["msit", "nipa", "kstartup", "iris"];
 for (const s of sources.filter((s) => connectedBoards.includes(s.id)))
   Object.assign(s, {
     connector: "opportunity-board",
@@ -544,7 +544,7 @@ for (const s of sources.filter((s) => connectedBoards.includes(s.id)))
     intervalMinutes: 180,
     auth: "불필요 · 공개 게시판",
     policy:
-      "공개 공고 목록의 첫 페이지를 3시간 간격으로 확인(2026-12-10 robots.txt 확인). 로그인·차단 우회 없음. 과거 공고 전체 수집은 아님.",
+      "공개 공고 목록의 최근 목록(IRIS는 접수 중·예정)을 3시간 간격으로 확인(2026-12-10 robots.txt 확인). 로그인·차단 우회 없음. 과거 공고 전체 수집은 아님.",
   });
 sources.push(
   ...[

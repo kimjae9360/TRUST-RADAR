@@ -148,10 +148,10 @@ test("reference layout keeps local search, saved filters and mobile navigation u
   await page.getByRole("button", { name: "메뉴 열기", exact: true }).click();
   await page
     .getByRole("dialog", { name: "모바일 메뉴" })
-    .getByRole("link", { name: "시장·경쟁", exact: true })
+    .getByRole("link", { name: "경쟁사", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "시장·경쟁", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "경쟁사", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     await page.evaluate(

@@ -12,6 +12,10 @@ import type { Intelligence, Source } from "@/lib/domain";
 import { formatDate } from "@/lib/domain";
 import { isIncident } from "@/lib/incident";
 import { groupNews } from "@/lib/news-groups";
+import {
+  competitorNews,
+  domesticSecurityNews,
+} from "@/lib/intelligence-index";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
 export function CardList({
@@ -33,7 +37,13 @@ export function CardList({
 }) {
   const { t, lang } = useLocale();
   const [region, setRegion] = useState("all");
-  const [tab, setTab] = useState("all");
+  // Rendered in the browser only, so the address can choose the first tab.
+  const [tab, setTab] = useState(() =>
+    view === "news" &&
+    new URLSearchParams(window.location.search).get("tab") === "competitor"
+      ? "competitor"
+      : "all",
+  );
   const [sort, setSort] = useState(view === "news" ? "published" : "newest");
   const [page, setPage] = useState(0);
   const [source, setSource] = useState("all");
@@ -53,7 +63,8 @@ export function CardList({
         (tab === "all" ||
           (tab === "saved" && r.saved) ||
           (tab === "changes" && r.versions.length > 1) ||
-          (tab === "incident" && isIncident(r))),
+          (tab === "incident" && domesticSecurityNews(r) && isIncident(r)) ||
+          (tab === "competitor" && competitorNews(r))),
     )
     .sort((a, b) =>
       sort === "deadline"
@@ -76,9 +87,11 @@ export function CardList({
         {[
           ["all", t("전체", "All")],
           ...(view === "news"
-            ? [["incident", t("보안사고", "Security incidents")]]
-            : []),
-          ["changes", t("변경 사항", "Changes")],
+            ? [
+                ["incident", t("보안 사고", "Security incidents")],
+                ["competitor", t("경쟁사 동향", "Competitor updates")],
+              ]
+            : [["changes", t("변경 사항", "Changes")]]),
           ["saved", t("관심 정보", "Saved")],
         ].map(([id, label]) => (
           <button
@@ -86,6 +99,8 @@ export function CardList({
             className={tab === id ? "selected" : ""}
             onClick={() => {
               setTab(id);
+              setRegion("all");
+              setSource("all");
               setPage(0);
             }}
           >
@@ -95,7 +110,7 @@ export function CardList({
         ))}
       </div>
       <div className="card-toolbar">
-        {view !== "news" && (
+        {(view !== "news" || tab === "competitor") && (
           <select
             aria-label={t("지역 필터", "Country filter")}
             value={region}

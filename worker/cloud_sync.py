@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import logging
 import hashlib
+import time
 import httpx
 
 def chunks(rows, limit=2_400_000):
@@ -58,7 +59,13 @@ def sync_cloud():
     with httpx.Client(base_url=remote,headers={'Authorization':'Bearer '+os.environ['CRON_SECRET']},timeout=120,follow_redirects=False) as client:
         client.headers['Origin']=remote
         def send(body):
-            response=client.post('/api/worker/sync',json=body);response.raise_for_status();return response.json()
+            # The hosted database sometimes times out on one write; the merge is safe to repeat.
+            for attempt in range(3):
+                response=client.post('/api/worker/sync',json=body)
+                if response.status_code!=503 or attempt==2:break
+                time.sleep(10*(attempt+1))
+            if response.status_code>=400:logging.error('Cloud sync %s: HTTP %s %s',body['part'],response.status_code,response.text[:200])
+            response.raise_for_status();return response.json()
         base={k:v for k,v in state.items() if k not in ['records','documents','revision','audit','irAiRuns']}
         send({'part':'base','state':base})
         for key in ['records','documents']:

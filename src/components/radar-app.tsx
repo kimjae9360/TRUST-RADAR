@@ -22,6 +22,7 @@ import { OpportunityWorkspace } from "./opportunity-workspace";
 import { ReportsWorkspace } from "./reports-workspace";
 import { CertificationWorkspace } from "./certification-workspace";
 import {
+  competitorNews,
   domesticSecurityNews,
   relatedCompanies,
   relevantOpportunity,
@@ -87,7 +88,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [companyTab, setCompanyTab] = useState(
-    view === "competitors" ? "profiles" : view === "companies" ? "companies" : "updates",
+    view === "companies" ? "companies" : "updates",
   );
   const [notice, setNotice] = useState("");
   const [now, setNow] = useState(0);
@@ -207,7 +208,10 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const action = (body: Record<string, unknown>) =>
     mutate.mutate({ url: "/api/workspace", body });
   let records = state.records;
-  if (view === "news") records = records.filter(domesticSecurityNews);
+  if (view === "news")
+    records = records.filter(
+      (r) => domesticSecurityNews(r) || competitorNews(r),
+    );
   if (view === "opportunities")
     records = records.filter((r) => r.category === "opportunity");
   if (view === "investment")
@@ -219,7 +223,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
             r.title + " " + r.summary,
           )),
     );
-  if (view === "competitors" || view === "companies")
+  if (view === "companies")
     records = records.filter(
       (r) =>
         (r.category === "competitor" ||
@@ -399,22 +403,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
         </div>
       )}
       <SectionTabs view={view} />
-      {view === "competitors" && (
-        <div className="view-tabs company-tabs">
-          {[
-            ["profiles", t("기업 정보", "Company profiles")],
-            ["updates", t("수집된 동향", "Collected updates")],
-          ].map(([id, n]) => (
-            <button
-              key={id}
-              className={companyTab === id ? "selected" : ""}
-              onClick={() => setCompanyTab(id)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      )}
       {view === "companies" && (
         <div className="view-tabs company-tabs">
           {[
@@ -531,7 +519,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
           email={actor.email}
           onExport={exportCsv}
         />
-      ) : view === "competitors" && companyTab === "profiles" ? (
+      ) : view === "competitors" ? (
         <Suspense fallback={null}>
           <CompanyInformation
             state={state}
@@ -554,7 +542,6 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       ) : [
           "news",
           "opportunities",
-          "competitors",
           "companies",
           "investment",
           "policy",
