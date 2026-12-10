@@ -1579,3 +1579,66 @@
     font-size: 12px;
   }
 }
+
+:root[data-theme] .list-more {
+  justify-self: center;
+  display: block;
+  margin: 10px auto 0;
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--bg);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+:root[data-theme] .list-more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Other outlets covering the same incident. */
+:root[data-theme] .story-others {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+:root[data-theme] .story-others summary {
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+:root[data-theme] .story-others ul {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+:root[data-theme] .app-shell .story-others li button {
+  width: 100%;
+  padding: 5px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  line-height: 1.5;
+  cursor: pointer;
+}
+:root[data-theme] .app-shell .calendar-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root[data-theme] .app-shell .calendar-export:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

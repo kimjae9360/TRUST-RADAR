@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { canonicalize, type Incoming, type Workspace } from "../domain";
+import { statedDeadline } from "../stated-period";
 export const hashText = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 const evidence = (r: Incoming) => ({
@@ -31,6 +32,10 @@ export function ingest(
         (!item.schedule.length && item.sourceId !== "manual-research"))
     )
       item = { ...item, schedule: previous.schedule };
+    if (!item.deadline && item.category === "opportunity" && item.country === "KR") {
+      const stated = statedDeadline(item.summary, item.publishedAt);
+      if (stated) item = { ...item, deadline: stated };
+    }
     const hash = hashText(JSON.stringify(evidence(item)));
     const version = {
       hash,

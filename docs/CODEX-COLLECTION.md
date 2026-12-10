@@ -72,6 +72,8 @@
 `category: "opportunity"`, `country: "KR"`, `exhibition: {startDate, endDate, venue}`.
 
 - **KISA 공지사항은 앱이 공식 RSS로 30분마다 자동 수집한다.** 같은 글은 원문에서 사전등록 마감·장소를 확인해 보완 등록만 한다.
+- 매주 `node scripts/register-research.mjs --no-deadline` 으로 마감일이 빈 공고를 뽑아 원문의 접수기간을 확인하고, 확인되면 같은 URL로 다시 등록한다. 원문에 날짜가 없으면 그대로 둔다.
+- 자동 수집이 실패하는 곳(자동 접근 제한·차단)도 매주 직접 확인한다: 기업·제품 자료(SGA솔루션즈, 소프트캠프, 피앤피시큐어, 휴네시온, Appgate, Fortinet), Cloudflare·Okta IR 자료, SECON·eGISEC
 - 자동 수집이 안 되는 곳은 매일 직접 확인한다: KOSA(sw.or.kr 공지·설명회), NIPA, IITP, 금융보안원, KISIA
 - SECON·eGISEC, ISEC, 코리아 핀테크 위크
 - KISA·금융보안원 설명회와 콘퍼런스, SW·정보보호 수요예보 설명회

@@ -6,6 +6,7 @@ import type { Intelligence } from "./domain";
 import { isDomesticExhibition } from "./exhibitions";
 import {
   opportunityStatus,
+  otherRegionPattern,
   relevantOpportunity,
   uniqueOpportunityRecords,
 } from "./intelligence-index";
@@ -45,9 +46,6 @@ const OTHER_INDUSTRY =
 const NOT_FUNDING = /성과\s*공유회|참석|세미나|설명회|데모\s*데이|demo\s*day|통번역|보도자료|멘토링|오피스\s*아워|밋업/i;
 /** A notice with no known deadline that is this old has most likely closed. */
 const STALE_AFTER = 90 * 86400000;
-/** A region tag at the start, or a program named after a region in brackets. */
-const OTHER_REGION =
-  /^\s*\[(?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\]|\((?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s/;
 /** Programs the company already applied to or receives; they are left out to avoid duplicate support. */
 const ALREADY_HELD = [/특허.{0,10}(?:출원|등록).{0,10}바우처/, /SaaS\s*개발\s*환경\s*지원/i];
 
@@ -92,7 +90,7 @@ export function assessSupport(r: Intelligence, now: number): SupportItem | null 
     fit = "low";
     notes.push("제조·타 업종 중심 공고");
   }
-  if (OTHER_REGION.test(r.title)) {
+  if (otherRegionPattern.test(r.title)) {
     fit = "low";
     notes.push("지역 제한 가능 · 소재지 요건 확인");
   }

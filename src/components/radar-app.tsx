@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { Workspace } from "@/lib/domain";
 import { relevantRecord } from "@/lib/domain";
-import { navigation, groupOf, sectionTabs } from "@/lib/navigation";
+import { navigation, groupOf } from "@/lib/navigation";
 import { useLocale } from "./context";
 import { AccessGate } from "./access-gate";
 import { Shell } from "./shell";
@@ -29,6 +29,7 @@ import {
 import { CardList } from "./card-list";
 import { HubView } from "./hub-view";
 import { SupportReportWorkspace } from "./support-report-workspace";
+import { isAlert } from "@/lib/alerts";
 import { WeeklyReportWorkspace } from "./weekly-report-workspace";
 import { CompanyInformation } from "./company-information";
 import { IntelligenceTable } from "./intelligence-table";
@@ -190,6 +191,7 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
   const { actor, mode } = query.data;
   const state = {
     ...query.data.state,
+    notifications: query.data.state.notifications.filter(isAlert),
     records: query.data.state.records
       .filter(relevantRecord)
       .filter((r) => r.category !== "opportunity" || relevantOpportunity(r))

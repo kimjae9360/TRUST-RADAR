@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
+  CalendarPlus,
   LayoutGrid,
   Search,
 } from "lucide-react";
@@ -26,6 +27,8 @@ import { Button } from "./ui/button";
 import { OpportunityCalendar } from "./opportunity-calendar";
 import { koreanDayKey } from "@/lib/opportunity-calendar";
 import { isDomesticExhibition } from "@/lib/exhibitions";
+import { calendarFile } from "@/lib/ics";
+import { downloadFile } from "./report-actions";
 export function OpportunityWorkspace({
   state,
   search,
@@ -351,6 +354,27 @@ export function OpportunityWorkspace({
               >
                 {t("초기화", "Reset")}
               </button>
+              {tab !== "closed" && (
+                <button
+                  type="button"
+                  className="calendar-export"
+                  title={t(
+                    "보이는 공고의 마감·행사를 구글·아웃룩 달력에 넣는 파일입니다. 관심 공고만 넣으려면 '관심 공고만'을 선택하세요.",
+                    "Deadlines and events of the listed programs for Google or Outlook calendar.",
+                  )}
+                  disabled={!calendarFile(rows, now).count}
+                  onClick={() =>
+                    downloadFile(
+                      `trust-radar_${today.replaceAll("-", "")}.ics`,
+                      calendarFile(rows, now).text,
+                      "text/calendar;charset=utf-8",
+                    )
+                  }
+                >
+                  <CalendarPlus size={14} />
+                  {t("내 달력에 넣기 (.ics)", "Add to my calendar (.ics)")}
+                </button>
+              )}
               <span className="result-count">
                 {rows.length} {t("개 공고", "programs")}
               </span>

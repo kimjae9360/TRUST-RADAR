@@ -91,13 +91,6 @@ export async function monitorCompany(id: string, actor: Actor) {
         error: null,
       });
       audit(s, `company:monitor:${id}`, actor.id);
-      if (result.added || result.changed)
-        s.notifications.unshift({
-          id: crypto.randomUUID(),
-          title: `${company.name}: 신규 ${result.added} · 변경 ${result.changed}`,
-          createdAt: new Date().toISOString(),
-          read: false,
-        });
       s.logs = s.logs.slice(0, 500);
       return result;
     });

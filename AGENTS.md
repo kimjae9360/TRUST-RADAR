@@ -42,3 +42,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 2026-12-10 (owner): 자료 수집은 Codex가 한다. 수집을 요청받으면 `docs/CODEX-COLLECTION.md` 를 읽고 그대로 따른다.
 - 2026-12-10 (owner): 두 스킬 화면은 주 메뉴에 둔다(홈, 사업 기회, 시장·경쟁, 주간 동향, 자료, 설정. 맞춤 지원 리포트는 사업 기회의 `우리 회사 추천` 탭이며 `/support` 로도 열린다). 앱의 자동 수집기는 계속 켜두며, 켜진 상태 확인과 재실행은 Codex가 `Ensure-TrustRadar.ps1` 로 한다.
 - 2026-12-10 (owner): 설명회·행사도 바로 수집한다. 공식 RSS 등 허용된 통로가 있는 곳(KISA 공지)은 앱이 자동 수집하고, 접근을 막는 곳(KOSA 등)은 우회하지 않고 Codex가 매일 확인한다.
+- 2026-12-10 (owner): 홈·사업 기회에는 정보보안 공고도 보인다(타 지역·교육·공모전 제외). 알림은 새 지원 공고와 마감 임박만 만든다. 로그인 1분 뒤 윈도우 예약 작업 `TrustRadar-AutoStart` 가 `Ensure-TrustRadar.ps1` 로 앱과 수집기를 켠다.

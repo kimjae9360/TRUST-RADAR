@@ -1,3 +1,4 @@
+import { addNewProgramAlerts } from "@/lib/alerts";
 import { z } from "zod";
 import {
   authorize,
@@ -321,6 +322,7 @@ export async function POST(request: Request) {
             !state.companies.some((c) => c.id === input.companyId)
           )
             throw new ApiError(400, "기업을 확인하세요.");
+          const before = new Set(state.records.map((r) => r.id));
           ingest(state, [
             {
               ...input,
@@ -328,6 +330,7 @@ export async function POST(request: Request) {
               topic: "verified-research",
             },
           ]);
+          addNewProgramAlerts(state, before);
           break;
         }
         case "document-preview": {

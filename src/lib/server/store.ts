@@ -5,6 +5,7 @@ import { companies, sources, stoppedSources } from "../catalog";
 import { emptyState, type Workspace } from "../domain";
 import { ApiError } from "./auth";
 import { companyNewsSource } from "../company-news";
+import { statedDeadline } from "../stated-period";
 function initial(): Workspace {
   return {
     ...emptyState(),
@@ -34,6 +35,10 @@ function evolve(state: Workspace) {
   }
   for (const s of state.sources)
     if (stoppedSources.includes(s.id)) s.enabled = false;
+  // Notices stored before the period was read from their text.
+  for (const r of state.records)
+    if (!r.deadline && r.category === "opportunity" && r.country === "KR")
+      r.deadline = statedDeadline(r.summary, r.publishedAt);
   return state;
 }
 export function adminClient() {

@@ -29,6 +29,7 @@ import {
   shiftMonth,
 } from "@/lib/opportunity-calendar";
 import { isDomesticExhibition } from "@/lib/exhibitions";
+import { groupNews } from "@/lib/news-groups";
 import { useLocale } from "./context";
 
 export function HomeWorkspace({
@@ -93,14 +94,18 @@ export function HomeWorkspace({
   const collectorStale =
     !!state.lastSchedulerAt &&
     now - Date.parse(state.lastSchedulerAt) > 3 * 3600000;
-  const news = state.records
-    .filter(domesticSecurityNews)
-    .sort((a, b) =>
-      (b.publishedAt ?? b.collectedAt).localeCompare(
-        a.publishedAt ?? a.collectedAt,
-      ),
-    )
-    .slice(0, 5);
+  const news = groupNews(
+    state.records
+      .filter(domesticSecurityNews)
+      .sort((a, b) =>
+        (b.publishedAt ?? b.collectedAt).localeCompare(
+          a.publishedAt ?? a.collectedAt,
+        ),
+      )
+      .slice(0, 60),
+  )
+    .slice(0, 5)
+    .map((g) => g.lead);
   const stats = [
     {
       label: t("모집 중인 사업", "Open programs"),

@@ -8,9 +8,11 @@ export function extractPublicDocuments(html:string,base:string){
  $('a[href]').each((_,a)=>{const href=$(a).attr('href')??'';if(!/\.(pdf|docx?|pptx?|hwpx?)(?:[?#]|$)|\/static-files\/|\/data-sheets\/|\/white-papers\//i.test(href))return;try{const url=new URL(href,base).toString();if(!safePublicUrl(url))return;const title=($(a).attr('aria-label')||$(a).attr('title')||$(a).text()||decodeURIComponent(new URL(url).pathname.split('/').pop()??'PDF')).replace(/\s+/g,' ').trim().slice(0,180);if(/mp4|webcast|listen to/i.test(title))return;const prev=docs.get(url);if(!prev||title.length>prev.title.length)docs.set(url,{title,url});}catch{}});
  return [...docs.values()].slice(0,60);
 }
+// Homepages that answer with a redirect; collection starts at the page they point to.
+const LANDING:Record<string,string>={'https://www.ahnlab.com':'https://www.ahnlab.com/ko','https://www.monitorapp.com':'https://www.monitorapp.com/en','https://www.akamai.com':'https://www.akamai.com/ko','https://www.microsoft.com':'https://www.microsoft.com/ko-kr'};
 export async function collectCompanyPublic(source:Source):Promise<Incoming[]>{
  const company=companies.find(c=>c.id===source.companyId);if(!company)throw new Error('등록되지 않은 기업의 수집 요청');
- const base=company.url;let robots='';
+ const base=LANDING[company.url]??company.url;let robots='';
  try{robots=(await boundedFetch(new URL('/robots.txt',base).toString(),{},200_000)).text;}catch(e){if(!(e instanceof Error)||!/HTTP 404/.test(e.message))throw new Error('robots 확인 실패 · 자동 수집 보류');}
  const blocked=(url:string)=>robots.split('\n').some(l=>{const rule=l.match(/^\s*disallow:\s*(\S+)/i)?.[1];return rule&&new URL(url).pathname.startsWith(rule)});
  if(blocked(base))throw new Error('robots 정책에서 홈페이지 수집 제한');

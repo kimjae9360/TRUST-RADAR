@@ -375,6 +375,14 @@ export function uniqueOpportunityRecords(records: Intelligence[]) {
   }
   return [...groups.values()];
 }
+/** A region tag at the start, or a program named after a region in brackets. */
+export const otherRegionPattern =
+  /^\s*\[(?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\]|\((?:부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s/;
+/** Security programs are our own field; regional ones and trainee or contest calls are left out. */
+const securityProgram = (title: string) =>
+  /정보보호|정보보안|사이버\s*(?:보안|안전|위협)|보안\s*(?:제품|인증|솔루션|산업|기술)|제로\s*트러스트/.test(title) &&
+  !otherRegionPattern.test(title) &&
+  !/교육생|아카데미|채용|인턴|공모전|경진대회/.test(title);
 export function relevantOpportunity(r: Intelligence) {
   if (
     /모집 및 입주 현황/.test(r.title) ||
@@ -389,6 +397,7 @@ export function relevantOpportunity(r: Intelligence) {
     ) ||
       financialProgramPattern.test(r.title + " " + r.summary.slice(0, 3000)) ||
       namedStartupSupport(r.title) ||
+      securityProgram(r.title) ||
       isDomesticExhibition(r))
   );
 }

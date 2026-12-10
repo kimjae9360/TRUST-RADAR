@@ -939,8 +939,8 @@ export function NotificationsView({
       <div className="section-toolbar">
         <span className="muted">
           {t(
-            "신규 자료, 내용 변경, 관심 사업 마감",
-            "New records, changes and saved opportunity deadlines",
+            "새 지원 공고와 마감 임박만 알립니다",
+            "New support programs and closing deadlines only",
           )}
         </span>
         <Button
@@ -978,8 +978,8 @@ export function NotificationsView({
           <h3>{t("새 알림이 없습니다", "No notifications")}</h3>
           <p>
             {t(
-              "실제 수집 결과와 마감 알림이 여기에 표시됩니다.",
-              "Collection changes and deadline reminders will appear here.",
+              "새 지원 공고와 마감 임박 알림이 여기에 표시됩니다.",
+              "New programs and deadline reminders will appear here.",
             )}
           </p>
         </div>

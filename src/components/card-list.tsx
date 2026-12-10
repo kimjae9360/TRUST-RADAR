@@ -11,6 +11,7 @@ import {
 import type { Intelligence, Source } from "@/lib/domain";
 import { formatDate } from "@/lib/domain";
 import { isIncident } from "@/lib/incident";
+import { groupNews } from "@/lib/news-groups";
 import { useLocale } from "./context";
 import { Button } from "./ui/button";
 export function CardList({
@@ -61,9 +62,14 @@ export function CardList({
           ? (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")
           : b.collectedAt.localeCompare(a.collectedAt),
     );
-  const pages = Math.max(1, Math.ceil(filtered.length / 9));
+  // News shows one card per incident, with the other reports folded inside.
+  const stories =
+    view === "news"
+      ? groupNews(filtered)
+      : filtered.map((lead) => ({ lead, others: [] as Intelligence[] }));
+  const pages = Math.max(1, Math.ceil(stories.length / 9));
   const current = Math.min(page, pages - 1);
-  const rows = filtered.slice(current * 9, (current + 1) * 9);
+  const rows = stories.slice(current * 9, (current + 1) * 9);
   return (
     <section className="card-list">
       <div className="view-tabs card-view-tabs">
@@ -125,8 +131,9 @@ export function CardList({
             ))}
         </select>
         <span className="card-result-count">
-          {filtered.length}
-          {t("건", " results")}
+          {view === "news" && stories.length < filtered.length
+            ? t(`사건 ${stories.length}개 · 기사 ${filtered.length}건`, `${stories.length} stories · ${filtered.length} articles`)
+            : t(`${filtered.length}건`, `${filtered.length} results`)}
         </span>
         <select
           aria-label={t("정렬", "Sort")}
@@ -145,7 +152,7 @@ export function CardList({
         </select>
       </div>
       <div className="intelligence-cards">
-        {rows.map((r) => (
+        {rows.map(({ lead: r, others }) => (
           <article className="intelligence-card" key={r.id}>
             <div className="intelligence-card-meta">
               <span className="card-country">
@@ -206,6 +213,20 @@ export function CardList({
                 <dd>{r.budget || t("원문 확인", "See source")}</dd>
               </dl>
             )}
+            {others.length > 0 && (
+              <details className="story-others">
+                <summary>{t(`같은 사건 다른 보도 ${others.length}건`, `${others.length} more reports`)}</summary>
+                <ul>
+                  {others.map((o) => (
+                    <li key={o.id}>
+                      <button type="button" onClick={() => onSelect(o.id)}>
+                        {o.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <div className="intelligence-card-footer">
               <span>
                 {r.publishedAt
@@ -243,8 +264,8 @@ export function CardList({
       )}
       <div className="pagination">
         <span>
-          {filtered.length ? current * 9 + 1 : 0}–
-          {Math.min((current + 1) * 9, filtered.length)} / {filtered.length}
+          {stories.length ? current * 9 + 1 : 0}–
+          {Math.min((current + 1) * 9, stories.length)} / {stories.length}
         </span>
         <div>
           <span>

@@ -10,6 +10,7 @@ import { grants } from "./grants";
 import { opportunityBoard } from "./opportunity-boards";
 import { collectExhibition } from "./exhibitions";
 import { kisaNotices } from "../kisa-notices";
+import { addNewProgramAlerts } from "../alerts";
 import {
   companyNewsLinks,
   companyNewsTitleMatches,
@@ -440,7 +441,9 @@ export async function collectSource(id: string, actor: Actor) {
         )
       : collected;
     return await mutateState(actor.local, (state) => {
+      const before = new Set(state.records.map((r) => r.id));
       const result = ingest(state, rows);
+      addNewProgramAlerts(state, before);
       const s = state.sources.find((s) => s.id === id)!;
       s.lastSuccess = new Date().toISOString();
       s.error = null;
@@ -457,13 +460,6 @@ export async function collectSource(id: string, actor: Actor) {
         error: null,
       });
       state.logs = state.logs.slice(0, 500);
-      if (result.added || result.changed)
-        state.notifications.unshift({
-          id: crypto.randomUUID(),
-          title: `${source.name}: 신규 ${result.added}건 · 변경 ${result.changed}건`,
-          createdAt: s.lastSuccess,
-          read: false,
-        });
       audit(state, `collect:${id}:success`, actor.id);
       return result;
     });
