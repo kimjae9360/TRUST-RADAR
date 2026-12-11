@@ -114,28 +114,53 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
       q.state.data?.mode === "local" ? 30_000 : 300_000,
     retry: false,
   });
+  // Accepting an invite rewrites the workspace and can take ten seconds on a cold
+  // start, so the screen says it is working instead of looking refused.
+  const join = useMutation({
+    mutationFn: async (token: string) => {
+      const response = await fetch("/api/access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+    },
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["workspace"] });
+      setNotice("초대가 확인되었습니다. 관리자 권한으로 접속했습니다.");
+    },
+    onError: (e) => setNotice(e.message),
+  });
+  const acceptInvite = join.mutate;
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get(
-      "manage",
-    );
-    if (!token) return;
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + window.location.search,
-    );
-    fetch("/api/access", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-    })
-      .then(async (r) => {
-        if (!r.ok) throw new Error((await r.json()).error);
-        await client.invalidateQueries({ queryKey: ["workspace"] });
-        setNotice("초대가 확인되었습니다. 관리자 권한으로 접속했습니다.");
-      })
-      .catch((e) => setNotice(e.message));
-  }, [client]);
+    // Also on hashchange: pasting a link into an open page does not reload it.
+    const read = () => {
+      const token = new URLSearchParams(window.location.hash.slice(1)).get(
+        "manage",
+      );
+      if (!token) return;
+      // KakaoTalk's own browser keeps its cookies to itself and the link works
+      // once, so hand it to the phone's browser before using it.
+      if (/KAKAOTALK/i.test(navigator.userAgent)) {
+        window.location.href =
+          "kakaotalk://web/openExternal?url=" +
+          encodeURIComponent(window.location.href);
+        setNotice(
+          "카카오톡 안에서는 로그인이 유지되지 않아 기본 브라우저로 넘깁니다. 열리지 않으면 링크를 길게 눌러 복사한 뒤 Chrome 주소창에 붙여 넣으세요.",
+        );
+        return;
+      }
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      acceptInvite(token);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [acceptInvite, setNotice]);
   const mutate = useMutation({
     mutationFn: ({ url, body }: { url: string; body: unknown }) =>
       api(url, body),
@@ -194,10 +219,11 @@ export function RadarApp({ view = "overview" }: { view?: string }) {
         </div>
       </div>
     );
-  if (query.error && !query.data)
+  if (!query.data && (join.isPending || query.error))
     return (
       <AccessGate
-        message={notice || query.error.message}
+        pending={join.isPending}
+        message={notice || query.error?.message || ""}
         onSuccess={() => client.invalidateQueries({ queryKey: ["workspace"] })}
       />
     );
