@@ -3,6 +3,7 @@ import { emptyState } from "../src/lib/domain";
 import {
   mergeCollectedBase,
   mergeCollectedRows,
+  syncedTooRecently,
 } from "../src/lib/server/sync-merge";
 describe("collection synchronization", () => {
   it("updates a newer analysis without losing cloud feedback or allowing draft rollback", () => {
@@ -107,4 +108,11 @@ describe("collection synchronization", () => {
     expect(state.irAiRuns).toHaveLength(1);
     expect(state.managementInvites).toHaveLength(1);
   });
+});
+
+it("turns away a sync that comes within an hour of the last one", () => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  expect(syncedTooRecently("2026-12-11T11:30:00Z", now)).toBe(true);
+  expect(syncedTooRecently("2026-12-11T10:59:00Z", now)).toBe(false);
+  expect(syncedTooRecently(undefined, now)).toBe(false);
 });

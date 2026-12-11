@@ -1,4 +1,12 @@
 import type { Workspace } from "../domain";
+/** The database meters every read, so the server itself refuses a PC that syncs too often. */
+export const SYNC_MIN_GAP_MS = 3_600_000;
+export function syncedTooRecently(
+  publishedAt: string | undefined,
+  now = Date.now(),
+) {
+  return Boolean(publishedAt) && now - Date.parse(publishedAt!) < SYNC_MIN_GAP_MS;
+}
 export function mergeCollectedRows(
   state: Workspace,
   part: "records" | "documents",

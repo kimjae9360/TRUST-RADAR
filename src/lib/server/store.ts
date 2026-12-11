@@ -72,6 +72,9 @@ async function sqlite() {
   );
   return db;
 }
+// The workspace is one row of a few MB and the database meters every byte read
+// from it. A warm server keeps the last copy and asks only for the revision.
+let cached: { revision: number; json: string } | undefined;
 export async function readState(local: boolean): Promise<Workspace> {
   if (local) {
     const db = await sqlite();
@@ -84,17 +87,27 @@ export async function readState(local: boolean): Promise<Workspace> {
       db.close();
     }
   }
-  const { data, error } = await adminClient()
-    .from("workspace_state")
-    .select("payload,revision")
-    .eq("id", 1)
-    .single();
-  if (error)
-    throw new ApiError(
-      503,
-      "DB 스키마와 초기 workspace_state 설정을 확인하세요.",
-    );
-  return evolve({ ...initial(), ...data.payload, revision: data.revision });
+  let entry = cached;
+  if (!entry || (await readRevision(false)) !== entry.revision) {
+    const { data, error } = await adminClient()
+      .from("workspace_state")
+      .select("payload,revision")
+      .eq("id", 1)
+      .single();
+    if (error)
+      throw new ApiError(
+        503,
+        "DB 스키마와 초기 workspace_state 설정을 확인하세요.",
+      );
+    entry = { revision: data.revision, json: JSON.stringify(data.payload) };
+    cached = entry;
+  }
+  // Parsed on every call, so a caller can edit its copy freely.
+  return evolve({
+    ...initial(),
+    ...JSON.parse(entry.json),
+    revision: entry.revision,
+  });
 }
 export async function readRevision(local: boolean): Promise<number> {
   if (local) {
@@ -146,7 +159,10 @@ export async function mutateState<T>(
         .eq("revision", revision)
         .select("revision");
       if (error) throw new ApiError(503, error.message);
-      if (data?.length) return result;
+      if (data?.length) {
+        cached = { revision: state.revision, json: JSON.stringify(state) };
+        return result;
+      }
     }
   }
   throw new ApiError(409, "다른 변경과 충돌했습니다. 다시 시도하세요.");

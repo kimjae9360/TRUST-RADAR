@@ -19,10 +19,10 @@ export async function GET(request: Request) {
   try {
     if (
       localAllowed(request) &&
-      process.env.RADAR_SYNC_URL === "https://trust-radar-i4lb.vercel.app"
+      process.env.RADAR_SYNC_URL === "https://trust-radar-gamma.vercel.app"
     ) {
       const response = await fetch(
-        "https://trust-radar-i4lb.vercel.app/api/access",
+        "https://trust-radar-gamma.vercel.app/api/access",
         {
           headers: { Authorization: "Bearer " + process.env.CRON_SECRET },
           redirect: "error",
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
     const token = signManagement("invite", 1800);
     return Response.json(
       {
-        url: "https://trust-radar-i4lb.vercel.app/#manage=" + token,
+        url: "https://trust-radar-gamma.vercel.app/#manage=" + token,
         expiresIn: 1800,
       },
       { headers: { "Cache-Control": "no-store" } },

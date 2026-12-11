@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import {
   mergeCollectedRows,
   mergeCollectedBase,
+  syncedTooRecently,
 } from "@/lib/server/sync-merge";
 import { readJson } from "@/lib/server/compress";
 export const runtime = "nodejs";
@@ -68,6 +69,9 @@ export async function POST(request: Request) {
         return { count: mergeCollectedRows(s, input.part, input.rows) };
       }
       if (input.part === "base") {
+        // "base" opens every sync, so an early one is turned away before anything is written.
+        if (syncedTooRecently(s.publishedAt))
+          throw new ApiError(429, "동기화는 1시간에 한 번만 받습니다.");
         mergeCollectedBase(s, input.state);
         return { accepted: true };
       }

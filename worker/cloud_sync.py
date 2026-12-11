@@ -30,31 +30,37 @@ def cloud_snapshot(state):
         return value
     state=clean(copy.deepcopy(state))
     state['audit']=[];state['irAiRuns']=[]
-    state['logs']=state.get('logs',[])[:300]
+    state['logs']=state.get('logs',[])[:100]
     state['notifications']=state.get('notifications',[])[:200]
     for record in state['records']:
-        record['versions']=[{k:v for k,v in version.items() if k!='snapshot'} for version in record.get('versions',[])[-20:]]
-        for version in record['versions']:version['summary']=version.get('summary','')[:1000]
+        # The first version (when it was found) and the latest four are what the web copy shows.
+        versions=record.get('versions',[]);versions=versions[:1]+versions[1:][-4:]
+        record['versions']=[{k:v for k,v in version.items() if k!='snapshot'} for version in versions]
+        for version in record['versions']:version['summary']=version.get('summary','')[:300]
     for doc in state['documents']:
-        doc['text']=doc.get('text','')[:20000]
+        doc['text']=doc.get('text','')[:3000]  # The page shows 500; the rest only serves search.
         doc['storagePath']=f"sync/{doc['id']}/{doc['hash']}.{doc['kind']}"
     return state
 
-SYNC_EVERY=3600   # The host meters every upload; hourly is fresh enough for the web copy.
+SYNC_EVERY=10800  # Hosting and database both meter traffic; three hours is fresh enough for the web copy.
 FULL_EVERY=86400  # A daily full copy repairs anything the digests missed.
 
 LIMIT_DAY=60_000_000      # Normal use is a few MB a day. The host allows 10 GB in 30 days,
 LIMIT_MONTH=1_000_000_000 # shared with people reading the site, so uploads stop far below it.
+# The database allows 5 GB out in 30 days. The server reads its copy about once per sync.
+DB_DAY=150_000_000
+DB_MONTH=2_000_000_000
 
 class Budget:
-    """Bytes uploaded in the last 30 days, as [time, bytes] pairs kept in the tracker file."""
-    def __init__(self,log,now):
+    """Bytes used in the last 30 days, as [time, bytes] pairs kept in the tracker file."""
+    def __init__(self,log,now,day=LIMIT_DAY,month=LIMIT_MONTH,name='Upload'):
         self.now=now;self.log=[[at,n] for at,n in log if now-at<30*86400]
+        self.day=day;self.month=month;self.name=name
     def total(self,days=30):
         return sum(n for at,n in self.log if self.now-at<days*86400)
     def spend(self,size):
-        if self.total(1)+size>LIMIT_DAY or self.total()+size>LIMIT_MONTH:
-            raise RuntimeError(f'Upload budget reached ({self.total(1)/1e6:.0f} MB today, {self.total()/1e6:.0f} MB in 30 days); the web copy is not updated until it frees up')
+        if self.total(1)+size>self.day or self.total()+size>self.month:
+            raise RuntimeError(f'{self.name} budget reached ({self.total(1)/1e6:.0f} MB today, {self.total()/1e6:.0f} MB in 30 days); the web copy is not updated until it frees up')
         self.log.append([self.now,size])
 
 def digest(row):
@@ -68,7 +74,7 @@ def changed_rows(rows,seen):
 def sync_cloud():
     remote=os.environ.get('RADAR_SYNC_URL','').rstrip('/')
     if not remote:return
-    if remote!='https://trust-radar-i4lb.vercel.app':raise ValueError('Unapproved sync destination')
+    if remote!='https://trust-radar-gamma.vercel.app':raise ValueError('Unapproved sync destination')
     root=Path(__file__).resolve().parent.parent
     tracker=root/'data/cloud-sync.json'
     previous=json.loads(tracker.read_text(encoding='utf-8')) if tracker.exists() else {}
@@ -90,9 +96,12 @@ def sync_cloud():
     seen={} if full else previous.get('rows',{})
     sent={}
     budget=Budget(previous.get('usage',[]),now)
+    reads=Budget(previous.get('dbReads',[]),now,DB_DAY,DB_MONTH,'Database read')
+    reads.spend(len(json.dumps(state,ensure_ascii=False).encode('utf-8')))
     def record_usage():
         current=json.loads(tracker.read_text(encoding='utf-8'))
-        tracker.write_text(json.dumps({**current,'usage':budget.log}),encoding='utf-8')
+        tracker.write_text(json.dumps({**current,'usage':budget.log,'dbReads':reads.log}),encoding='utf-8')
+    record_usage()
     with httpx.Client(base_url=remote,headers={'Authorization':'Bearer '+os.environ['CRON_SECRET']},timeout=120,follow_redirects=False) as client:
         client.headers['Origin']=remote
         def send(body):
@@ -125,5 +134,5 @@ def sync_cloud():
             uploaded.add(doc['hash'])
         result=send({'part':'complete','localRevision':revision})
     rows={key:{row['id']:digest(row) for row in state[key]} for key in ['records','documents']}
-    tracker.write_text(json.dumps({'revision':revision,'files':sorted(uploaded),'publishedAt':result['publishedAt'],'sentAt':now,'fullAt':now if full else previous.get('fullAt',0),'rows':rows,'usage':budget.log}),encoding='utf-8')
-    logging.info('Cloud data sync complete: sent %s of %s records, %s of %s documents; uploaded %.1f MB in 30 days',sent['records'],len(state['records']),sent['documents'],len(state['documents']),budget.total()/1e6)
+    tracker.write_text(json.dumps({'revision':revision,'files':sorted(uploaded),'publishedAt':result['publishedAt'],'sentAt':now,'fullAt':now if full else previous.get('fullAt',0),'rows':rows,'usage':budget.log,'dbReads':reads.log}),encoding='utf-8')
+    logging.info('Cloud data sync complete: sent %s of %s records, %s of %s documents; uploaded %.1f MB, database about %.0f MB in 30 days',sent['records'],len(state['records']),sent['documents'],len(state['documents']),budget.total()/1e6,reads.total()/1e6)
