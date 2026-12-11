@@ -12,7 +12,7 @@ import {
   signManagement,
   verifyManagement,
 } from "@/lib/server/management-access";
-import { mutateState } from "@/lib/server/store";
+import { adminClient } from "@/lib/server/store";
 import { cloudWorkerAuthorized } from "@/lib/server/cloud-worker-auth";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
@@ -57,18 +57,22 @@ export async function POST(request: Request) {
     const invite = verifyManagement(String(body.token ?? ""), "invite");
     if (!invite)
       throw new ApiError(403, "초대 링크가 만료되었거나 유효하지 않습니다.");
-    await mutateState(false, (s) => {
-      s.managementInvites ??= [];
-      if (s.managementInvites.some((x) => x.nonce === invite.nonce))
-        throw new ApiError(
-          403,
-          "이미 사용한 초대 링크입니다. 새 링크를 요청하세요.",
-        );
-      s.managementInvites = [
-        ...s.managementInvites.filter((x) => x.expires > Date.now()),
-        invite,
-      ];
-    });
+    // One small marker per used invite. Rewriting the whole workspace for this
+    // made a phone wait ten seconds and cost megabytes of the database allowance.
+    // The bucket is private and refuses a name that is already taken.
+    const { error } = await adminClient()
+      .storage.from("documents")
+      .upload(`invites/${invite.nonce}`, Buffer.from("used"), {
+        contentType: "application/octet-stream",
+        upsert: false,
+      });
+    if (error)
+      throw /already exists|duplicate/i.test(error.message)
+        ? new ApiError(
+            403,
+            "이미 사용한 초대 링크입니다. 새 링크를 요청하세요.",
+          )
+        : new ApiError(503, "초대를 확인하지 못했습니다. 잠시 후 다시 시도하세요.");
     const jar = await cookies();
     jar.set(MANAGEMENT_COOKIE, signManagement("session", MANAGEMENT_SESSION_SECONDS), {
       httpOnly: true,
